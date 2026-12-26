@@ -1,6 +1,6 @@
-# 寒蝉鸣泣之时 · A+ 安卓运行时（Higurashi Android Chinese Port）
+# 寒蝉鸣泣之时 · 安卓中文移植版（原生运行时）
 
-> **当前主线（`main`）**：全新重写的 **寒蝉 A+ 原生安卓运行时**（当前版本 `0.2.9-p29` / `versionCode 9`），仅 **3.03 MiB** APK，直接读取手机本地已准备好的 PC 版资源运行原作全八章。  
+> **当前主线（`main`）**：全新重写的 **寒蝉原生安卓运行时**（当前版本 `0.2.9-p29` / `versionCode 9`），仅 **3.03 MiB** APK，直接读取手机本地已准备好的 PC 版资源运行原作全八章。  
 > 早期 **Ren'Py 7.3.5 大包移植版**已停止维护，完整历史归档于 [`legacy-renpy`](https://github.com/hps915/higurashi-android-chinese-port/tree/legacy-renpy) 分支。
 >
 > **🤖 AI 辅助制作说明**：本项目从前期勘测、C++/JNI 运行时适配、Android 启动壳与界面重绘、自动化回归测试到文档整理，均在项目发起人规划与实机反馈下由 **AI 辅助开发制作**。当前 `0.2.9-p29` 已完成桌面端自动化回归与签后离线校验，部分环节仍在持续真机打磨中——**如果你在使用中遇到任何 Bug、闪退或显示异常，非常欢迎直接提 Issue 反馈！**
@@ -15,7 +15,7 @@
 - [📱 详细使用教程（一步步上手）](#-详细使用教程一步步上手)
 - [🎮 游戏内手势与功能说明](#-游戏内手势与功能说明)
 - [💾 存档备份、导入导出与 PC 存档关系](#-存档备份导入导出与-pc-存档关系)
-- [🚀 项目演进历程（A+ 运行时 P1 → P2.9）](#-项目演进历程a-运行时-p1--p29)
+- [🚀 项目演进历程（原生运行时 P1 → P2.9）](#-项目演进历程原生运行时-p1--p29)
 - [📁 仓库结构与离线构建](#-仓库结构与离线构建)
 - [⚖️ 开源协议与版权声明](#️-开源协议与版权声明)
 
@@ -25,7 +25,7 @@
 
 请前往本仓库的 **[Releases 页面](https://github.com/hps915/higurashi-android-chinese-port/releases)** 下载最新版本的安装包：
 
-- **最新版**：`v0.2.9-p29`（`Higurashi-APlus-v0.2.9-p29-arm64.apk`，约 `3.03 MiB`）
+- **最新版**：`v0.2.9-p29`（`Higurashi-Android-v0.2.9-p29-arm64.apk`，约 `3.03 MiB`）
 - **支持设备**：Android 8.0（API 26）及以上，**`arm64-v8a`（64 位安卓手机/平板）**，**零多余权限**。
 - **旧版升级提示**：如果你手机上已经安装过同签名系列的 `P2.7` / `P2.8` 测试版，**请直接覆盖安装，千万不要卸载或清除应用数据**，否则会丢失应用内存档与目录授权！
 
@@ -55,8 +55,14 @@
 
 > ⚠️ **下载与使用注意事项（请务必看清！）**：
 > 1. **免责声明**：上述下载链接**并非本人提供**，仅转发自互联网其他公开站点，**仅供参考使用**。请支持原作正版 Steam 游戏。
-> 2. **选对版本**：请下载 **已经整合完 07th-Mod 的 Steam 版**，**千万不要下成老版 PC 原版**！该集合仅包含**原作八章（没有《礼》篇）**。
+> 2. **只下载下图红圈框出的 8 个原作章节目录**，**不要**下载未圈出的其他文件夹（`出题篇`、`解题篇`、`礼` 都不需要！那些是老版 PC 原版或礼篇，本软件只支持**整合完 07th-Mod 的 Steam 原作八章**）：
+>    - ✅ 需要下载（红圈内共 8 章）：**鬼隐篇、绵流篇、祟杀篇、暇溃篇、目明篇、罪灭篇、皆杀篇、祭囃篇**
+>    - ❌ 无需下载（未圈出）：出题篇、解题篇、礼
 > 3. **务必解压**：从网站下载下来的是**压缩包**（如 `.zip` / `.7z` / `.rar`），**一定要先完全解压成普通文件夹**再传进手机（或直接在手机上解压），软件无法直接读取压缩包里的游戏！
+
+<p align="center">
+  <img src="docs/images/lzacg-chapters-guide.jpg" alt="第三方整合资源目录下载指引：只下载红圈标出的鬼隐、绵流、祟杀、暇溃、目明、罪灭、皆杀、祭囃八章" width="380" />
+</p>
 
 ---
 
@@ -76,7 +82,7 @@
 ## 📱 详细使用教程（一步步上手）
 
 1. **下载并安装启动器 APK**  
-   在 [Releases](https://github.com/hps915/higurashi-android-chinese-port/releases) 下载 `Higurashi-APlus-v0.2.9-p29-arm64.apk` 并安装。
+   在 [Releases](https://github.com/hps915/higurashi-android-chinese-port/releases) 下载 `Higurashi-Android-v0.2.9-p29-arm64.apk` 并安装。
 2. **把解压好的游戏目录放到手机存储中**  
    建议新建一个统一目录（例如 `内部存储/Games/Higurashi/`），里面放好 `.nomedia` 和解压后的各章文件夹。
 3. **在启动器中选择章节并授权目录（最关键一步！）**  
@@ -113,9 +119,9 @@
 
 ---
 
-## 🚀 项目演进历程（A+ 运行时 P1 → P2.9）
+## 🚀 项目演进历程（原生运行时 P1 → P2.9）
 
-在早期 Ren'Py 7.3.5 大包移植版（见 [`legacy-renpy`](https://github.com/hps915/higurashi-android-chinese-port/tree/legacy-renpy) 分支）之后，本项目切换为 **A+ 路线**（参考开源项目 [VN Player](https://github.com/abdurrahmakar-png/vn-player) 的 `engines/mg` 核心，彻底重写并扩展为原生 Android 运行时）：
+在早期 Ren'Py 7.3.5 大包移植版（见 [`legacy-renpy`](https://github.com/hps915/higurashi-android-chinese-port/tree/legacy-renpy) 分支）之后，本项目彻底重写为 **小包原生安卓运行时**（参考开源项目 [VN Player](https://github.com/abdurrahmakar-png/vn-player) 的 `engines/mg` 核心并大幅扩展）：
 
 - **P1（核心验证）**：完成 PC 八章 `.mg` 指令集勘测（共 639 个合并脚本、7 种指令枚举排列），跑通第一章真实 YCX `.mg` 的主机端解析、条件分支与存读档。
 - **P2 / P2.2–P2.4（安卓样片与机制对齐）**：接入 Android JNI 桥接、SAF 只读挂载、音频焦点与口型同步、历史语音重播、返回标题修复，以及从本地 `sharedassets0.assets` 运行期动态提取原版 UI 图集（`UIA2`）。
@@ -137,6 +143,7 @@
 ├── tools/            # 构建打包脚本（sample.py）、APK 离线验签/16 KiB 对齐检查（verify_apk.py）等
 ├── tests/            # Python 单元测试、JNI 宿主测试、UI 预览回归与性能基准脚本
 ├── reports/          # 各阶段（P1–P2.9）签后验收报告、源码 SHA-256 指纹与兼容性清单
+├── docs/             # 勘测报告、交接文档与配图
 ├── gemini/           # 技术专项核查记录
 ├── CMakeLists.txt    # 主机 C++ 测试构建入口
 ├── STATUS.md         # 各版本详细验收状态记录
