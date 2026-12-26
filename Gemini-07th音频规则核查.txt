@@ -1,0 +1,10 @@
+请对《寒蝉鸣泣之时》07th Mod 兼容运行时做一次独立技术核查。只查公开源码和项目文档，不需要我提供游戏文件、脚本、DLL 或存档，不下载游戏资源，不需要改代码。
+
+请阅读 https://github.com/07th-mod/higurashi-assembly ，核对 mod 分支和历史提交 c6b8d53、16f8aac9c28becb1a648d6fa1fc5d3e20e4dbea7。将其行为与 https://github.com/abdurrahmakar-png/vn-player/tree/ba5c17739db8b214656ed99c994a7b9dc7cb7d79/engines/mg 对比。若无法访问某版本，请写明限制。不要根据变量名猜行为。
+
+沿调用链查清以下三组问题。
+1. ModPlayBGM 第五参数和 ModFadeOutBGM 第四参数分别怎样影响播放、跳过、淡出与等待？与 GAltBGM、GAltBGMflow、GAudioSet 的关系是什么？
+2. ModAddAudioset、ModAddBGMset 和 ModAddSEset 如何注册和选取资源？切换集合或读档时，已在播放的音轨如何处理？
+3. ModPlayVoiceLS 遇到 org/、ps2/、ps3/、空字符串或缺失文件时，GAltVoice、GAltVoicePriority 和 GCensor 各在哪一层生效？有没有证据支持自动改名或回退？区分脚本条件分支和引擎资源查找。
+
+请用中文返回可转交工程师的核查结论。每条注明已证实、版本限定或未证实，附固定提交的源码链接、类名、方法名及行号。最后给出最小伪代码和 8 个可自动化的输入与预期行为测试，至少覆盖匹配和不匹配的 flow、音频集合切换、空语音和缺失资源。不要粘贴大段源码或剧情，也不要将公开版本的行为直接认定为本机汉化补丁的行为。

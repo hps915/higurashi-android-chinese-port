@@ -1,0 +1,149 @@
+﻿name,status,evidence,gap
+StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",静态源码未见明显缺口；此结论不是逐命令实机验收。
+LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetLocalFlag,已实现,"mgfile.cpp:15（MGSC opcode #2, 2 args）; commands.cpp:65; 同处理器语义：StoreValueToLocalWork",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",静态源码未见明显缺口；此结论不是逐命令实机验收。
+GetLocalFlag,已实现,"mgfile.cpp:17（MGSC opcode #4, 1 args）; commands.cpp:67; 同处理器语义：LoadValueFromLocalWork",静态源码未见明显缺口；此结论不是逐命令实机验收。
+GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",静态源码未见明显缺口；此结论不是逐命令实机验收。
+CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",静态源码未见明显缺口；此结论不是逐命令实机验收。
+JumpScript,已实现,"mgfile.cpp:20（MGSC opcode #7, 1 args）; commands.cpp:71",静态源码未见明显缺口；此结论不是逐命令实机验收。
+CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",静态源码未见明显缺口；此结论不是逐命令实机验收。
+JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",静态源码未见明显缺口；此结论不是逐命令实机验收。
+Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",静态源码未见明显缺口；此结论不是逐命令实机验收。
+WaitForInput,已实现,"mgfile.cpp:24（MGSC opcode #11, 0 args）; commands.cpp:76",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",处理器只写入 skipEnabled；上游 src 内没有跳过状态的完整输入/执行链，实际可用性取决于宿主是否遵守该标志。
+SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetValidityOfUserEffectSpeed,空操作,"mgfile.cpp:28（MGSC opcode #15, 1 args）; commands.cpp:112",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",静态源码未见明显缺口；此结论不是逐命令实机验收。
+OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetFontOfMessage,空操作,"mgfile.cpp:32（MGSC opcode #19, 3 args）; commands.cpp:110",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SpringText,空操作,"mgfile.cpp:35（MGSC opcode #22, 2 args）; commands.cpp:111",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetStyleOfMessageSwinging,空操作,"mgfile.cpp:36（MGSC opcode #23, 1 args）; commands.cpp:110",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",静态源码未见明显缺口；此结论不是逐命令实机验收。
+StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ChangeVolumeOfBGM,已实现,"mgfile.cpp:40（MGSC opcode #27, 3 args）; commands.cpp:173",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeOutMultiBGM,已实现,"mgfile.cpp:42（MGSC opcode #29, 4 args）; commands.cpp:170",静态源码未见明显缺口；此结论不是逐命令实机验收。
+PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",静态源码未见明显缺口；此结论不是逐命令实机验收。
+StopSE,已实现,"mgfile.cpp:44（MGSC opcode #31, 1 args）; commands.cpp:177",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeOutSE,已实现,"mgfile.cpp:45（MGSC opcode #32, 2 args）; commands.cpp:178",静态源码未见明显缺口；此结论不是逐命令实机验收。
+WaitToFinishSEPlaying,已实现,"mgfile.cpp:46（MGSC opcode #33, 1 args）; commands.cpp:179",静态源码未见明显缺口；此结论不是逐命令实机验收。
+PlayVoice,已实现,"mgfile.cpp:47（MGSC opcode #34, 3 args）; commands.cpp:180",静态源码未见明显缺口；此结论不是逐命令实机验收。
+WaitToFinishVoicePlaying,已实现,"mgfile.cpp:48（MGSC opcode #35, 1 args）; commands.cpp:187",静态源码未见明显缺口；此结论不是逐命令实机验收。
+PreloadBitmap,空操作,"mgfile.cpp:49（MGSC opcode #36, 1 args）; commands.cpp:111",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+StartShakingOfAllObjects,已实现,"mgfile.cpp:50（MGSC opcode #37, 6 args）; commands.cpp:302",静态源码未见明显缺口；此结论不是逐命令实机验收。
+TerminateShakingOfAllObjects,已实现,"mgfile.cpp:51（MGSC opcode #38, 2 args）; commands.cpp:308",静态源码未见明显缺口；此结论不是逐命令实机验收。
+StartShakingOfWindow,空操作,"mgfile.cpp:52（MGSC opcode #39, 6 args）; commands.cpp:307",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+TerminateShakingOfWindow,空操作,"mgfile.cpp:53（MGSC opcode #40, 2 args）; commands.cpp:311",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+StartShakingOfBustshot,部分,"mgfile.cpp:54（MGSC opcode #41, 7 args）; commands.cpp:304",参数驱动的是 Scene 唯一的全局 shake 状态，并非只摇指定立绘；其他对象可能同步抖动。
+TerminateShakingOfBustshot,部分,"mgfile.cpp:55（MGSC opcode #42, 3 args）; commands.cpp:309",调用 Scene::stopShake() 停止唯一的全局 shake，不区分目标立绘。
+StartShakingOfSprite,部分,"mgfile.cpp:56（MGSC opcode #43, 7 args）; commands.cpp:306; 别名：与 StartShakingOfBustshot 共用同一 Handler",别名到 StartShakingOfBustshot，共用单一全局 shake 状态；效果不是仅限指定精灵。
+TerminateShakingOfSprite,部分,"mgfile.cpp:57（MGSC opcode #44, 3 args）; commands.cpp:310",调用 Scene::stopShake() 停止唯一的全局 shake，不区分目标精灵。
+ShakeScreen,已实现,"mgfile.cpp:58（MGSC opcode #45, 5 args）; commands.cpp:294",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ShakeScreenSx,已实现,"mgfile.cpp:59（MGSC opcode #46, 2 args）; commands.cpp:299",静态源码未见明显缺口；此结论不是逐命令实机验收。
+DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeBG,已实现,"mgfile.cpp:61（MGSC opcode #48, 2 args）; commands.cpp:202",静态源码未见明显缺口；此结论不是逐命令实机验收。
+DrawBGWithMask,部分,"mgfile.cpp:62（MGSC opcode #49, 5 args）; commands.cpp:203",只触碰贴图并调用 drawBg；未把遮罩传给场景状态，背景遮罩过渡不会显示。
+DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",静态源码未见明显缺口；此结论不是逐命令实机验收。
+DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",遮罩转换可用，但 fuzz 固定为 0.45，脚本不能为该命令指定原版差异化阈值。
+ChangeScene,已实现,"mgfile.cpp:65（MGSC opcode #52, 3 args）; commands.cpp:194; 补充：与 DrawScene 使用相同场景转换路径；时长从第 2 个参数读取。",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeScene,已实现,"mgfile.cpp:66（MGSC opcode #53, 1 args）; commands.cpp:199",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeSceneWithMask,部分,"mgfile.cpp:67（MGSC opcode #54, 4 args）; commands.cpp:200; 补充：使用场景转换遮罩；转换 fuzz 固定为 0.45，无法从脚本参数指定。",使用场景转换遮罩；转换 fuzz 固定为 0.45，无法从脚本参数指定。
+DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",静态源码未见明显缺口；此结论不是逐命令实机验收。
+MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",静态源码未见明显缺口；此结论不是逐命令实机验收。
+DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",静态源码未见明显缺口；此结论不是逐命令实机验收。
+DrawFace,已实现,"mgfile.cpp:72（MGSC opcode #59, 3 args）; commands.cpp:279",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeFace,已实现,"mgfile.cpp:73（MGSC opcode #60, 2 args）; commands.cpp:285",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ExecutePlannedControl,空操作,"mgfile.cpp:74（MGSC opcode #61, 1 args）; commands.cpp:113",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",虽可绘制并设置透明度/层级，但忽略 mask、角度、移动原点和 shader/style 参数；alpha=0 还被改成 1，部分脚本效果不一致。
+DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeSpriteWithFiltering,已实现,"mgfile.cpp:78（MGSC opcode #65, 5 args）; commands.cpp:271",静态源码未见明显缺口；此结论不是逐命令实机验收。
+MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",alpha 仅在参数大于 0 时写入；无法通过此命令把已有精灵明确移动到完全透明。
+MoveSpriteEx,空操作,"mgfile.cpp:80（MGSC opcode #67, 11 args）; commands.cpp:320",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ControlMotionOfSprite,空操作,"mgfile.cpp:81（MGSC opcode #68, 4 args）; commands.cpp:320",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+GetPositionOfSprite,空操作,"mgfile.cpp:82（MGSC opcode #69, 2 args）; commands.cpp:320",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+EnableHorizontalGradation,空操作,"mgfile.cpp:83（MGSC opcode #70, 3 args）; commands.cpp:318",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+DisableGradation,空操作,"mgfile.cpp:84（MGSC opcode #71, 2 args）; commands.cpp:318",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+EnlargeScreen,空操作,"mgfile.cpp:85（MGSC opcode #72, 7 args）; commands.cpp:318",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+DisableEffector,空操作,"mgfile.cpp:86（MGSC opcode #73, 2 args）; commands.cpp:319",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+EnableBlur,空操作,"mgfile.cpp:87（MGSC opcode #74, 3 args）; commands.cpp:319",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+DisableBlur,空操作,"mgfile.cpp:88（MGSC opcode #75, 2 args）; commands.cpp:319",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetValidityOfFilmToFace,空操作,"mgfile.cpp:91（MGSC opcode #78, 1 args）; commands.cpp:113",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",静态源码未见明显缺口；此结论不是逐命令实机验收。
+Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",静态源码未见明显缺口；此结论不是逐命令实机验收。
+EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetValidityOfWindowDisablingWhenGraphicsControl,空操作,"mgfile.cpp:97（MGSC opcode #84, 1 args）; commands.cpp:111",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",静态源码未见明显缺口；此结论不是逐命令实机验收。
+PlaceViewTip,空操作,"mgfile.cpp:104（MGSC opcode #91, 1 args）; commands.cpp:115",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+PlaceViewTip2,空操作,"mgfile.cpp:105（MGSC opcode #92, 2 args）; commands.cpp:116",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+DrawStandgraphic,空操作,"mgfile.cpp:106（MGSC opcode #93, 6 args）; commands.cpp:321",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+DrawBustFace,空操作,"mgfile.cpp:107（MGSC opcode #94, 4 args）; commands.cpp:321",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+PlusStandgraphic1,空操作,"mgfile.cpp:108（MGSC opcode #95, 2 args）; commands.cpp:321",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+PlusStandgraphic2,空操作,"mgfile.cpp:109（MGSC opcode #96, 2 args）; commands.cpp:321",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+PlusStandgraphic3,空操作,"mgfile.cpp:110（MGSC opcode #97, 2 args）; commands.cpp:322",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+FadeAllBustshots2,已实现,"mgfile.cpp:111（MGSC opcode #98, 2 args）; commands.cpp:252; 别名：与 FadeAllBustshots 共用同一 Handler",静态源码未见明显缺口；此结论不是逐命令实机验收。
+FadeAllBustshots3,已实现,"mgfile.cpp:112（MGSC opcode #99, 2 args）; commands.cpp:253; 别名：与 FadeAllBustshots 共用同一 Handler",静态源码未见明显缺口；此结论不是逐命令实机验收。
+BlurOffOn,空操作,"mgfile.cpp:113（MGSC opcode #100, 2 args）; commands.cpp:319",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+OpenGallery,空操作,"mgfile.cpp:115（MGSC opcode #102, 0 args）; commands.cpp:116",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+HideGallery,空操作,"mgfile.cpp:116（MGSC opcode #103, 0 args）; commands.cpp:116",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+RevealGallery,空操作,"mgfile.cpp:117（MGSC opcode #104, 0 args）; commands.cpp:116",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+CloseGallery,空操作,"mgfile.cpp:118（MGSC opcode #105, 0 args）; commands.cpp:116",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetSkipAll,空操作,"mgfile.cpp:119（MGSC opcode #106, 1 args）; commands.cpp:113",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetValidityOfTextFade,空操作,"mgfile.cpp:120（MGSC opcode #107, 1 args）; commands.cpp:112",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+Break,空操作,"mgfile.cpp:121（MGSC opcode #108, 0 args）; commands.cpp:82",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetFontId,空操作,"mgfile.cpp:125（MGSC opcode #112, 1 args）; commands.cpp:112",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetCharSpacing,空操作,"mgfile.cpp:126（MGSC opcode #113, 1 args）; commands.cpp:112",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+SetLineSpacing,已实现,"mgfile.cpp:127（MGSC opcode #114, 1 args）; commands.cpp:119",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetFontSize,已实现,"mgfile.cpp:128（MGSC opcode #115, 1 args）; commands.cpp:120",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetWindowPos,已实现,"mgfile.cpp:129（MGSC opcode #116, 2 args）; commands.cpp:121",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetWindowSize,已实现,"mgfile.cpp:130（MGSC opcode #117, 2 args）; commands.cpp:122",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetWindowMargins,已实现,"mgfile.cpp:131（MGSC opcode #118, 4 args）; commands.cpp:123",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetNameFormat,已实现,"mgfile.cpp:132（MGSC opcode #119, 1 args）; commands.cpp:109",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",静态源码未见明显缺口；此结论不是逐命令实机验收。
+SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+ModEnableNVLModeInADVMode,部分,"mgfile.cpp:135（MGSC opcode #122, 0 args）; commands.cpp:90; 补充：只设置 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。",只设置 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。
+ModDisableNVLModeInADVMode,部分,"mgfile.cpp:136（MGSC opcode #123, 0 args）; commands.cpp:91; 补充：只清除 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。",只清除 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。
+ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ModSetChapterJumpFontSize,空操作,"mgfile.cpp:146（MGSC opcode #133, 2 args）; commands.cpp:114",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ModSetHighestChapterFlag,已实现,"mgfile.cpp:147（MGSC opcode #134, 2 args）; commands.cpp:83",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModGetHighestChapterFlag,已实现,"mgfile.cpp:148（MGSC opcode #135, 1 args）; commands.cpp:87",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModClearArtsets,已实现,"mgfile.cpp:152（MGSC opcode #139, 0 args）; commands.cpp:327",静态源码未见明显缺口；此结论不是逐命令实机验收。
+ModRyukishiModeSettingLoad,空操作,"mgfile.cpp:153（MGSC opcode #140, 13 args）; commands.cpp:136",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ModRyukishiSetGuiPosition,空操作,"mgfile.cpp:154（MGSC opcode #141, 2 args）; commands.cpp:117",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ModPlayBGM,部分,"mgfile.cpp:155（MGSC opcode #142, 5 args）; commands.cpp:159",复用 PlayBGM 行为，仅读取槽位、名称、音量和淡入时长；该操作码第 5 个参数未消费。
+ModFadeOutBGM,部分,"mgfile.cpp:156（MGSC opcode #143, 4 args）; commands.cpp:169",复用 FadeOutBGM 行为，只读取前三个参数；该操作码第 4 个参数未消费。
+ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。

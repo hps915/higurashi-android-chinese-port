@@ -1,0 +1,163 @@
+"""Compile real TreeData against a read-only test double, never packaged in the app."""
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+STUBS = {
+    'android/net/Uri': '''package android.net;
+public class Uri {
+    public final String id;
+    public final boolean children;
+    public Uri(String name, boolean many) { id=name; children=many; }
+    public String toString() { return "content://test/" + id; }
+}''',
+    'android/provider/DocumentsContract': '''package android.provider;
+import android.net.Uri;
+public class DocumentsContract {
+    public static boolean isTreeUri(Uri u) { return true; }
+    public static String getTreeDocumentId(Uri u) { return u.id; }
+    public static Uri buildDocumentUriUsingTree(Uri u,String id) { return new Uri(id,false); }
+    public static Uri buildChildDocumentsUriUsingTree(Uri u,String id) { return new Uri(id,true); }
+    public static class Document {
+        public static final String COLUMN_DOCUMENT_ID="id", COLUMN_DISPLAY_NAME="name", COLUMN_MIME_TYPE="mime", MIME_TYPE_DIR="dir";
+    }
+}''',
+    'android/content/Context': '''package android.content;
+import java.io.File;
+public class Context {
+    public File files;
+    public ContentResolver provider = new ContentResolver();
+    public Context getApplicationContext() { return this; }
+    public ContentResolver getContentResolver() { return provider; }
+    public File getFilesDir() { return files; }
+    public File getCacheDir() { return new File(files, "cache"); }
+}''',
+    'android/content/ContentResolver': '''package android.content;
+import android.database.Cursor;
+import android.net.Uri;
+import java.io.*;
+public class ContentResolver {
+    public String fault = "";
+    public int queries;
+    public int atlasOpens;
+    public Cursor query(Uri uri, String[] columns, String filter, String[] args, String order) {
+        queries++;
+        if (fault.equals("revoked")) throw new SecurityException("expired");
+        return new Cursor(new File(uri.id),uri.children,fault);
+    }
+    public InputStream openInputStream(Uri uri) throws IOException {
+        if (fault.equals("corrupt") && uri.id.endsWith("onik_004.mg")) return new ByteArrayInputStream(new byte[]{0});
+        if (!uri.id.endsWith("sharedassets0.assets")) return new FileInputStream(uri.id);
+        atlasOpens++;
+        if (fault.equals("atlas-open-revoked")) throw new SecurityException("expired");
+        if (fault.equals("atlas-short")) return new ByteArrayInputStream(new byte[]{0});
+        return new FilterInputStream(new FileInputStream(uri.id)) {
+            private boolean corrupted;
+            @Override public boolean markSupported() { return false; }
+            @Override public long skip(long count) { throw new AssertionError("not seekable"); }
+            @Override public int read(byte[] b, int offset, int length) throws IOException {
+                int count = super.read(b, offset, length);
+                if (count > 0 && !corrupted && fault.equals("atlas-corrupt")) {
+                    b[offset + count - 1] ^= 1;
+                    corrupted = true;
+                }
+                return count;
+            }
+        };
+    }
+}''',
+    'android/database/Cursor': '''package android.database;
+import java.io.*;
+import java.util.*;
+public class Cursor implements AutoCloseable {
+    private int i=-1;
+    private final List<File> rows = new ArrayList<>();
+    private final String fault;
+    public Cursor(File f, boolean many,String issue) {
+        fault=issue;
+        if (many) {
+            for (File file:f.listFiles()) {
+                if (file.getName().equalsIgnoreCase("onik_004.mg") && f.getName().equals("CompiledChineseScripts")) {
+                    if (fault.equals("missing")) continue;
+                    if (fault.equals("duplicate")) rows.add(file);
+                }
+                if (file.getName().equals("sharedassets0.assets")) {
+                    if (fault.equals("atlas-missing")) continue;
+                    if (fault.equals("atlas-duplicate")) rows.add(file);
+                }
+                rows.add(file);
+            }
+        } else rows.add(f);
+    }
+    public int getColumnIndexOrThrow(String k) { return List.of("id","name","mime").indexOf(k); }
+    public boolean moveToFirst() { i=0; return !rows.isEmpty(); }
+    public boolean moveToNext() { return ++i<rows.size(); }
+    public String getString(int col) {
+        File f=rows.get(i);
+        if (col==0) return f.getAbsolutePath();
+        if (col==2) return f.isDirectory()?"dir":"file";
+        return fault.equals("case") && f.getName().endsWith(".mg") ? f.getName().toUpperCase(Locale.ROOT) : f.getName();
+    }
+    public void close() {}
+}''',
+    'org/higurashi/aplus/lab/StorageTest': r'''package org.higurashi.aplus.lab;
+import android.net.Uri;
+import android.content.Context;
+import java.nio.file.*;
+import java.io.*;
+import java.util.*;
+public class StorageTest {
+    static void check(boolean b,String reason) { if (!b) throw new AssertionError(reason); }
+    public static void main(String[] argv) throws Exception {
+        Context c=new Context(); c.files=new File(argv[1]);
+        Uri uri=new Uri(argv[0],false);
+        TreeData tree=new TreeData(c,uri);
+        File root=tree.prepare();
+        try (var files=Files.walk(root.toPath())) {
+            check(files.filter(Files::isRegularFile).count()==82,"wrong MG count");
+        }
+        check(!new File(root.getParentFile(),"Managed/Assembly-CSharp.dll").exists(),"unnecessary DLL cached");
+        check(new File(root.getParentFile(),"tips.json").isFile(),"missing tips");
+        String path=tree.resolve("VOICE\\PS3/s19/04/990400085.OGG");
+        check(path.startsWith("content://test/"),"voice not found");
+        int n=c.provider.queries;
+        check(path.equals(tree.resolve("voice/ps3/s19/04/990400085.ogg")) && n==c.provider.queries,"path not cached");
+        check(tree.resolve("../Managed/Assembly-CSharp.dll").isEmpty(),"path escaped tree");
+        check(tree.resolve("CG/background/gr1.png").startsWith("content://test/"),"background not found");
+        Path script=root.toPath().resolve("CompiledChineseScripts/onik_004.mg");
+        byte[] initial=Files.readAllBytes(script);
+        var modified=Files.getLastModifiedTime(script);
+        for (String issue:List.of("case","missing","corrupt","duplicate","revoked","")) {
+            c.provider.fault=issue;
+            boolean ok=issue.isEmpty()||issue.equals("case");
+            try { new TreeData(c,uri).prepare(); check(ok,"accepted invalid input: "+issue); }
+            catch (IOException ex) { if(ok) throw ex; }
+            check(Arrays.equals(initial,Files.readAllBytes(script)),"lost good cache");
+            check(modified.equals(Files.getLastModifiedTime(script)),"overwrote good cache");
+        }
+        System.out.println("PASS TreeData: 82 MG, tips, no DLL cached, URI case/separators, lazy lookup, reuse, missing/corrupt/conflict/revoked preserve previous data");
+    }
+}'''
+}
+
+
+def run(data):
+    dest = Path(tempfile.mkdtemp(prefix='storage-',dir=ROOT/'build'))
+    sources = []
+    for name, body in STUBS.items():
+        f = dest / (name+'.java')
+        f.parent.mkdir(exist_ok=True,parents=True)
+        f.write_text(body,encoding='utf8')
+        sources.append(f)
+    src = ROOT/'android/java/org/higurashi/aplus/lab'
+    subprocess.run(['javac','-encoding','UTF-8','-d',dest,*sources,src/'TreeData.java',src/'DataProfile.java',src/'ChapterRegistry.java'],check=True)
+    with tempfile.TemporaryDirectory(prefix='SAF 夹具 ', dir=dest) as cache:
+        subprocess.run(['java','-cp',dest,'org.higurashi.aplus.lab.StorageTest',data.resolve(),cache],check=True)
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('data',type=Path)
+    run(ap.parse_args().data)

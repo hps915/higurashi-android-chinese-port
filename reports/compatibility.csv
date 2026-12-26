@@ -1,0 +1,630 @@
+﻿chapter,id,name,frequency,first_file,first_block,first_opcode_offset,handler,upstream_status,upstream_evidence,local_status,gap
+1,0,StoreValueToLocalWork,18,CompiledChineseScripts/flow.mg,Title,1048,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,1,LoadValueFromLocalWork,9,CompiledChineseScripts/&opening.mg,OpeningQuestion,497,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,2,SetLocalFlag,1,CompiledChineseScripts/flow.mg,SetDay,1218,SetLocalFlag,已实现,"mgfile.cpp:15（MGSC opcode #2, 2 args）; commands.cpp:65; 同处理器语义：StoreValueToLocalWork",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,3,SetGlobalFlag,65,CompiledChineseScripts/&opening.mg,OpeningQuestion,539,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,5,GetGlobalFlag,20790,CompiledChineseScripts/&opening.mg,OpeningQuestion,22,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,6,CallScript,19,CompiledChineseScripts/flow.mg,Game,1989,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,8,CallSection,33,CompiledChineseScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,9,JumpSection,18,CompiledChineseScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,10,Wait,976,CompiledChineseScripts/flow.mg,BrandLogo,193,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,12,SetValidityOfSkipping,1,CompiledChineseScripts/omake_01.mg,main,134,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+1,13,SetValidityOfSaving,15,CompiledChineseScripts/flow.mg,main,8,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,14,SetValidityOfInput,570,CompiledChineseScripts/omake_01.mg,main,121,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,16,OutputLine,15741,CompiledChineseScripts/&opening.mg,OpeningQuestion,65,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,17,OutputLineAll,11732,CompiledChineseScripts/omake_01.mg,main,2154,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,18,ClearMessage,8905,CompiledChineseScripts/omake_01.mg,main,412,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,20,SetSpeedOfMessage,207,CompiledChineseScripts/omake_01.mg,main,43170,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+1,21,DisableWindow,1942,CompiledChineseScripts/&opening.mg,OpeningQuestion,623,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,23,SetStyleOfMessageSwinging,17,CompiledChineseScripts/onik_000.mg,main,192,SetStyleOfMessageSwinging,空操作,"mgfile.cpp:36（MGSC opcode #23, 1 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,24,Select,1,CompiledChineseScripts/&opening.mg,OpeningQuestion,461,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+1,25,PlayBGM,427,CompiledChineseScripts/flow.mg,Title,692,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,26,StopBGM,2,CompiledChineseScripts/flow.mg,ChapterPreview,5830,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,28,FadeOutBGM,553,CompiledChineseScripts/flow.mg,ChapterPreview,4917,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,30,PlaySE,455,CompiledChineseScripts/flow.mg,ChapterPreview,5846,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,31,StopSE,11,CompiledChineseScripts/onik_009_02.mg,main,58351,StopSE,已实现,"mgfile.cpp:44（MGSC opcode #31, 1 args）; commands.cpp:177",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,33,WaitToFinishSEPlaying,13,CompiledChineseScripts/onik_015.mg,main,180625,WaitToFinishSEPlaying,已实现,"mgfile.cpp:46（MGSC opcode #33, 1 args）; commands.cpp:179",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,35,WaitToFinishVoicePlaying,2,CompiledChineseScripts/zonik_003_vm00_n01.mg,dialog009,938,WaitToFinishVoicePlaying,已实现,"mgfile.cpp:48（MGSC opcode #35, 1 args）; commands.cpp:187",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,37,StartShakingOfAllObjects,4,CompiledChineseScripts/onik_011.mg,main,117763,StartShakingOfAllObjects,已实现,"mgfile.cpp:50（MGSC opcode #37, 6 args）; commands.cpp:302",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,45,ShakeScreen,94,CompiledChineseScripts/onik_001.mg,main,77601,ShakeScreen,已实现,"mgfile.cpp:58（MGSC opcode #45, 5 args）; commands.cpp:294",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,47,DrawBG,22,CompiledChineseScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,48,FadeBG,2,CompiledChineseScripts/onik_op.mg,main,16062,FadeBG,已实现,"mgfile.cpp:61（MGSC opcode #48, 2 args）; commands.cpp:202",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,50,DrawScene,413,CompiledChineseScripts/flow.mg,BrandLogo,108,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,51,DrawSceneWithMask,596,CompiledChineseScripts/flow.mg,BrandLogo,341,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+1,52,ChangeScene,3,CompiledChineseScripts/onik_011.mg,main,36703,ChangeScene,已实现,"mgfile.cpp:65（MGSC opcode #52, 3 args）; commands.cpp:194; 补充：与 DrawScene 使用相同场景转换路径；时长从第 2 个参数读取。",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,55,DrawBustshot,117,CompiledChineseScripts/flow.mg,ChapterPreview,5108,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,56,MoveBustshot,10,CompiledChineseScripts/onik_000.mg,main,13936,MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",部分,第一章开场四层十秒运动在 JNI 验证，设备帧率和视觉仍待验证。
+1,57,FadeBustshot,106,CompiledChineseScripts/omake_01.mg,main,67905,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,58,DrawBustshotWithFiltering,59,CompiledChineseScripts/flow.mg,ChapterPreview,5640,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,62,DrawSprite,1,CompiledChineseScripts/flow.mg,Title,900,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+1,63,DrawSpriteWithFiltering,1,CompiledChineseScripts/flow.mg,Title,729,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,64,FadeSprite,1,CompiledChineseScripts/flow.mg,Title,1023,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,66,MoveSprite,4,CompiledChineseScripts/flow.mg,Title,833,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+1,76,DrawFilm,14,CompiledChineseScripts/onik_014_02.mg,main,152203,DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,77,FadeFilm,30,CompiledChineseScripts/onik_002.mg,main,94513,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,79,FadeAllBustshots,54,CompiledChineseScripts/omake_01.mg,main,7094,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,80,FadeBustshotWithFiltering,165,CompiledChineseScripts/flow.mg,ChapterPreview,5574,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,81,SetDrawingPointOfMessage,43,CompiledChineseScripts/onik_000.mg,main,164,SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,82,Negative,18,CompiledChineseScripts/onik_002.mg,main,92297,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,83,EnableJumpingOfReturnIcon,20,CompiledChineseScripts/onik_tips_01.mg,main,8,EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,84,SetValidityOfWindowDisablingWhenGraphicsControl,4,CompiledChineseScripts/onik_015.mg,main,181242,SetValidityOfWindowDisablingWhenGraphicsControl,空操作,"mgfile.cpp:97（MGSC opcode #84, 1 args）; commands.cpp:111",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,85,SetValidityOfInterface,12,CompiledChineseScripts/flow.mg,Game,1976,SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",部分,处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+1,86,ViewTips,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1726,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+1,87,ViewChapterScreen,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1666,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+1,88,ViewExtras,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1606,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+1,89,ChapterPreview,1,CompiledChineseScripts/flow.mg,ChapterPreview,5765,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+1,90,SavePoint,11,CompiledChineseScripts/flow.mg,Day1,2200,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,101,TitleScreen,1,CompiledChineseScripts/flow.mg,Title,1093,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+1,107,SetTextFade,2,CompiledChineseScripts/onik_015_03.mg,main,48460,SetValidityOfTextFade,空操作,"mgfile.cpp:120（MGSC opcode #107, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,109,LanguagePrompt,1,CompiledChineseScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+1,110,GetAchievement,13,CompiledChineseScripts/flow.mg,Game,2009,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,111,CheckTipsAchievements,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1768,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,120,SetScreenAspect,1,CompiledChineseScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,121,SetGuiPosition,1,CompiledChineseScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+1,124,ModADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+1,125,ModNVLModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+1,126,ModNVLADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+1,127,ModCallScriptSection,113,CompiledChineseScripts/flow.mg,BrandLogo,256,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,128,ModDrawCharacter,646,CompiledChineseScripts/omake_01.mg,main,3666,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+1,129,ModDrawCharacterWithFiltering,645,CompiledChineseScripts/omake_01.mg,main,257,ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",部分,已接入脚本表情、遮罩与颜色矩阵。精确混合和动态口型待补。
+1,130,ModPlayVoiceLS,5340,CompiledChineseScripts/omake_01.mg,main,546,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+1,131,ModPlayMovie,2,CompiledChineseScripts/&opening.mg,OpeningLaunch,696,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+1,132,ModSetConfigFontSize,1,CompiledChineseScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,136,ModSetMainFontOutlineWidth,1,CompiledChineseScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+1,137,ModSetLayerFilter,206,CompiledChineseScripts/omake_01.mg,main,228,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,138,ModAddArtset,3,CompiledChineseScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+1,144,ModAddBGMset,4,CompiledChineseScripts/init.mg,main,2903,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+1,145,ModAddSEset,2,CompiledChineseScripts/init.mg,main,3172,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+1,146,ModAddAudioset,4,CompiledChineseScripts/init.mg,main,3266,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+1,147,ModGenericCall,1,CompiledChineseScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,0,StoreValueToLocalWork,23,CompiledChineseScripts/flow.mg,Title,1057,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,1,LoadValueFromLocalWork,9,CompiledChineseScripts/&opening.mg,OpeningQuestion,497,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,2,SetLocalFlag,1,CompiledChineseScripts/flow.mg,SetDay,1227,SetLocalFlag,已实现,"mgfile.cpp:15（MGSC opcode #2, 2 args）; commands.cpp:65; 同处理器语义：StoreValueToLocalWork",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,3,SetGlobalFlag,65,CompiledChineseScripts/&opening.mg,OpeningQuestion,539,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,5,GetGlobalFlag,23348,CompiledChineseScripts/&opening.mg,OpeningQuestion,22,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,6,CallScript,22,CompiledChineseScripts/flow.mg,Day1,2013,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,8,CallSection,39,CompiledChineseScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,9,JumpSection,23,CompiledChineseScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,10,Wait,973,CompiledChineseScripts/flow.mg,BrandLogo,193,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,12,SetValidityOfSkipping,1,CompiledChineseScripts/omake_02.mg,main,175,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+2,13,SetValidityOfSaving,7,CompiledChineseScripts/flow.mg,main,8,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,14,SetValidityOfInput,750,CompiledChineseScripts/omake_02.mg,main,162,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,16,OutputLine,21072,CompiledChineseScripts/&opening.mg,OpeningQuestion,65,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,17,OutputLineAll,12212,CompiledChineseScripts/omake_02.mg,main,2293,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,18,ClearMessage,10076,CompiledChineseScripts/omake_02.mg,main,469,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,19,SetFontOfMessage,1,CompiledChineseScripts/omake_02.mg,main,108,SetFontOfMessage,空操作,"mgfile.cpp:32（MGSC opcode #19, 3 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,20,SetSpeedOfMessage,113,CompiledChineseScripts/wata_001.mg,main,8747,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+2,21,DisableWindow,2663,CompiledChineseScripts/&opening.mg,OpeningQuestion,623,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,23,SetStyleOfMessageSwinging,24,CompiledChineseScripts/wata_ep_01.mg,main,80,SetStyleOfMessageSwinging,空操作,"mgfile.cpp:36（MGSC opcode #23, 1 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,24,Select,1,CompiledChineseScripts/&opening.mg,OpeningQuestion,461,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+2,25,PlayBGM,482,CompiledChineseScripts/flow.mg,Title,692,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,26,StopBGM,1,CompiledChineseScripts/flow.mg,ChapterPreview,6383,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,28,FadeOutBGM,514,CompiledChineseScripts/flow.mg,ChapterPreview,5470,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,30,PlaySE,432,CompiledChineseScripts/flow.mg,ChapterPreview,6399,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,31,StopSE,34,CompiledChineseScripts/wata_007.mg,main,178634,StopSE,已实现,"mgfile.cpp:44（MGSC opcode #31, 1 args）; commands.cpp:177",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,45,ShakeScreen,89,CompiledChineseScripts/omake_02.mg,main,8422,ShakeScreen,已实现,"mgfile.cpp:58（MGSC opcode #45, 5 args）; commands.cpp:294",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,47,DrawBG,3,CompiledChineseScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,50,DrawScene,661,CompiledChineseScripts/flow.mg,BrandLogo,108,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,51,DrawSceneWithMask,666,CompiledChineseScripts/flow.mg,BrandLogo,341,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+2,52,ChangeScene,3,CompiledChineseScripts/wata_004.mg,main,65496,ChangeScene,已实现,"mgfile.cpp:65（MGSC opcode #52, 3 args）; commands.cpp:194; 补充：与 DrawScene 使用相同场景转换路径；时长从第 2 个参数读取。",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,55,DrawBustshot,141,CompiledChineseScripts/flow.mg,ChapterPreview,5661,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,56,MoveBustshot,4,CompiledChineseScripts/wata_010_04.mg,main,500,MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",部分,第一章开场四层十秒运动在 JNI 验证，设备帧率和视觉仍待验证。
+2,57,FadeBustshot,37,CompiledChineseScripts/omake_02.mg,main,81451,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,58,DrawBustshotWithFiltering,53,CompiledChineseScripts/flow.mg,ChapterPreview,6193,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,62,DrawSprite,1,CompiledChineseScripts/flow.mg,Title,900,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+2,63,DrawSpriteWithFiltering,1,CompiledChineseScripts/flow.mg,Title,729,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,64,FadeSprite,1,CompiledChineseScripts/flow.mg,Title,1032,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,66,MoveSprite,1,CompiledChineseScripts/flow.mg,Title,833,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+2,76,DrawFilm,2,CompiledChineseScripts/wata_001.mg,main,72421,DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,77,FadeFilm,12,CompiledChineseScripts/wata_001.mg,main,73164,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,79,FadeAllBustshots,46,CompiledChineseScripts/omake_02.mg,main,12150,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,80,FadeBustshotWithFiltering,231,CompiledChineseScripts/flow.mg,ChapterPreview,6127,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,81,SetDrawingPointOfMessage,14,CompiledChineseScripts/wata_ep_01.mg,main,52,SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,82,Negative,9,CompiledChineseScripts/wata_001.mg,main,76098,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,83,EnableJumpingOfReturnIcon,24,CompiledChineseScripts/wata_tips_01.mg,main,8,EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,84,SetValidityOfWindowDisablingWhenGraphicsControl,2,CompiledChineseScripts/wata_ep_01.mg,main,72231,SetValidityOfWindowDisablingWhenGraphicsControl,空操作,"mgfile.cpp:97（MGSC opcode #84, 1 args）; commands.cpp:111",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,85,SetValidityOfInterface,2,CompiledChineseScripts/wata_010_04.mg,main,18,SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",部分,处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+2,86,ViewTips,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1738,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+2,87,ViewChapterScreen,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1678,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+2,88,ViewExtras,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1618,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+2,89,ChapterPreview,1,CompiledChineseScripts/flow.mg,ChapterPreview,6318,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+2,90,SavePoint,11,CompiledChineseScripts/flow.mg,Day1,2109,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,101,TitleScreen,1,CompiledChineseScripts/flow.mg,Title,1102,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+2,107,SetTextFade,2,CompiledChineseScripts/wata_ep_02.mg,main,171,SetValidityOfTextFade,空操作,"mgfile.cpp:120（MGSC opcode #107, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,109,LanguagePrompt,1,CompiledChineseScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+2,110,GetAchievement,14,CompiledChineseScripts/flow.mg,Day1,2034,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,111,CheckTipsAchievements,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1780,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,120,SetScreenAspect,1,CompiledChineseScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,121,SetGuiPosition,1,CompiledChineseScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+2,122,SetValidityOfLoading,1,CompiledChineseScripts/omake_02.mg,main,149,SetValidityOfLoading,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+2,123,ActivateScreenEffectForcedly,1,CompiledChineseScripts/omake_02.mg,main,188,ActivateScreenEffectForcedly,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+2,126,ModADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+2,127,ModNVLModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+2,128,ModNVLADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+2,129,ModCallScriptSection,155,CompiledChineseScripts/flow.mg,BrandLogo,256,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,130,ModDrawCharacter,1373,CompiledChineseScripts/omake_02.mg,main,5171,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+2,131,ModDrawCharacterWithFiltering,560,CompiledChineseScripts/omake_02.mg,main,311,ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",部分,已接入脚本表情、遮罩与颜色矩阵。精确混合和动态口型待补。
+2,132,ModPlayVoiceLS,8790,CompiledChineseScripts/omake_02.mg,main,603,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+2,133,ModPlayMovie,2,CompiledChineseScripts/&opening.mg,OpeningLaunch,696,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+2,134,ModSetConfigFontSize,1,CompiledChineseScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,138,ModSetMainFontOutlineWidth,1,CompiledChineseScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+2,139,ModSetLayerFilter,326,CompiledChineseScripts/omake_02.mg,main,282,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,140,ModAddArtset,3,CompiledChineseScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+2,146,ModAddBGMset,6,CompiledChineseScripts/init.mg,main,2903,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+2,147,ModAddSEset,2,CompiledChineseScripts/init.mg,main,3336,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+2,148,ModAddAudioset,6,CompiledChineseScripts/init.mg,main,3430,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+2,149,ModGenericCall,1,CompiledChineseScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,0,StoreValueToLocalWork,26,CompiledChineseScripts/flow.mg,Title,815,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,1,LoadValueFromLocalWork,10,CompiledChineseScripts/&opening.mg,OpeningQuestion,497,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,2,SetLocalFlag,1,CompiledChineseScripts/flow.mg,SetDay,1485,SetLocalFlag,已实现,"mgfile.cpp:15（MGSC opcode #2, 2 args）; commands.cpp:65; 同处理器语义：StoreValueToLocalWork",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,3,SetGlobalFlag,65,CompiledChineseScripts/&opening.mg,OpeningQuestion,539,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,5,GetGlobalFlag,22934,CompiledChineseScripts/&opening.mg,OpeningQuestion,22,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,6,CallScript,23,CompiledChineseScripts/flow.mg,Day1,2277,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,8,CallSection,41,CompiledChineseScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,9,JumpSection,24,CompiledChineseScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,10,Wait,1262,CompiledChineseScripts/flow.mg,BrandLogo,193,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,12,SetValidityOfSkipping,1,CompiledChineseScripts/omake_03.mg,main,175,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+3,13,SetValidityOfSaving,5,CompiledChineseScripts/flow.mg,main,8,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,14,SetValidityOfInput,1104,CompiledChineseScripts/omake_03.mg,main,162,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,16,OutputLine,19628,CompiledChineseScripts/&opening.mg,OpeningQuestion,65,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,17,OutputLineAll,13284,CompiledChineseScripts/omake_03.mg,main,2237,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,18,ClearMessage,10158,CompiledChineseScripts/omake_03.mg,main,473,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,19,SetFontOfMessage,1,CompiledChineseScripts/omake_03.mg,main,108,SetFontOfMessage,空操作,"mgfile.cpp:32（MGSC opcode #19, 3 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,20,SetSpeedOfMessage,143,CompiledChineseScripts/omake_03.mg,main,20055,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+3,21,DisableWindow,2431,CompiledChineseScripts/&opening.mg,OpeningQuestion,623,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,23,SetStyleOfMessageSwinging,36,CompiledChineseScripts/omake_03.mg,main,59949,SetStyleOfMessageSwinging,空操作,"mgfile.cpp:36（MGSC opcode #23, 1 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,24,Select,1,CompiledChineseScripts/&opening.mg,OpeningQuestion,461,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+3,25,PlayBGM,591,CompiledChineseScripts/flow.mg,Title,951,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,26,StopBGM,2,CompiledChineseScripts/flow.mg,ChapterPreview,6863,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,28,FadeOutBGM,684,CompiledChineseScripts/flow.mg,ChapterPreview,5950,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,30,PlaySE,654,CompiledChineseScripts/flow.mg,ChapterPreview,6879,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,31,StopSE,16,CompiledChineseScripts/tata_004.mg,main,262018,StopSE,已实现,"mgfile.cpp:44（MGSC opcode #31, 1 args）; commands.cpp:177",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,35,WaitToFinishVoicePlaying,5,CompiledChineseScripts/omake_03.mg,main,82427,WaitToFinishVoicePlaying,已实现,"mgfile.cpp:48（MGSC opcode #35, 1 args）; commands.cpp:187",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,45,ShakeScreen,187,CompiledChineseScripts/omake_03.mg,main,60365,ShakeScreen,已实现,"mgfile.cpp:58（MGSC opcode #45, 5 args）; commands.cpp:294",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,47,DrawBG,3,CompiledChineseScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,50,DrawScene,774,CompiledChineseScripts/flow.mg,BrandLogo,108,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,51,DrawSceneWithMask,678,CompiledChineseScripts/flow.mg,BrandLogo,341,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+3,52,ChangeScene,4,CompiledChineseScripts/tata_008_02.mg,main,59385,ChangeScene,已实现,"mgfile.cpp:65（MGSC opcode #52, 3 args）; commands.cpp:194; 补充：与 DrawScene 使用相同场景转换路径；时长从第 2 个参数读取。",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,55,DrawBustshot,82,CompiledChineseScripts/flow.mg,ChapterPreview,6141,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,57,FadeBustshot,42,CompiledChineseScripts/omake_03.mg,main,48918,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,58,DrawBustshotWithFiltering,29,CompiledChineseScripts/flow.mg,ChapterPreview,6673,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,62,DrawSprite,2,CompiledChineseScripts/flow.mg,Title,1159,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+3,63,DrawSpriteWithFiltering,1,CompiledChineseScripts/flow.mg,Title,988,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,64,FadeSprite,2,CompiledChineseScripts/flow.mg,Title,1290,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,66,MoveSprite,2,CompiledChineseScripts/flow.mg,Title,1092,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+3,76,DrawFilm,2,CompiledChineseScripts/tata_010_02.mg,main,62381,DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,77,FadeFilm,15,CompiledChineseScripts/tata_001.mg,main,67527,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,79,FadeAllBustshots,63,CompiledChineseScripts/omake_03.mg,main,12417,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,80,FadeBustshotWithFiltering,138,CompiledChineseScripts/flow.mg,ChapterPreview,6607,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,81,SetDrawingPointOfMessage,10,CompiledChineseScripts/omake_03.mg,main,58666,SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,82,Negative,12,CompiledChineseScripts/tata_001.mg,main,64917,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,83,EnableJumpingOfReturnIcon,19,CompiledChineseScripts/tata_tips_01.mg,main,8,EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,84,SetValidityOfWindowDisablingWhenGraphicsControl,7,CompiledChineseScripts/tata_011.mg,main,82590,SetValidityOfWindowDisablingWhenGraphicsControl,空操作,"mgfile.cpp:97（MGSC opcode #84, 1 args）; commands.cpp:111",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,85,SetValidityOfInterface,2,CompiledChineseScripts/tata_ep02.mg,main,164,SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",部分,处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+3,86,ViewTips,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2002,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+3,87,ViewChapterScreen,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1942,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+3,88,ViewExtras,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1882,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+3,89,ChapterPreview,1,CompiledChineseScripts/flow.mg,ChapterPreview,6798,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+3,90,SavePoint,12,CompiledChineseScripts/flow.mg,Day1,2373,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,101,TitleScreen,1,CompiledChineseScripts/flow.mg,Title,1360,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+3,109,LanguagePrompt,1,CompiledChineseScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+3,110,GetAchievement,15,CompiledChineseScripts/flow.mg,Day1,2298,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,111,CheckTipsAchievements,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2044,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,120,SetScreenAspect,1,CompiledChineseScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,121,SetGuiPosition,1,CompiledChineseScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+3,122,SetValidityOfLoading,1,CompiledChineseScripts/omake_03.mg,main,149,SetValidityOfLoading,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+3,123,ActivateScreenEffectForcedly,1,CompiledChineseScripts/omake_03.mg,main,188,ActivateScreenEffectForcedly,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+3,124,ModEnableNVLModeInADVMode,1,CompiledChineseScripts/tata_014.mg,main,45625,ModEnableNVLModeInADVMode,部分,"mgfile.cpp:135（MGSC opcode #122, 0 args）; commands.cpp:90; 补充：只设置 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。",部分,只设置 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。
+3,125,ModDisableNVLModeInADVMode,2,CompiledChineseScripts/flow.mg,Title,783,ModDisableNVLModeInADVMode,部分,"mgfile.cpp:136（MGSC opcode #123, 0 args）; commands.cpp:91; 补充：只清除 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。",部分,只清除 NVL_in_ADV 局部标志；本目录没有将其连接到窗口布局选择。
+3,126,ModADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+3,127,ModNVLModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+3,128,ModNVLADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+3,129,ModCallScriptSection,179,CompiledChineseScripts/flow.mg,BrandLogo,256,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,130,ModDrawCharacter,1148,CompiledChineseScripts/omake_03.mg,main,311,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+3,131,ModDrawCharacterWithFiltering,482,CompiledChineseScripts/omake_03.mg,main,1384,ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",部分,已接入脚本表情、遮罩与颜色矩阵。精确混合和动态口型待补。
+3,132,ModPlayVoiceLS,7330,CompiledChineseScripts/omake_03.mg,main,607,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+3,133,ModPlayMovie,2,CompiledChineseScripts/&opening.mg,OpeningLaunch,696,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+3,134,ModSetConfigFontSize,1,CompiledChineseScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,138,ModSetMainFontOutlineWidth,1,CompiledChineseScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+3,139,ModSetLayerFilter,266,CompiledChineseScripts/omake_03.mg,main,282,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,140,ModAddArtset,3,CompiledChineseScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+3,146,ModAddBGMset,6,CompiledChineseScripts/init.mg,main,2903,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+3,147,ModAddSEset,2,CompiledChineseScripts/init.mg,main,3336,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+3,148,ModAddAudioset,6,CompiledChineseScripts/init.mg,main,3430,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+3,149,ModGenericCall,1,CompiledChineseScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,0,StoreValueToLocalWork,12,CompiledChineseScripts/flow.mg,Title,1056,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,1,LoadValueFromLocalWork,13,CompiledChineseScripts/&choicesdialog.mg,main,988,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,2,SetLocalFlag,1,CompiledChineseScripts/flow.mg,SetDay,1226,SetLocalFlag,已实现,"mgfile.cpp:15（MGSC opcode #2, 2 args）; commands.cpp:65; 同处理器语义：StoreValueToLocalWork",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,3,SetGlobalFlag,70,CompiledChineseScripts/&choicesdialog.mg,main,963,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,5,GetGlobalFlag,10424,CompiledChineseScripts/&choicesdialog.mg,main,453,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,6,CallScript,14,CompiledChineseScripts/flow.mg,Day1,2015,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,8,CallSection,28,CompiledChineseScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,9,JumpSection,13,CompiledChineseScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,11,Wait,407,CompiledChineseScripts/flow.mg,BrandLogo,193,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,13,SetValidityOfSkipping,3,CompiledChineseScripts/hima_002.mg,main,92529,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+4,14,SetValidityOfSaving,9,CompiledChineseScripts/flow.mg,main,8,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,15,SetValidityOfInput,236,CompiledChineseScripts/hima_001.mg,main,9630,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,16,SetValidityOfUserEffectSpeed,2,CompiledChineseScripts/hima_002.mg,main,92568,SetValidityOfUserEffectSpeed,空操作,"mgfile.cpp:28（MGSC opcode #15, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,17,OutputLine,8804,CompiledChineseScripts/&choicesdialog.mg,main,32,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,18,OutputLineAll,5691,CompiledChineseScripts/hima_001.mg,main,426,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,19,ClearMessage,4607,CompiledChineseScripts/hima_001.mg,main,382,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,20,SetFontOfMessage,1,CompiledChineseScripts/omake_04.mg,main,108,SetFontOfMessage,空操作,"mgfile.cpp:32（MGSC opcode #19, 3 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,21,SetSpeedOfMessage,30,CompiledChineseScripts/hima_001.mg,main,42811,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+4,22,DisableWindow,808,CompiledChineseScripts/&choicesdialog.mg,main,1020,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,25,Select,4,CompiledChineseScripts/&choicesdialog.mg,main,927,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+4,26,PlayBGM,197,CompiledChineseScripts/flow.mg,Title,692,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,27,StopBGM,2,CompiledChineseScripts/flow.mg,ChapterPreview,4724,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,29,FadeOutBGM,261,CompiledChineseScripts/flow.mg,ChapterPreview,3811,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,31,PlaySE,284,CompiledChineseScripts/flow.mg,ChapterPreview,4740,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,32,StopSE,6,CompiledChineseScripts/hima_001.mg,main,157578,StopSE,已实现,"mgfile.cpp:44（MGSC opcode #31, 1 args）; commands.cpp:177",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,46,ShakeScreen,70,CompiledChineseScripts/hima_001.mg,main,203883,ShakeScreen,已实现,"mgfile.cpp:58（MGSC opcode #45, 5 args）; commands.cpp:294",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,48,DrawBG,3,CompiledChineseScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,51,DrawScene,405,CompiledChineseScripts/&choicesdialog.mg,main,8,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,52,DrawSceneWithMask,243,CompiledChineseScripts/flow.mg,BrandLogo,341,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+4,53,ChangeScene,1,CompiledChineseScripts/hima_003_03.mg,main,79649,ChangeScene,已实现,"mgfile.cpp:65（MGSC opcode #52, 3 args）; commands.cpp:194; 补充：与 DrawScene 使用相同场景转换路径；时长从第 2 个参数读取。",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,56,DrawBustshot,66,CompiledChineseScripts/flow.mg,ChapterPreview,4002,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,57,MoveBustshot,5,CompiledChineseScripts/hima_002_02.mg,main,41458,MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",部分,第一章开场四层十秒运动在 JNI 验证，设备帧率和视觉仍待验证。
+4,58,FadeBustshot,18,CompiledChineseScripts/hima_002.mg,main,92840,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,59,DrawBustshotWithFiltering,14,CompiledChineseScripts/&choicesdialog.mg,main,323,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,63,DrawSprite,1,CompiledChineseScripts/flow.mg,Title,900,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+4,64,DrawSpriteWithFiltering,1,CompiledChineseScripts/flow.mg,Title,729,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,65,FadeSprite,1,CompiledChineseScripts/flow.mg,Title,1031,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,67,MoveSprite,3,CompiledChineseScripts/flow.mg,Title,833,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+4,78,FadeFilm,1,CompiledChineseScripts/hima_002_03.mg,main,222203,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,80,FadeAllBustshots,12,CompiledChineseScripts/hima_002_03.mg,main,169272,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,81,FadeBustshotWithFiltering,30,CompiledChineseScripts/flow.mg,ChapterPreview,4468,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,83,Negative,1,CompiledChineseScripts/hima_002_03.mg,main,220665,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,84,EnableJumpingOfReturnIcon,18,CompiledChineseScripts/hima_tips_01.mg,main,8,EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,86,SetValidityOfInterface,2,CompiledChineseScripts/hima_002_02.mg,main,40980,SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",部分,处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+4,87,ViewTips,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1740,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+4,88,ViewChapterScreen,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1680,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+4,89,ViewExtras,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1620,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+4,90,ChapterPreview,1,CompiledChineseScripts/flow.mg,ChapterPreview,4659,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+4,91,SavePoint,5,CompiledChineseScripts/flow.mg,Day1,2111,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,102,TitleScreen,1,CompiledChineseScripts/flow.mg,Title,1101,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+4,110,LanguagePrompt,1,CompiledChineseScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+4,111,GetAchievement,7,CompiledChineseScripts/flow.mg,Day1,2036,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,112,CheckTipsAchievements,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,1782,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,121,SetScreenAspect,1,CompiledChineseScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,122,SetGuiPosition,1,CompiledChineseScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+4,123,SetValidityOfLoading,3,CompiledChineseScripts/hima_002.mg,main,92542,SetValidityOfLoading,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+4,124,ActivateScreenEffectForcedly,1,CompiledChineseScripts/omake_04.mg,main,188,ActivateScreenEffectForcedly,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+4,127,ModADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+4,128,ModNVLModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+4,129,ModNVLADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+4,130,ModCallScriptSection,89,CompiledChineseScripts/flow.mg,BrandLogo,256,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,131,ModDrawCharacter,295,CompiledChineseScripts/hima_001.mg,main,177470,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+4,132,ModDrawCharacterWithFiltering,70,CompiledChineseScripts/hima_001.mg,main,175486,ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",部分,已接入脚本表情、遮罩与颜色矩阵。精确混合和动态口型待补。
+4,133,ModPlayVoiceLS,3435,CompiledChineseScripts/hima_001.mg,main,2442,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+4,134,ModPlayMovie,2,CompiledChineseScripts/&opening.mg,OpeningLaunch,696,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+4,135,ModSetConfigFontSize,1,CompiledChineseScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,139,ModSetMainFontOutlineWidth,1,CompiledChineseScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+4,140,ModSetLayerFilter,74,CompiledChineseScripts/hima_001.mg,main,175457,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,141,ModAddArtset,3,CompiledChineseScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+4,147,ModAddBGMset,6,CompiledChineseScripts/init.mg,main,2903,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+4,148,ModAddSEset,2,CompiledChineseScripts/init.mg,main,3336,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+4,149,ModAddAudioset,6,CompiledChineseScripts/init.mg,main,3430,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+4,150,ModGenericCall,1,CompiledChineseScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,0,StoreValueToLocalWork,62,CompiledChineseScripts/flow.mg,Title,1184,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,1,LoadValueFromLocalWork,41,CompiledChineseScripts/&choicesdialog.mg,main,988,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,3,SetGlobalFlag,70,CompiledChineseScripts/&choicesdialog.mg,main,963,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,5,GetGlobalFlag,21965,CompiledChineseScripts/&choicesdialog.mg,main,453,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,6,CallScript,67,CompiledChineseScripts/_meak_001.mg,main,108,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,8,CallSection,31,CompiledChineseScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,9,JumpSection,5,CompiledChineseScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,11,Wait,1157,CompiledUpdateScripts/&endroll_sion.mg,main,94,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,13,SetValidityOfSkipping,26,CompiledChineseScripts/_meak_001.mg,main,187726,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+5,14,SetValidityOfSaving,18,CompiledChineseScripts/_meak_007.mg,main,50537,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,15,SetValidityOfInput,910,CompiledUpdateScripts/&eye.mg,main,18,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,16,SetValidityOfUserEffectSpeed,2,CompiledChineseScripts/_meak_ep_02.mg,main,57375,SetValidityOfUserEffectSpeed,空操作,"mgfile.cpp:28（MGSC opcode #15, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,17,OutputLine,18141,CompiledChineseScripts/&choicesdialog.mg,main,32,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,18,OutputLineAll,12878,CompiledChineseScripts/_meak_001.mg,main,523,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,19,ClearMessage,9766,CompiledChineseScripts/_meak_001.mg,main,135,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,21,SetSpeedOfMessage,158,CompiledChineseScripts/_meak_001.mg,main,388,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+5,22,DisableWindow,678,CompiledChineseScripts/&choicesdialog.mg,main,1020,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,23,DisplayWindow,3,CompiledUpdateScripts/&toketu2.mg,main,579,DisplayWindow,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+5,25,SetStyleOfMessageSwinging,14,CompiledChineseScripts/_meak_010.mg,main,142,SetStyleOfMessageSwinging,空操作,"mgfile.cpp:36（MGSC opcode #23, 1 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,26,Select,3,CompiledChineseScripts/&choicesdialog.mg,main,927,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+5,27,PlayBGM,280,CompiledChineseScripts/_meak_001.mg,main,5786,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,28,StopBGM,1,CompiledChineseScripts/flow.mg,ChapterPreview,2265,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,30,FadeOutBGM,536,CompiledUpdateScripts/&endroll_sion.mg,main,1292,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,32,PlaySE,478,CompiledUpdateScripts/&toketu.mg,main,18,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,37,WaitToFinishVoicePlaying,2,CompiledChineseScripts/_meak_020.mg,main,217627,WaitToFinishVoicePlaying,已实现,"mgfile.cpp:48（MGSC opcode #35, 1 args）; commands.cpp:187",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,39,StartShakingOfAllObjects,112,CompiledChineseScripts/_meak_001.mg,main,86226,StartShakingOfAllObjects,已实现,"mgfile.cpp:50（MGSC opcode #37, 6 args）; commands.cpp:302",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,41,StartShakingOfWindow,112,CompiledChineseScripts/_meak_001.mg,main,86183,StartShakingOfWindow,空操作,"mgfile.cpp:52（MGSC opcode #39, 6 args）; commands.cpp:307",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,49,DrawBG,2,CompiledChineseScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,52,DrawScene,989,CompiledChineseScripts/&choicesdialog.mg,main,8,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,53,DrawSceneWithMask,473,CompiledChineseScripts/_meak_001.mg,main,46634,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+5,57,DrawBustshot,25,CompiledUpdateScripts/&eye.mg,main,130,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,58,MoveBustshot,1,CompiledChineseScripts/_meak_023.mg,main,73329,MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",部分,第一章开场四层十秒运动在 JNI 验证，设备帧率和视觉仍待验证。
+5,59,FadeBustshot,39,CompiledChineseScripts/_meak_008.mg,main,62489,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,60,ChangeBustshot,3,CompiledChineseScripts/_meak_ep_03.mg,main,15977,ChangeBustshot,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+5,61,DrawBustshotWithFiltering,5,CompiledChineseScripts/&choicesdialog.mg,main,323,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,65,DrawSprite,5,CompiledUpdateScripts/&endroll_staff5.mg,main,165,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+5,66,DrawSpriteWithFiltering,1,CompiledChineseScripts/flow.mg,Title,975,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,67,FadeSprite,1,CompiledUpdateScripts/&endroll_staff5.mg,main,381,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,69,MoveSprite,1,CompiledUpdateScripts/&endroll_staff5.mg,main,273,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+5,79,DrawFilm,16,CompiledChineseScripts/_meak_002.mg,main,84773,DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,80,FadeFilm,25,CompiledChineseScripts/_meak_001.mg,main,61352,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,82,FadeAllBustshots,30,CompiledUpdateScripts/&eyecamp.mg,main,47,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,83,FadeBustshotWithFiltering,5,CompiledUpdateScripts/&eye.mg,main,352,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,84,SetDrawingPointOfMessage,10,CompiledChineseScripts/_meak_010.mg,main,256,SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,85,Negative,11,CompiledChineseScripts/_meak_001.mg,main,60950,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,86,EnableJumpingOfReturnIcon,23,CompiledChineseScripts/_meak_tips_01.mg,main,8,EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,88,SetValidityOfInterface,14,CompiledChineseScripts/_meak_007.mg,main,50524,SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",部分,处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+5,89,ViewTips,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2677,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+5,90,ViewChapterScreen,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2617,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+5,91,ViewExtras,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2557,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+5,92,ChapterPreview,1,CompiledChineseScripts/flow.mg,ChapterPreview,2200,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+5,93,SavePoint,13,CompiledChineseScripts/flow.mg,Game,4120,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,104,TitleScreen,1,CompiledChineseScripts/flow.mg,Title,1261,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+5,112,LanguagePrompt,1,CompiledChineseScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+5,113,GetAchievement,15,CompiledChineseScripts/flow.mg,Game,3969,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,114,CheckTipsAchievements,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2719,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,123,SetScreenAspect,1,CompiledChineseScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,124,SetGuiPosition,1,CompiledChineseScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+5,129,ModADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+5,130,ModNVLModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+5,131,ModNVLADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+5,132,ModCallScriptSection,93,CompiledChineseScripts/_meak_001.mg,main,118585,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,133,ModDrawCharacter,730,CompiledChineseScripts/_meak_001.mg,main,172330,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+5,135,ModPlayVoiceLS,6233,CompiledUpdateScripts/&endroll_sion.mg,main,38,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+5,136,ModPlayMovie,2,CompiledChineseScripts/&opening.mg,OpeningLaunch,726,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+5,137,ModSetConfigFontSize,1,CompiledChineseScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,141,ModSetMainFontOutlineWidth,1,CompiledChineseScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+5,142,ModSetLayerFilter,138,CompiledChineseScripts/_meak_001.mg,main,172300,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,143,ModAddArtset,3,CompiledChineseScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+5,147,ModPlayBGM,313,CompiledUpdateScripts/&endroll_staff5.mg,main,8,ModPlayBGM,部分,"mgfile.cpp:155（MGSC opcode #142, 5 args）; commands.cpp:159",部分,已按流记忆和播放。淡入时序与版本特有同曲重播待验。
+5,148,ModFadeOutBGM,228,CompiledChineseScripts/_meak_001.mg,main,19655,ModFadeOutBGM,部分,"mgfile.cpp:156（MGSC opcode #143, 4 args）; commands.cpp:169",部分,已按流清除并决定等待。Android 后端的实际音量曲线待补。
+5,149,ModAddBGMset,3,CompiledChineseScripts/init.mg,main,2903,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+5,150,ModAddSEset,2,CompiledChineseScripts/init.mg,main,3108,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+5,151,ModAddAudioset,2,CompiledChineseScripts/init.mg,main,3218,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+5,152,ModGenericCall,1,CompiledChineseScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,0,StoreValueToLocalWork,59,CompiledChineseScripts/flow.mg,Title,1180,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,1,LoadValueFromLocalWork,42,CompiledChineseScripts/&choicesdialog.mg,main,988,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,3,SetGlobalFlag,70,CompiledChineseScripts/&choicesdialog.mg,main,963,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,5,GetGlobalFlag,22972,CompiledChineseScripts/&choicesdialog.mg,main,453,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,6,CallScript,72,CompiledChineseScripts/_tsum_001.mg,main,234856,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,8,CallSection,30,CompiledChineseScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,9,JumpSection,6,CompiledChineseScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,11,Wait,1268,CompiledScripts/&endroll_sion.mg,main,32,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,13,SetValidityOfSkipping,26,CompiledChineseScripts/_tsum_001.mg,main,234902,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+6,14,SetValidityOfSaving,6,CompiledChineseScripts/_tsum_026a.mg,main,111022,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,15,SetValidityOfInput,1245,CompiledScripts/&eye.mg,main,18,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,16,SetValidityOfUserEffectSpeed,2,CompiledChineseScripts/_tsum_026a.mg,main,328318,SetValidityOfUserEffectSpeed,空操作,"mgfile.cpp:28（MGSC opcode #15, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,17,OutputLine,19692,CompiledChineseScripts/&choicesdialog.mg,main,32,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,18,OutputLineAll,12898,CompiledChineseScripts/_tsum_001.mg,main,333,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,19,ClearMessage,10275,CompiledChineseScripts/_tsum_001.mg,main,108,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,20,SetFontOfMessage,1,CompiledChineseScripts/staffroom.mg,main,8,SetFontOfMessage,空操作,"mgfile.cpp:32（MGSC opcode #19, 3 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,21,SetSpeedOfMessage,251,CompiledChineseScripts/_tsum_001.mg,main,3724,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+6,22,DisableWindow,1412,CompiledChineseScripts/&choicesdialog.mg,main,1020,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,23,DisplayWindow,1,CompiledScripts/&toketu2.mg,main,579,DisplayWindow,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+6,26,SetColorOfMessage,55,CompiledChineseScripts/_tsum_003_4.mg,main,366,SetColorOfMessage,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+6,27,SetStyleOfMessageSwinging,4,CompiledChineseScripts/_tsum_010.mg,main,147471,SetStyleOfMessageSwinging,空操作,"mgfile.cpp:36（MGSC opcode #23, 1 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,28,Select,4,CompiledChineseScripts/&choicesdialog.mg,main,927,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+6,29,PlayBGM,269,CompiledScripts/&endroll_staff6.mg,main,299,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,30,StopBGM,1,CompiledChineseScripts/flow.mg,ChapterPreview,2292,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,31,ChangeVolumeOfBGM,1,CompiledScripts/&endroll_staff6.mg,main,339,ChangeVolumeOfBGM,已实现,"mgfile.cpp:40（MGSC opcode #27, 3 args）; commands.cpp:173",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,32,FadeOutBGM,432,CompiledScripts/&endroll_sion.mg,main,233,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,34,PlaySE,1163,CompiledScripts/&toketu.mg,main,18,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,40,PreloadBitmap,1,CompiledScripts/&endroll_staff6.mg,main,8,PreloadBitmap,空操作,"mgfile.cpp:49（MGSC opcode #36, 1 args）; commands.cpp:111",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,41,StartShakingOfAllObjects,359,CompiledChineseScripts/_tsum_001.mg,main,3838,StartShakingOfAllObjects,已实现,"mgfile.cpp:50（MGSC opcode #37, 6 args）; commands.cpp:302",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,43,StartShakingOfWindow,359,CompiledChineseScripts/_tsum_001.mg,main,3785,StartShakingOfWindow,空操作,"mgfile.cpp:52（MGSC opcode #39, 6 args）; commands.cpp:307",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,51,DrawBG,2,CompiledChineseScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,55,DrawScene,1211,CompiledChineseScripts/&choicesdialog.mg,main,8,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,56,DrawSceneWithMask,991,CompiledChineseScripts/_tsum_001.mg,main,142,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+6,60,DrawBustshot,57,CompiledScripts/&eye.mg,main,130,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,61,MoveBustshot,20,CompiledChineseScripts/_tsum_001.mg,main,75460,MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",部分,第一章开场四层十秒运动在 JNI 验证，设备帧率和视觉仍待验证。
+6,62,FadeBustshot,54,CompiledChineseScripts/_tsum_001.mg,main,51428,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,64,DrawBustshotWithFiltering,7,CompiledChineseScripts/&choicesdialog.mg,main,323,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,68,DrawSprite,8,CompiledScripts/&endroll_sion.mg,main,48,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+6,69,DrawSpriteWithFiltering,1,CompiledChineseScripts/flow.mg,Title,971,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,70,FadeSprite,4,CompiledScripts/&endroll_sion.mg,main,258,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,72,MoveSprite,7,CompiledScripts/&endroll_sion.mg,main,150,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+6,82,DrawFilm,18,CompiledChineseScripts/_tsum_007.mg,main,112923,DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,83,FadeFilm,31,CompiledChineseScripts/_tsum_001.mg,main,92266,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,85,FadeAllBustshots,11,CompiledScripts/&eyecamp.mg,main,47,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,86,FadeBustshotWithFiltering,48,CompiledScripts/&eye.mg,main,352,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,87,SetDrawingPointOfMessage,21,CompiledChineseScripts/_tsum_001.mg,main,157271,SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,88,Negative,17,CompiledChineseScripts/_tsum_001.mg,main,87076,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,89,EnableJumpingOfReturnIcon,14,CompiledChineseScripts/_tsum_tips_001.mg,main,8,EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,91,SetValidityOfInterface,2,CompiledChineseScripts/_tsum_026a.mg,main,111009,SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",部分,处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+6,92,ViewTips,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2704,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+6,93,ViewChapterScreen,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2644,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+6,94,ViewExtras,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2584,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+6,95,ChapterPreview,1,CompiledChineseScripts/flow.mg,ChapterPreview,2227,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+6,96,SavePoint,12,CompiledChineseScripts/flow.mg,Game,4247,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,97,GetRandomNumber,1,CompiledChineseScripts/_tsum_003_3.mg,main,130,GetRandomNumber,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+6,108,TitleScreen,1,CompiledChineseScripts/flow.mg,Title,1288,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+6,114,SetTextFade,2,CompiledChineseScripts/_tsum_010.mg,main,147458,SetValidityOfTextFade,空操作,"mgfile.cpp:120（MGSC opcode #107, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,116,LanguagePrompt,1,CompiledChineseScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+6,117,GetAchievement,14,CompiledChineseScripts/flow.mg,Game,4096,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,118,CheckTipsAchievements,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2746,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,127,SetScreenAspect,1,CompiledChineseScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,128,SetGuiPosition,1,CompiledChineseScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+6,133,ModADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+6,134,ModNVLModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+6,135,ModNVLADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+6,136,ModCallScriptSection,9,CompiledChineseScripts/_tsum_008.mg,main,115375,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,137,ModDrawCharacter,1244,CompiledChineseScripts/_tsum_001.mg,main,3092,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+6,138,ModDrawCharacterWithFiltering,244,CompiledChineseScripts/_tsum_001.mg,main,6008,ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",部分,已接入脚本表情、遮罩与颜色矩阵。精确混合和动态口型待补。
+6,139,ModPlayVoiceLS,7424,CompiledChineseScripts/_tsum_001.mg,main,3342,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+6,140,ModPlayMovie,2,CompiledChineseScripts/&opening.mg,OpeningLaunch,726,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+6,141,ModSetConfigFontSize,1,CompiledChineseScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,145,ModSetMainFontOutlineWidth,1,CompiledChineseScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+6,146,ModSetLayerFilter,140,CompiledChineseScripts/_tsum_001.mg,main,3063,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,147,ModAddArtset,3,CompiledChineseScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+6,151,ModPlayBGM,153,CompiledScripts/&endroll_staff6.mg,main,34,ModPlayBGM,部分,"mgfile.cpp:155（MGSC opcode #142, 5 args）; commands.cpp:159",部分,已按流记忆和播放。淡入时序与版本特有同曲重播待验。
+6,152,ModFadeOutBGM,80,CompiledChineseScripts/_tsum_001.mg,main,160298,ModFadeOutBGM,部分,"mgfile.cpp:156（MGSC opcode #143, 4 args）; commands.cpp:169",部分,已按流清除并决定等待。Android 后端的实际音量曲线待补。
+6,153,ModAddBGMset,3,CompiledChineseScripts/init.mg,main,2903,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+6,154,ModAddSEset,2,CompiledChineseScripts/init.mg,main,3108,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+6,155,ModAddAudioset,2,CompiledChineseScripts/init.mg,main,3218,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+6,156,ModGenericCall,1,CompiledChineseScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,0,StoreValueToLocalWork,62,CompiledChineseScripts/flow.mg,Title,1230,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,1,LoadValueFromLocalWork,42,CompiledChineseScripts/&opening.mg,OpeningQuestion,527,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,3,SetGlobalFlag,69,CompiledChineseScripts/&opening.mg,OpeningQuestion,569,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,5,GetGlobalFlag,23526,CompiledUpdateScripts/&endroll_staff7.mg,main,75,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,6,CallScript,68,CompiledChineseScripts/_mina_001.mg,main,75905,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,8,CallSection,34,CompiledChineseScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,9,JumpSection,4,CompiledChineseScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,11,Wait,1089,CompiledUpdateScripts/&endroll_staff7.mg,main,464,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,13,SetValidityOfSkipping,22,CompiledChineseScripts/_mina_001.mg,main,76044,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+7,14,SetValidityOfSaving,10,CompiledChineseScripts/_mina_op.mg,main,8114,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,15,SetValidityOfInput,1255,CompiledUpdateScripts/&eye.mg,main,18,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,16,SetValidityOfUserEffectSpeed,2,CompiledChineseScripts/flow.mg,Game,10251,SetValidityOfUserEffectSpeed,空操作,"mgfile.cpp:28（MGSC opcode #15, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,17,OutputLine,22934,CompiledChineseScripts/&opening.mg,OpeningQuestion,65,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,18,OutputLineAll,11954,CompiledChineseScripts/_mina_001.mg,main,258,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,19,ClearMessage,10669,CompiledChineseScripts/_mina_001.mg,main,132,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,20,SetFontOfMessage,1,CompiledChineseScripts/staffroom.mg,main,8,SetFontOfMessage,空操作,"mgfile.cpp:32（MGSC opcode #19, 3 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,21,SetSpeedOfMessage,256,CompiledChineseScripts/_mina_002_1.mg,main,656,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+7,22,DisableWindow,2131,CompiledUpdateScripts/&eye.mg,main,8,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,23,DisplayWindow,20,CompiledUpdateScripts/&toketu2.mg,main,585,DisplayWindow,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+7,26,SetColorOfMessage,4,CompiledChineseScripts/_mina_ep.mg,main,7796,SetColorOfMessage,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+7,28,Select,2,CompiledChineseScripts/&opening.mg,OpeningQuestion,491,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+7,29,PlayBGM,142,CompiledUpdateScripts/&endroll_staff7.mg,main,32,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,30,StopBGM,1,CompiledChineseScripts/flow.mg,ChapterPreview,2391,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,32,FadeOutBGM,283,CompiledUpdateScripts/&endroll_staff7.mg,main,588,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,34,PlaySE,685,CompiledUpdateScripts/&toketu.mg,main,18,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,41,StartShakingOfAllObjects,220,CompiledChineseScripts/_mina_002_1.mg,main,113641,StartShakingOfAllObjects,已实现,"mgfile.cpp:50（MGSC opcode #37, 6 args）; commands.cpp:302",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,43,StartShakingOfWindow,220,CompiledChineseScripts/_mina_002_1.mg,main,113588,StartShakingOfWindow,空操作,"mgfile.cpp:52（MGSC opcode #39, 6 args）; commands.cpp:307",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,51,DrawBG,2,CompiledChineseScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,55,DrawScene,1163,CompiledUpdateScripts/&endroll_staff7.mg,main,8,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,56,DrawSceneWithMask,881,CompiledChineseScripts/_mina_001.mg,main,179,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+7,60,DrawBustshot,34,CompiledUpdateScripts/&eye.mg,main,130,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,61,MoveBustshot,6,CompiledChineseScripts/_mina_008.mg,main,89396,MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",部分,第一章开场四层十秒运动在 JNI 验证，设备帧率和视觉仍待验证。
+7,62,FadeBustshot,9,CompiledChineseScripts/_mina_002_1.mg,main,218949,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,63,ChangeBustshot,3,CompiledScripts/test.mg,_mina_020_test,466,ChangeBustshot,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+7,64,DrawBustshotWithFiltering,16,CompiledUpdateScripts/&eye.mg,main,31,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,68,DrawSprite,6,CompiledUpdateScripts/&endroll_staff7.mg,main,114,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+7,69,DrawSpriteWithFiltering,2,CompiledChineseScripts/flow.mg,Title,1021,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,70,FadeSprite,1,CompiledUpdateScripts/&endroll_staff7.mg,main,689,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,72,MoveSprite,5,CompiledUpdateScripts/&endroll_staff7.mg,main,214,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+7,82,DrawFilm,2,CompiledChineseScripts/_mina_ep.mg,main,147281,DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,83,FadeFilm,14,CompiledChineseScripts/_mina_002_1.mg,main,246278,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,85,FadeAllBustshots,6,CompiledUpdateScripts/&eyecamp.mg,main,47,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,86,FadeBustshotWithFiltering,332,CompiledUpdateScripts/&eye.mg,main,352,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,87,SetDrawingPointOfMessage,13,CompiledChineseScripts/_mina_ep.mg,main,27896,SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,88,Negative,12,CompiledChineseScripts/_mina_002_1.mg,main,240725,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,89,EnableJumpingOfReturnIcon,13,CompiledChineseScripts/_mina_tips_001.mg,main,8,EnableJumpingOfReturnIcon,空操作,"mgfile.cpp:96（MGSC opcode #83, 0 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,91,SetValidityOfInterface,6,CompiledChineseScripts/_mina_op.mg,main,8101,SetValidityOfInterface,部分,"mgfile.cpp:98（MGSC opcode #85, 1 args）; commands.cpp:80",部分,处理器只写入 interfaceEnabled；本目录中未找到相应界面输入门控，宿主菜单是否遵守需另行核验。
+7,92,ViewTips,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2803,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+7,93,ViewChapterScreen,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2743,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+7,94,ViewExtras,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2683,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+7,95,ChapterPreview,1,CompiledChineseScripts/flow.mg,ChapterPreview,2326,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+7,96,SavePoint,11,CompiledChineseScripts/flow.mg,Game,4418,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,108,TitleScreen,1,CompiledChineseScripts/flow.mg,Title,1338,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+7,116,LanguagePrompt,1,CompiledChineseScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+7,117,GetAchievement,13,CompiledChineseScripts/flow.mg,Game,4267,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,118,CheckTipsAchievements,1,CompiledChineseScripts/flow.mg,ViewTipsDisplay,2845,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,127,SetScreenAspect,1,CompiledChineseScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,128,SetGuiPosition,1,CompiledChineseScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+7,131,DrawFragment,4,CompiledChineseScripts/_mina_op.mg,main,8137,DrawFragment,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+7,132,StopFragment,4,CompiledChineseScripts/_mina_op.mg,main,10676,StopFragment,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+7,133,DrawSpriteFixedSize,2,CompiledScripts/test.mg,_mina_020_test,1998,DrawSpriteFixedSize,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+7,135,Update,2,CompiledUpdateScripts/&endroll_staff7.mg,main,454,Update,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+7,138,ModADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+7,139,ModNVLModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+7,140,ModNVLADVModeSettingLoad,1,CompiledChineseScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+7,141,ModCallScriptSection,3,CompiledChineseScripts/_mina_op.mg,main,124417,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,142,ModDrawCharacter,1568,CompiledChineseScripts/_mina_001.mg,main,20269,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+7,143,ModDrawCharacterWithFiltering,921,CompiledChineseScripts/_mina_001.mg,main,23889,ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",部分,已接入脚本表情、遮罩与颜色矩阵。精确混合和动态口型待补。
+7,144,ModPlayVoiceLS,10498,CompiledChineseScripts/_mina_001.mg,main,1515,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+7,145,ModPlayMovie,2,CompiledChineseScripts/&opening.mg,OpeningLaunch,726,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+7,146,ModSetConfigFontSize,1,CompiledChineseScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,150,ModSetMainFontOutlineWidth,1,CompiledChineseScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+7,151,ModSetLayerFilter,255,CompiledChineseScripts/_mina_001.mg,main,20240,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,152,ModAddArtset,3,CompiledChineseScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+7,156,ModPlayBGM,335,CompiledUpdateScripts/&endroll_staff7.mg,main,480,ModPlayBGM,部分,"mgfile.cpp:155（MGSC opcode #142, 5 args）; commands.cpp:159",部分,已按流记忆和播放。淡入时序与版本特有同曲重播待验。
+7,157,ModFadeOutBGM,158,CompiledChineseScripts/_mina_001.mg,main,10505,ModFadeOutBGM,部分,"mgfile.cpp:156（MGSC opcode #143, 4 args）; commands.cpp:169",部分,已按流清除并决定等待。Android 后端的实际音量曲线待补。
+7,158,ModAddBGMset,3,CompiledChineseScripts/init.mg,main,2903,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+7,159,ModAddSEset,2,CompiledChineseScripts/init.mg,main,3108,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+7,160,ModAddAudioset,2,CompiledChineseScripts/init.mg,main,3218,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+7,161,ModGenericCall,1,CompiledChineseScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,0,StoreValueToLocalWork,39,CompiledUpdateScripts/_kakera52.mg,main,38773,StoreValueToLocalWork,已实现,"mgfile.cpp:13（MGSC opcode #0, 2 args）; commands.cpp:64",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,1,LoadValueFromLocalWork,28,CompiledUpdateScripts/&opening.mg,OpeningQuestion,505,LoadValueFromLocalWork,已实现,"mgfile.cpp:14（MGSC opcode #1, 1 args）; commands.cpp:66",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,2,SetLocalFlag,5,CompiledUpdateScripts/_kakera50.mg,main,83,SetLocalFlag,已实现,"mgfile.cpp:15（MGSC opcode #2, 2 args）; commands.cpp:65; 同处理器语义：StoreValueToLocalWork",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,3,SetGlobalFlag,69,CompiledUpdateScripts/&opening.mg,OpeningQuestion,547,SetGlobalFlag,已实现,"mgfile.cpp:16（MGSC opcode #3, 2 args）; commands.cpp:68",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,4,GetLocalFlag,20,CompiledUpdateScripts/_kakera50.mg,main,14,GetLocalFlag,已实现,"mgfile.cpp:17（MGSC opcode #4, 1 args）; commands.cpp:67; 同处理器语义：LoadValueFromLocalWork",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,5,GetGlobalFlag,30589,CompiledScripts/&endroll_staff7.mg,main,166,GetGlobalFlag,已实现,"mgfile.cpp:18（MGSC opcode #5, 1 args）; commands.cpp:69",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,6,CallScript,104,CompiledUpdateScripts/&endroll_staff9.mg,main,308,CallScript,已实现,"mgfile.cpp:19（MGSC opcode #6, 1 args）; commands.cpp:70",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,8,CallSection,34,CompiledUpdateScripts/flow.mg,main,60,CallSection,已实现,"mgfile.cpp:21（MGSC opcode #8, 1 args）; commands.cpp:72",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,9,JumpSection,5,CompiledUpdateScripts/flow.mg,main,82,JumpSection,已实现,"mgfile.cpp:22（MGSC opcode #9, 1 args）; commands.cpp:73",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,10,Return,1,CompiledUpdateScripts/_kakera50.mg,main,122,Return,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,11,Wait,1757,CompiledScripts/&endroll_staff7.mg,main,83,Wait,已实现,"mgfile.cpp:23（MGSC opcode #10, 1 args）; commands.cpp:75",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,13,SetValidityOfSkipping,2,CompiledUpdateScripts/_mats_025.mg,main,83565,SetValidityOfSkipping,部分,"mgfile.cpp:25（MGSC opcode #12, 1 args）; commands.cpp:78",部分,脚本指令会停止快进，普通与按住模式均检查权限。三指系统冲突待实测。
+8,14,SetValidityOfSaving,5,CompiledUpdateScripts/flow.mg,main,8,SetValidityOfSaving,已实现,"mgfile.cpp:26（MGSC opcode #13, 1 args）; commands.cpp:79",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,15,SetValidityOfInput,2007,CompiledUpdateScripts/&endroll_staff8.mg,main,342,SetValidityOfInput,已实现,"mgfile.cpp:27（MGSC opcode #14, 1 args）; commands.cpp:77",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,16,SetValidityOfUserEffectSpeed,2,CompiledUpdateScripts/_mats_025.mg,main,83591,SetValidityOfUserEffectSpeed,空操作,"mgfile.cpp:28（MGSC opcode #15, 1 args）; commands.cpp:112",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,17,OutputLine,27382,CompiledUpdateScripts/&opening.mg,OpeningQuestion,65,OutputLine,已实现,"mgfile.cpp:29（MGSC opcode #16, 5 args）; commands.cpp:94",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,18,OutputLineAll,18227,CompiledUpdateScripts/_kakera01.mg,main,162,OutputLineAll,已实现,"mgfile.cpp:30（MGSC opcode #17, 3 args）; commands.cpp:95",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,19,ClearMessage,13301,CompiledUpdateScripts/_kakera01.mg,main,118,ClearMessage,已实现,"mgfile.cpp:31（MGSC opcode #18, 0 args）; commands.cpp:98",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,20,SetFontOfMessage,1,CompiledUpdateScripts/staffroom.mg,main,8,SetFontOfMessage,空操作,"mgfile.cpp:32（MGSC opcode #19, 3 args）; commands.cpp:110",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,21,SetSpeedOfMessage,340,CompiledUpdateScripts/_kakera01.mg,main,20201,SetSpeedOfMessage,部分,"mgfile.cpp:33（MGSC opcode #20, 2 args）; commands.cpp:108",部分,百分比计算使用整数除法，50*(value/100) 将常见 0..100 输入压缩成 0 或 50，且只有首参数启用时生效；消息速度细粒度控制受限。
+8,22,DisableWindow,1431,CompiledUpdateScripts/&endroll_staff8.mg,main,8,DisableWindow,已实现,"mgfile.cpp:34（MGSC opcode #21, 0 args）; commands.cpp:99",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,23,DisplayWindow,22,CompiledUpdateScripts/&toketu2.mg,main,585,DisplayWindow,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,26,SetColorOfMessage,11,CompiledUpdateScripts/_kakera39.mg,main,18063,SetColorOfMessage,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,28,Select,1,CompiledUpdateScripts/&opening.mg,OpeningQuestion,469,Select,部分,"mgfile.cpp:37（MGSC opcode #24, 2 args）; commands.cpp:149",部分,选项执行路径可用；宿主使用自绘列表，屏幕尺寸、过长选项与原版呈现差异未覆盖。
+8,29,PlayBGM,453,CompiledScripts/&endroll_staff7.mg,main,123,PlayBGM,已实现,"mgfile.cpp:38（MGSC opcode #25, 4 args）; commands.cpp:158; 同处理器语义：ModPlayBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,30,StopBGM,1,CompiledUpdateScripts/flow.mg,ChapterPreview,2299,StopBGM,已实现,"mgfile.cpp:39（MGSC opcode #26, 1 args）; commands.cpp:160",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,32,FadeOutBGM,523,CompiledScripts/&endroll_staff7.mg,main,8,FadeOutBGM,已实现,"mgfile.cpp:41（MGSC opcode #28, 3 args）; commands.cpp:168; 同处理器语义：ModFadeOutBGM",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,34,PlaySE,652,CompiledUpdateScripts/&toketu.mg,main,18,PlaySE,已实现,"mgfile.cpp:43（MGSC opcode #30, 4 args）; commands.cpp:176",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,35,StopSE,2,CompiledUpdateScripts/_mats_023.mg,main,118620,StopSE,已实现,"mgfile.cpp:44（MGSC opcode #31, 1 args）; commands.cpp:177",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,41,StartShakingOfAllObjects,215,CompiledUpdateScripts/_kakera26.mg,main,626,StartShakingOfAllObjects,已实现,"mgfile.cpp:50（MGSC opcode #37, 6 args）; commands.cpp:302",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,43,StartShakingOfWindow,214,CompiledUpdateScripts/_kakera26.mg,main,573,StartShakingOfWindow,空操作,"mgfile.cpp:52（MGSC opcode #39, 6 args）; commands.cpp:307",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,51,DrawBG,1,CompiledUpdateScripts/flow.mg,BrandLogo,295,DrawBG,已实现,"mgfile.cpp:60（MGSC opcode #47, 3 args）; commands.cpp:201",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,55,DrawScene,1560,CompiledScripts/&endroll_staff7.mg,main,99,DrawScene,已实现,"mgfile.cpp:63（MGSC opcode #50, 2 args）; commands.cpp:193",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,56,DrawSceneWithMask,1011,CompiledUpdateScripts/_kakera01.mg,main,6189,DrawSceneWithMask,部分,"mgfile.cpp:64（MGSC opcode #51, 5 args）; commands.cpp:195",部分,JNI 与 Canvas 已传递遮罩和进度。渐变公式和像素仍待对照。
+8,57,ChangeScene,2,CompiledUpdateScripts/_mats_019.mg,main,164576,ChangeScene,已实现,"mgfile.cpp:65（MGSC opcode #52, 3 args）; commands.cpp:194; 补充：与 DrawScene 使用相同场景转换路径；时长从第 2 个参数读取。",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,60,DrawBustshot,109,CompiledUpdateScripts/&eye.mg,main,130,DrawBustshot,已实现,"mgfile.cpp:68（MGSC opcode #55, 16 args）; commands.cpp:207",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,61,MoveBustshot,18,CompiledUpdateScripts/_kakera52.mg,main,19817,MoveBustshot,已实现,"mgfile.cpp:69（MGSC opcode #56, 8 args）; commands.cpp:218",部分,第一章开场四层十秒运动在 JNI 验证，设备帧率和视觉仍待验证。
+8,62,FadeBustshot,38,CompiledUpdateScripts/_kakera04.mg,main,8534,FadeBustshot,已实现,"mgfile.cpp:70（MGSC opcode #57, 8 args）; commands.cpp:224",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,63,ChangeBustshot,7,CompiledUpdateScripts/_mats_022.mg,main,145438,ChangeBustshot,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,64,DrawBustshotWithFiltering,22,CompiledUpdateScripts/&eye.mg,main,31,DrawBustshotWithFiltering,已实现,"mgfile.cpp:71（MGSC opcode #58, 15 args）; commands.cpp:230",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,68,DrawSprite,9,CompiledScripts/&endroll_staff7.mg,main,205,DrawSprite,部分,"mgfile.cpp:75（MGSC opcode #62, 16 args）; commands.cpp:255",部分,已接入优先级、透明度、角度和锚点。特殊 shader 未验证。
+8,69,DrawSpriteWithFiltering,2,CompiledUpdateScripts/flow.mg,Title,978,DrawSpriteWithFiltering,已实现,"mgfile.cpp:76（MGSC opcode #63, 13 args）; commands.cpp:264",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,70,FadeSprite,4,CompiledScripts/&endroll_staff7.mg,main,728,FadeSprite,已实现,"mgfile.cpp:77（MGSC opcode #64, 3 args）; commands.cpp:270",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,72,MoveSprite,16,CompiledScripts/&endroll_staff7.mg,main,305,MoveSprite,部分,"mgfile.cpp:79（MGSC opcode #66, 10 args）; commands.cpp:275",部分,已按 1 - 透明度/256 处理，补角度和淡出回收。缓动曲线待对照。
+8,78,EnlargeScreen,3,CompiledUpdateScripts/_mats_019.mg,main,174409,EnlargeScreen,空操作,"mgfile.cpp:85（MGSC opcode #72, 7 args）; commands.cpp:318",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,82,DrawFilm,9,CompiledUpdateScripts/_kakera05.mg,main,39371,DrawFilm,已实现,"mgfile.cpp:89（MGSC opcode #76, 8 args）; commands.cpp:313",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,83,FadeFilm,18,CompiledUpdateScripts/_kakera05.mg,main,44053,FadeFilm,已实现,"mgfile.cpp:90（MGSC opcode #77, 2 args）; commands.cpp:316",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,85,FadeAllBustshots,10,CompiledUpdateScripts/&eyecamp.mg,main,47,FadeAllBustshots,已实现,"mgfile.cpp:92（MGSC opcode #79, 2 args）; commands.cpp:251",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,86,FadeBustshotWithFiltering,132,CompiledUpdateScripts/&eye.mg,main,352,FadeBustshotWithFiltering,已实现,"mgfile.cpp:93（MGSC opcode #80, 8 args）; commands.cpp:247",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,87,SetDrawingPointOfMessage,14,CompiledUpdateScripts/_mats_002.mg,main,14833,SetDrawingPointOfMessage,已实现,"mgfile.cpp:94（MGSC opcode #81, 2 args）; commands.cpp:104",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,88,Negative,15,CompiledUpdateScripts/_kakera51.mg,main,4649,Negative,已实现,"mgfile.cpp:95（MGSC opcode #82, 2 args）; commands.cpp:317",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,92,ViewTips,1,CompiledUpdateScripts/flow.mg,ViewTipsDisplay,2735,ShowTips,部分,"mgfile.cpp:99（MGSC opcode #86, 1 args）; commands.cpp:146",部分,已实现可见性筛选、分页与进入 tip 脚本；展示由宿主自绘，且无证据覆盖原版全部提示解锁/成就联动。
+8,93,ViewChapterScreen,1,CompiledUpdateScripts/flow.mg,ViewTipsDisplay,2675,ShowChapterScreen,部分,"mgfile.cpp:100（MGSC opcode #87, 0 args）; commands.cpp:145",部分,章节结束和 Tips 返回流程已接通；宿主仅自绘章节标题、Continue/Tips，原版章节界面细节未覆盖。
+8,94,ViewExtras,1,CompiledUpdateScripts/flow.mg,ViewTipsDisplay,2615,ShowExtras,部分,"mgfile.cpp:101（MGSC opcode #88, 0 args）; commands.cpp:147",部分,只提供 All tips/Back 的自绘入口；原版额外内容/画廊等功能没有覆盖。
+8,95,ChapterPreview,1,CompiledUpdateScripts/flow.mg,ChapterPreview,2234,ShowChapterPreview,部分,"mgfile.cpp:102（MGSC opcode #89, 0 args）; commands.cpp:144",部分,流程请求和返回值已接通，但界面由宿主自绘为 Play/Back 两个按钮，不是原版 Unity 章节预览画面。
+8,96,SavePoint,11,CompiledUpdateScripts/flow.mg,StartFragmentLoop,3620,SavePoint,已实现,"mgfile.cpp:103（MGSC opcode #90, 2 args）; commands.cpp:81",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,108,TitleScreen,1,CompiledUpdateScripts/flow.mg,Title,1295,TitleScreen,部分,"mgfile.cpp:114（MGSC opcode #101, 0 args）; commands.cpp:143",部分,命令可请求标题 UI，但显示的是 VN Player 自绘菜单而非原版 Unity 标题界面；视觉、选项与原版一致性未由该命令保证。
+8,116,LanguagePrompt,1,CompiledUpdateScripts/flow.mg,BrandLogo,183,LanguagePrompt,部分,"mgfile.cpp:122（MGSC opcode #109, 0 args）; commands.cpp:148",部分,语言请求及全局标志已接通；画面由宿主自绘，未复刻原版提示布局。
+8,117,GetAchievement,14,CompiledUpdateScripts/_kakera52.mg,main,38984,GetAchievement,空操作,"mgfile.cpp:123（MGSC opcode #110, 1 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,118,CheckTipsAchievements,1,CompiledUpdateScripts/flow.mg,ViewTipsDisplay,2777,CheckTipsAchievements,空操作,"mgfile.cpp:124（MGSC opcode #111, 0 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,127,SetScreenAspect,1,CompiledUpdateScripts/init.mg,main,2674,SetScreenAspect,已实现,"mgfile.cpp:133（MGSC opcode #120, 1 args）; commands.cpp:137",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,128,SetGuiPosition,1,CompiledUpdateScripts/init.mg,main,2693,SetGUIPosition,部分,"mgfile.cpp:134（MGSC opcode #121, 2 args）; commands.cpp:140",部分,操作码有两个参数，处理器只读取第 0 个作为横向偏移；第 1 个参数未消费，纵向/附加位置语义不可见。
+8,132,StopFragment,8,CompiledUpdateScripts/&eyefragment.mg,main,250,StopFragment,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,133,DrawSpriteFixedSize,4,CompiledScripts/test.mg,_mina_020_test,2829,DrawSpriteFixedSize,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,135,Update,4,CompiledScripts/&endroll_staff7.mg,main,545,Update,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,136,ShiftSection,1,CompiledUpdateScripts/flow.mg,FragmentChapterDisplay,4716,ShiftSection,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,137,FragmentViewChapterScreen,1,CompiledUpdateScripts/flow.mg,FragmentChapterDisplay,3799,FragmentViewChapterScreen,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,138,FragmentListScreen,1,CompiledUpdateScripts/flow.mg,FragmentChapterDisplay,4627,FragmentListScreen,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,139,SetWindowBackground,2,CompiledScripts/test.mg,windowtest,119,SetWindowBackground,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,140,JumpScriptSection,1,CompiledUpdateScripts/_kakera52.mg,main,39022,JumpScriptSection,未识别,,未识别,本章新增操作。尚无经验证的执行处理器。
+8,143,ModADVModeSettingLoad,1,CompiledUpdateScripts/init.mg,main,2398,ModADVModeSettingLoad,部分,"mgfile.cpp:137（MGSC opcode #124, 13 args）; commands.cpp:133",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+8,144,ModNVLModeSettingLoad,1,CompiledUpdateScripts/init.mg,main,2504,ModNVLModeSettingLoad,部分,"mgfile.cpp:138（MGSC opcode #125, 13 args）; commands.cpp:134",部分,窗口几何、行距和字号可用；fontId 与 charSpacing 被存入字段但渲染排版未读取，字体选择/字距设置无效。
+8,145,ModNVLADVModeSettingLoad,1,CompiledUpdateScripts/init.mg,main,2589,ModNVLADVModeSettingLoad,部分,"mgfile.cpp:139（MGSC opcode #126, 13 args）; commands.cpp:135",部分,设置保存到 nvlInAdv_，但 windowLayout() 只在 adv_ 与 nvl_ 间选择；ADV 中 NVL 布局设置未接入渲染。
+8,146,ModCallScriptSection,13,CompiledUpdateScripts/_mats_007.mg,main,304400,ModCallScriptSection,已实现,"mgfile.cpp:140（MGSC opcode #127, 2 args）; commands.cpp:74",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,147,ModDrawCharacter,1175,CompiledUpdateScripts/_kakera01.mg,main,1392,ModDrawCharacter,已实现,"mgfile.cpp:141（MGSC opcode #128, 18 args）; commands.cpp:210",部分,保存脚本表情，桌面 JNI 已验证两人同屏切换三套资源。口型、原版坐标夹紧待补。
+8,148,ModDrawCharacterWithFiltering,553,CompiledUpdateScripts/_kakera01.mg,main,6288,ModDrawCharacterWithFiltering,已实现,"mgfile.cpp:142（MGSC opcode #129, 17 args）; commands.cpp:236",部分,已接入脚本表情、遮罩与颜色矩阵。精确混合和动态口型待补。
+8,149,ModPlayVoiceLS,10090,CompiledUpdateScripts/_kakera01.mg,main,1687,ModPlayVoiceLS,已实现,"mgfile.cpp:143（MGSC opcode #130, 5 args）; commands.cpp:181",部分,请求真实语音。Android 无口型驱动，快进语音和历史重播待补。
+8,150,ModPlayMovie,2,CompiledUpdateScripts/&opening.mg,OpeningLaunch,704,ModPlayMovie,空操作,"mgfile.cpp:144（MGSC opcode #131, 1 args）; commands.cpp:117",部分,主机 JNI 验证 MP4 请求。单击跳过、播放器实例隔离与同 Activity 续播待真机验证。
+8,151,ModSetConfigFontSize,1,CompiledUpdateScripts/init.mg,main,2715,ModSetConfigFontSize,空操作,"mgfile.cpp:145（MGSC opcode #132, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,155,ModSetMainFontOutlineWidth,1,CompiledUpdateScripts/init.mg,main,2731,ModSetMainFontOutlineWidth,空操作,"mgfile.cpp:149（MGSC opcode #136, 1 args）; commands.cpp:114",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。
+8,156,ModSetLayerFilter,218,CompiledUpdateScripts/_kakera01.mg,main,1363,ModSetLayerFilter,已实现,"mgfile.cpp:150（MGSC opcode #137, 3 args）; commands.cpp:289",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,157,ModAddArtset,3,CompiledUpdateScripts/init.mg,main,2747,ModAddArtset,已实现,"mgfile.cpp:151（MGSC opcode #138, 3 args）; commands.cpp:326",已实现,静态源码未见明显缺口；此结论不是逐命令实机验收。
+8,161,ModPlayBGM,164,CompiledUpdateScripts/_kakera01.mg,main,5155,ModPlayBGM,部分,"mgfile.cpp:155（MGSC opcode #142, 5 args）; commands.cpp:159",部分,已按流记忆和播放。淡入时序与版本特有同曲重播待验。
+8,162,ModFadeOutBGM,146,CompiledUpdateScripts/_kakera01.mg,main,5124,ModFadeOutBGM,部分,"mgfile.cpp:156（MGSC opcode #143, 4 args）; commands.cpp:169",部分,已按流清除并决定等待。Android 后端的实际音量曲线待补。
+8,163,ModAddBGMset,3,CompiledUpdateScripts/init.mg,main,2900,ModAddBGMset,部分,"mgfile.cpp:157（MGSC opcode #144, 3 args）; commands.cpp:188; 补充：只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 BGM 目录集合；前两个参数不参与路径选择。
+8,164,ModAddSEset,2,CompiledUpdateScripts/init.mg,main,3072,ModAddSEset,部分,"mgfile.cpp:158（MGSC opcode #145, 3 args）; commands.cpp:189; 补充：只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。",部分,只把第 3 个参数追加到 SE 目录集合；前两个参数不参与路径选择。
+8,165,ModAddAudioset,2,CompiledUpdateScripts/init.mg,main,3171,ModAddAudioset,空操作,"mgfile.cpp:159（MGSC opcode #146, 8 args）; commands.cpp:190",部分,已注册四项索引，支持切换和跨流恢复。首目录安装检查及说明待补。
+8,166,ModGenericCall,1,CompiledUpdateScripts/flow.mg,main,21,ModGenericCall,空操作,"mgfile.cpp:160（MGSC opcode #147, 2 args）; commands.cpp:115",空操作,处理器显式注册为 CMD() 空操作；调用不会产生该命令预期的脚本可见效果。

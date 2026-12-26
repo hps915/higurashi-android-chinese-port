@@ -1,0 +1,16 @@
+请继续做《寒蝉鸣泣之时》07th Mod 兼容运行时的第二项独立核查。这次研究 ADV/NVL 显示、等待和存读档。只用公开源码，不需要任何本机游戏文件或剧情。不要运行游戏、安装器或修改项目。请把完整报告作为中文 Markdown 返回给我，建议文件名为 技术核查-02-07thMod文本显示与读档边界.md。
+
+优先使用这三个提交。请先确认实际能访问的版本并使用链接定位证据。无法访问时明示，别凭名称或其他视觉小说引擎的惯例推测。
+https://github.com/07th-mod/higurashi-assembly/tree/c6b8d537f89130bc606691b09d8792167d628ce2
+https://github.com/07th-mod/higurashi-assembly/tree/16f8aac9c28becb1a648d6fa1fc5d3e20e4dbea7
+https://github.com/abdurrahmakar-png/vn-player/tree/ba5c17739db8b214656ed99c994a7b9dc7cb7d79/engines/mg
+
+一、沿实际调用链还原 OutputLine 和 OutputLineAll 的参数、姓名与正文槽位、语言选择、null 和空字符串、换行、富文本标记、行模式整数的精确含义。把 0、1、2、3 与源码中其他可能值做成状态转移表。表中逐一标出追加或替换、何时开始或结束打字、是否等输入、第一次点击是否只补完文字、何时清屏、哪一步才执行下一条指令、何时入历史。明确区分收到命令与屏幕实际可见的时间点。
+
+二、针对 GADVMode、NVL_in_ADV、GLinemodeSp、GRyukishiMode，以及 ModEnableNVLModeInADVMode、ModDisableNVLModeInADVMode、三类布局加载命令、SetNameFormat、ClearMessage、DisableWindow、WaitForInput，查清哪些是脚本决定、哪些会改变宿主行为。特别核查非英文的 English 文本槽是否也被引擎自动插入空格，以及哪些规则只适合英文。对同一命令序列，给出 ADV、NVL 和 ADV 中临时 NVL 的实际可见差异。
+
+三、从 BurikoScriptSystem、BurikoScriptFile、文本控制器、历史和存档实现入手，对照 VN Player 的 game.cpp、commands.cpp、text.cpp、save.cpp。用极短自制占位符 A、B、C 和 v1、v2 描述在子脚本里存读档的精确过程。要区分页首快照、当前帧、下一条 PC、MG 行号、操作偏移。回答正文待点击时存档，重新加载后先看到什么、是否重播当前语音、历史项是否重复、下一次点击执行哪一步、返回父脚本后怎样衔接。说明自动、快进、语音未结束和禁存档时的例外，区分剧情状态与全局设置。
+
+四、给出至少 10 个可自动化的最小测试向量，尽量用 JSON 数组返回。每个包含初始开关、合成指令序列、逐步操作、预期屏幕文本、等待原因、历史条数、语音请求、下一条 PC 或符号标签。至少含连续拼句、空名与空文、纯换行、清屏后等待、同一语音跨多个事件、切换 ADV/NVL、子调用中读档再返回、打字中首击、自动与快进。只要遇到无法由公开源码证明的字段，填 null 并写出最小实机验证方法。
+
+最后列出按影响排序的 5 个运行时差异及最小修复建议。每个重要结论注明已证实、版本限定或未证实，附固定提交链接、文件、方法和行号。不要贴长段源码，不复述故事，不把公开版本的行为等同于本机 YCX 补丁行为，也不需要重新选型。

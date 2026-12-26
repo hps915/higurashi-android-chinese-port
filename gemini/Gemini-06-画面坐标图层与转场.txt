@@ -1,0 +1,23 @@
+独立任务 06 画面坐标图层与转场
+
+我们正在开发《寒蝉鸣泣之时》Android 独立原版数据运行时。用户自备 PC 数据，C++17 解释已编译 MGSC，Android 宿主使用 Java 和 JNI。路线已经选定。请只完成本窗口的技术核查，直接向工程师交付可复核的中文报告。只使用公开源码和文档，无需获取游戏数据、安装器或本机文件，不需要改代码或运行游戏。
+
+优先核对以下公开来源。列出你实际读到的提交。GitHub 页面不可用时可查同一提交下的 raw 文件。读不到的版本请写“未核实”，不要猜测方法体、行号或测试结果。
+- 参考 A https://github.com/07th-mod/higurashi-assembly/tree/c6b8d537f89130bc606691b09d8792167d628ce2
+- 参考 B https://github.com/07th-mod/higurashi-assembly/tree/16f8aac9c28becb1a648d6fa1fc5d3e20e4dbea7
+- 固定上游 C https://github.com/abdurrahmakar-png/vn-player/tree/ba5c17739db8b214656ed99c994a7b9dc7cb7d79/engines/mg
+A、B 是不同时间和章节的参考，C 为改造前的上游。不能据此认定本机 YCX 或同人补丁、新工程或手机上的最终行为。给出的统计来自八章中文模式合并候选集，含互斥及未访问路径，不能视为实机出现次数。
+
+样片用 Canvas 绘制常用图层。本任务从已选好的图片和图层参数开始，专查坐标、图层、过渡与阻塞。查场景控制器、层管理、材质和 iTween 时间处理，对照 C 的 scene.cpp、renderer.cpp、commands.cpp。图片路径和口型另查。
+
+1. 给 DrawScene、DrawBG、DrawBustshot、ModDrawCharacter、DrawSprite、MoveSprite 的关键参数表，核对 X/Y 原点、Y 方向、锚点、Z 缩放、旋转、优先级及同优先级顺序。区分 4:3、16:9 与超宽屏手机上的显示策略及可核对的 PC 证据。
+2. 查 DrawSceneWithMask、DrawBustshotWithFiltering、ModDrawCharacterWithFiltering、ModSetLayerFilter 与 Fade 操作的顺序。新场景是否清立绘、保留高优先层或继承前帧？遮罩渐变公式若缺 shader 证据必须留空。补查 ChangeBustshot(isib)、DrawSpriteFixedSize(issiiiiiiiibbiiiib)、EnlargeScreen(iiiibib)。
+3. 追踪等待布尔值、持续时间为 0、快进、点击中断和同层连续命令。在遮罩或移动中途读档应恢复哪一帧？
+4. 必交可计算的坐标例子，使用自制 1280×720 背景、640×960 立绘、逻辑位置 (120,−40)、1920×1080 和 2400×1080 两个目标。若还需锚点和缩放参数，可明确标为测试输入。区分源码公式和工程建议，写出预期矩形与容差。
+
+交付要求
+请用中文 Markdown 直接返回报告。开头写最影响移植的 3 个结论和最小复现。重要结论各标“源码证实”“版本限定”“待实机确认”或“工程建议”。给出固定提交的文件、方法与行号链接，证明实际分支和最终副作用。仅找到调用名时标未核实。不要贴长段源码、剧情或素材。
+
+给出可直接转交工程师的算法或状态表，注明单位、索引、默认值和缺失处理。使用自制占位符。附至少 6 个互不重复的最小测试向量，放在一个合法的 JSON 数组代码块。每项含 id、initial、events、expected、evidence、manual_check。initial 和 expected 为字段对象，events 为有序数组。预期尽量用数字、布尔、数组和符号名，未知字段用 null，manual_check 写最小验证法。JSON 不加注释和尾逗号，字符串内换行要转义。最后指出一个最可能导致错误实现的反例。
+
+测试编号用 06-01、06-02 等。建议报告文件名为 技术核查-06-画面坐标图层与转场.md。只返回本任务报告，无需等待其他窗口。

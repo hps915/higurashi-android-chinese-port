@@ -1,0 +1,153 @@
+id	name	signature
+-1	NullOp	
+0	StoreValueToLocalWork	vi
+1	LoadValueFromLocalWork	v
+2	SetLocalFlag	vi
+3	SetGlobalFlag	vi
+4	GetLocalFlag	v
+5	GetGlobalFlag	v
+6	CallScript	s
+7	JumpScript	s
+8	CallSection	s
+9	JumpSection	s
+10	Return	
+11	Wait	i
+12	WaitForInput	
+13	SetValidityOfSkipping	b
+14	SetValidityOfSaving	b
+15	SetValidityOfInput	b
+16	SetValidityOfUserEffectSpeed	b
+17	OutputLine	ssssi
+18	OutputLineAll	ssi
+19	ClearMessage	
+20	SetFontOfMessage	iii
+21	SetSpeedOfMessage	bi
+22	DisableWindow	
+23	SpringText	ii
+24	SetStyleOfMessageSwinging	i
+25	Select	iv
+26	PlayBGM	isii
+27	StopBGM	i
+28	ChangeVolumeOfBGM	iii
+29	FadeOutBGM	iib
+30	FadeOutMultiBGM	iiib
+31	PlaySE	isii
+32	StopSE	i
+33	FadeOutSE	ii
+34	WaitToFinishSEPlaying	i
+35	PlayVoice	isi
+36	WaitToFinishVoicePlaying	i
+37	PreloadBitmap	s
+38	StartShakingOfAllObjects	iiiiib
+39	TerminateShakingOfAllObjects	ib
+40	StartShakingOfWindow	iiiiib
+41	TerminateShakingOfWindow	ib
+42	StartShakingOfBustshot	iiiiiib
+43	TerminateShakingOfBustshot	iib
+44	StartShakingOfSprite	iiiiiib
+45	TerminateShakingOfSprite	iib
+46	ShakeScreen	iiiii
+47	ShakeScreenSx	ii
+48	DrawBG	sib
+49	FadeBG	ib
+50	DrawBGWithMask	ssiib
+51	DrawScene	si
+52	DrawSceneWithMask	ssiii
+53	ChangeScene	sii
+54	FadeScene	i
+55	FadeSceneWithMask	siii
+56	DrawBustshot	isiiibiiiiiiiiib
+57	MoveBustshot	isiiiiib
+58	FadeBustshot	ibiiiiib
+59	DrawBustshotWithFiltering	issiiibiiiiiiib
+60	DrawFace	sib
+61	FadeFace	ib
+62	ExecutePlannedControl	b
+63	DrawSprite	issiiiiiibbiiiib
+64	DrawSpriteWithFiltering	issiiibbiiiib
+65	FadeSprite	iib
+66	FadeSpriteWithFiltering	isiib
+67	MoveSprite	iiiiiiiiib
+68	MoveSpriteEx	isiiviiiiib
+69	ControlMotionOfSprite	iivi
+70	GetPositionOfSprite	vi
+71	EnableHorizontalGradation	iib
+72	DisableGradation	ib
+73	EnlargeScreen	iiiibib
+74	DisableEffector	ib
+75	EnableBlur	iib
+76	DisableBlur	ib
+77	DrawFilm	iiiiiiib
+78	FadeFilm	ib
+79	SetValidityOfFilmToFace	b
+80	FadeAllBustshots	ib
+81	FadeBustshotWithFiltering	isibiiib
+82	SetDrawingPointOfMessage	ii
+83	Negative	ib
+84	EnableJumpingOfReturnIcon	
+85	SetValidityOfWindowDisablingWhenGraphicsControl	b
+86	SetValidityOfInterface	b
+87	ViewTips	i
+88	ViewChapterScreen	
+89	ViewExtras	
+90	ChapterPreview	
+91	SavePoint	ss
+92	PlaceViewTip	i
+93	PlaceViewTip2	ii
+94	DrawStandgraphic	isbiib
+95	DrawBustFace	isbi
+96	PlusStandgraphic1	is
+97	PlusStandgraphic2	is
+98	PlusStandgraphic3	is
+99	FadeAllBustshots2	ib
+100	FadeAllBustshots3	ib
+101	BlurOffOn	ii
+102	TitleScreen	
+103	OpenGallery	
+104	HideGallery	
+105	RevealGallery	
+106	CloseGallery	
+107	SetSkipAll	b
+108	SetTextFade	b
+109	Break	
+110	LanguagePrompt	
+111	GetAchievement	s
+112	CheckTipsAchievements	
+113	SetFontId	i
+114	SetCharSpacing	i
+115	SetLineSpacing	i
+116	SetFontSize	i
+117	SetWindowPos	ii
+118	SetWindowSize	ii
+119	SetWindowMargins	iiii
+120	SetNameFormat	s
+121	SetScreenAspect	s
+122	SetGuiPosition	ii
+123	SetValidityOfLoading	b
+124	ActivateScreenEffectForcedly	b
+125	ModEnableNVLModeInADVMode	
+126	ModDisableNVLModeInADVMode	
+127	ModADVModeSettingLoad	siiiiiiiiiiii
+128	ModNVLModeSettingLoad	siiiiiiiiiiii
+129	ModNVLADVModeSettingLoad	siiiiiiiiiiii
+130	ModCallScriptSection	ss
+131	ModDrawCharacter	iissiiibiiiiiiiiib
+132	ModDrawCharacterWithFiltering	iisssiiibiiiiiiib
+133	ModPlayVoiceLS	iisib
+134	ModPlayMovie	s
+135	ModSetConfigFontSize	i
+136	ModSetChapterJumpFontSize	ii
+137	ModSetHighestChapterFlag	ii
+138	ModGetHighestChapterFlag	i
+139	ModSetMainFontOutlineWidth	i
+140	ModSetLayerFilter	iis
+141	ModAddArtset	sss
+142	ModClearArtsets	
+143	ModRyukishiModeSettingLoad	siiiiiiiiiiii
+144	ModRyukishiSetGuiPosition	ii
+145	ModPlayBGM	isiii
+146	ModFadeOutBGM	iibi
+147	ModAddBGMset	sss
+148	ModAddSEset	sss
+149	ModAddAudioset	ssssiiii
+150	ModGenericCall	ss

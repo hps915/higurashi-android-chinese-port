@@ -1,0 +1,23 @@
+独立任务 08 第七八章碎片与跳转
+
+我们正在开发《寒蝉鸣泣之时》Android 独立原版数据运行时。用户自备 PC 数据，C++17 解释已编译 MGSC，Android 宿主使用 Java 和 JNI。路线已经选定。请只完成本窗口的技术核查，直接向工程师交付可复核的中文报告。只使用公开源码和文档，无需获取游戏数据、安装器或本机文件，不需要改代码或运行游戏。
+
+优先核对以下公开来源。列出你实际读到的提交。GitHub 页面不可用时可查同一提交下的 raw 文件。读不到的版本请写“未核实”，不要猜测方法体、行号或测试结果。
+- 参考 A https://github.com/07th-mod/higurashi-assembly/tree/c6b8d537f89130bc606691b09d8792167d628ce2
+- 参考 B https://github.com/07th-mod/higurashi-assembly/tree/16f8aac9c28becb1a648d6fa1fc5d3e20e4dbea7
+- 固定上游 C https://github.com/abdurrahmakar-png/vn-player/tree/ba5c17739db8b214656ed99c994a7b9dc7cb7d79/engines/mg
+A、B 是不同时间和章节的参考，C 为改造前的上游。不能据此认定本机 YCX 或同人补丁、新工程或手机上的最终行为。给出的统计来自八章中文模式合并候选集，含互斥及未访问路径，不能视为实机出现次数。
+
+本窗口优先查参考 B 及祭囃篇相关公开历史版本。只研究碎片、解锁、特殊跳转与持久化。普通 Tips 菜单另查。A 中没有第八章逻辑时请注明，并确认正确的历史文件。
+
+1. 八章统计中 DrawFragment(ssi) 第七章有 4 次，StopFragment(i) 在第七八章合计 12 次。查这两项和 FragmentViewChapterScreen、FragmentListScreen 的参数、回调、等待与完成条件。第七章片头演出与第八章可选碎片是否复用同一系统？绘制与标为已读分别由谁负责？
+2. 对照 CallSection、JumpSection、ModCallScriptSection，查 ShiftSection(s)、JumpScriptSection(ss)、名为 Return 的 opcode 和 MGSC 指令类型 Return 的差别。实测第八章 flow 中 ShiftSection 指向同文件 FragmentChapterDisplay，_kakera52 里的 JumpScriptSection 指向 flow/Title，_kakera50 有一次显式 Return。分别给调用前后栈、变量作用域、下一指令和 UI 返回规则。静态目标存在不能证明执行效果。
+3. 查 fragmentdata.txt、globalflags.txt、localflags.txt 的结构与索引，普通阅读、重读、完成条件、关闭列表、最后一块、落盘与读旧档的交互。若依赖脚本解锁，勿臆造固定解锁图。
+4. 必交虚构三碎片 A/B/C 的最小依赖数据与状态机，含中断恢复、重复进入、未达条件和最终返回标题。不要输出真实剧情或结局内容。
+
+交付要求
+请用中文 Markdown 直接返回报告。开头写最影响移植的 3 个结论和最小复现。重要结论各标“源码证实”“版本限定”“待实机确认”或“工程建议”。给出固定提交的文件、方法与行号链接，证明实际分支和最终副作用。仅找到调用名时标未核实。不要贴长段源码、剧情或素材。
+
+给出可直接转交工程师的算法或状态表，注明单位、索引、默认值和缺失处理。使用自制占位符。附至少 6 个互不重复的最小测试向量，放在一个合法的 JSON 数组代码块。每项含 id、initial、events、expected、evidence、manual_check。initial 和 expected 为字段对象，events 为有序数组。预期尽量用数字、布尔、数组和符号名，未知字段用 null，manual_check 写最小验证法。JSON 不加注释和尾逗号，字符串内换行要转义。最后指出一个最可能导致错误实现的反例。
+
+测试编号用 08-01、08-02 等。建议报告文件名为 技术核查-08-第七八章碎片与跳转.md。只返回本任务报告，无需等待其他窗口。

@@ -1,0 +1,15 @@
+# Each invocation creates a fresh save directory and starts two separate processes.
+string(RANDOM LENGTH 14 ALPHABET 0123456789abcdef nonce)
+set(root "${CMAKE_CURRENT_BINARY_DIR}/p23-save-${nonce}")
+if(EXISTS "${root}")
+  message(FATAL_ERROR "Unexpected reused fixture directory")
+endif()
+file(MAKE_DIRECTORY "${root}")
+foreach(phase IN ITEMS write read)
+  execute_process(COMMAND "${TEST_PROGRAM}" "--${phase}" "${root}"
+    RESULT_VARIABLE status OUTPUT_VARIABLE output ERROR_VARIABLE diagnostic)
+  message("${phase}: ${output}")
+  if(NOT status STREQUAL "0")
+    message(FATAL_ERROR "${phase} process exited ${status}: ${diagnostic}")
+  endif()
+endforeach()

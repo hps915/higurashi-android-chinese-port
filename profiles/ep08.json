@@ -1,0 +1,144 @@
+{
+  "dll_sha256": "8a22dd1e89c5c81762618be0901dfa9f0f32c9813d6ce9bc053503a24e3ea4ad",
+  "runtime_names": {
+    "ShowExtras": {
+      "name": "ViewExtras",
+      "id": 94,
+      "signature": ""
+    },
+    "ShowChapterScreen": {
+      "name": "ViewChapterScreen",
+      "id": 93,
+      "signature": ""
+    },
+    "ShowTips": {
+      "name": "ViewTips",
+      "id": 92,
+      "signature": "i"
+    },
+    "ShowChapterPreview": {
+      "name": "ChapterPreview",
+      "id": 95,
+      "signature": ""
+    },
+    "SetValidityOfTextFade": {
+      "name": "SetTextFade",
+      "id": 114,
+      "signature": "b"
+    },
+    "SetGUIPosition": {
+      "name": "SetGuiPosition",
+      "id": 128,
+      "signature": "ii"
+    },
+    "GetRandomNumber": {
+      "name": "GetRandomNumber",
+      "id": null,
+      "signature": "i"
+    },
+    "ActivateScreenEffectForcedly": {
+      "name": "ActivateScreenEffectForcedly",
+      "id": null,
+      "signature": "b"
+    },
+    "ChangeBustshot": {
+      "name": "ChangeBustshot",
+      "id": null,
+      "signature": "isib"
+    },
+    "DisplayWindow": {
+      "name": "DisplayWindow",
+      "id": null,
+      "signature": ""
+    },
+    "DrawFragment": {
+      "name": "DrawFragment",
+      "id": null,
+      "signature": "ssi"
+    },
+    "SetColorOfMessage": {
+      "name": "SetColorOfMessage",
+      "id": null,
+      "signature": "biii"
+    },
+    "SetValidityOfLoading": {
+      "name": "SetValidityOfLoading",
+      "id": null,
+      "signature": "b"
+    },
+    "StopFragment": {
+      "name": "StopFragment",
+      "id": null,
+      "signature": "i"
+    },
+    "RotateBG": {
+      "name": "RotateBG",
+      "id": null,
+      "signature": "iiii"
+    }
+  },
+  "fill_param_values_sha256": "9d72a2ee06bc04d517a3880eb51d8422dae3bcd3682da0e1a5625936fd73ddfb",
+  "fill_param_values_rva": 489900,
+  "enum_constants": 168,
+  "declarations": 167,
+  "aliases": [
+    {
+      "alias": "ShowExtras",
+      "id": 94,
+      "signature": "",
+      "il_offset": 2582,
+      "name": "ViewExtras"
+    },
+    {
+      "alias": "ShowChapterScreen",
+      "id": 93,
+      "signature": "",
+      "il_offset": 2609,
+      "name": "ViewChapterScreen"
+    },
+    {
+      "alias": "ShowTips",
+      "id": 92,
+      "signature": "i",
+      "il_offset": 2636,
+      "name": "ViewTips"
+    },
+    {
+      "alias": "ShowChapterPreview",
+      "id": 95,
+      "signature": "",
+      "il_offset": 2663,
+      "name": "ChapterPreview"
+    },
+    {
+      "alias": "SetValidityOfTextFade",
+      "id": 114,
+      "signature": "b",
+      "il_offset": 2717,
+      "name": "SetTextFade"
+    },
+    {
+      "alias": "SetGUIPosition",
+      "id": 128,
+      "signature": "ii",
+      "il_offset": 3530,
+      "name": "SetGuiPosition"
+    }
+  ],
+  "enum_only": [],
+  "metadata_index_rule": "row_count < 2**(16-tag_bits)",
+  "method_def_rows": 8214,
+  "member_ref_row_size": 12,
+  "chapter": 8,
+  "mgsc_version": 1,
+  "profile": "ep08.tsv",
+  "profile_sha256": "315497e9f4980db5389c2f3825a35a4c409ba8a3e78a849a2ba8234e996cd804",
+  "dll_relative_path": "Managed/Assembly-CSharp.dll",
+  "version_text": "Commit: 16f8aac9c28becb1a648d6fa1fc5d3e20e4dbea7  (grafted, HEAD -> matsuri-mod, origin/matsuri-mod)\nDate: 2024-02-27\n\nMerge branch 'mod' into matsuri-mod",
+  "script_priority": [
+    "CompiledUpdateScripts",
+    "CompiledScripts"
+  ],
+  "chinese_text_slot": "English",
+  "special_entry": "fragment system"
+}

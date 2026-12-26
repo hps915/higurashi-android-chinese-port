@@ -1,0 +1,25 @@
+# Gemini-14：Android 性能、掉帧、SAF 与生命周期核查
+
+你是只读 Android 性能核查员。结合 P2.3 交接文档、报告 10、当前 Bridge/MainActivity/ScenePainter 代码，对第一章手机卡顿问题给出可测量的下一版验收规格。不要改代码，不访问或要求私有游戏数据、媒体、DLL、存档、密钥，不联网。
+
+## 必查问题
+
+1. UI 主线程、游戏 HandlerThread、JNI、SAF 查询、BitmapFactory、MediaPlayer prepareAsync、Canvas draw 的线程边界；找出仍可能阻塞游戏线程的调用。
+2. 帧调度条件：静止点击页、打字、自动、快进、移动、震动、遮罩、film、音频准备和 UI modal 是否正确 tick；给出每种状态的目标帧率和停止条件。
+3. Bitmap LRU、当前帧引用、重复 URI、遮罩/前景/旧图三份位图的内存上限；给出 20:9 手机和平板的内存/掉帧测量方法。
+4. targetSdk 35 的 AudioFocus、`ACTION_AUDIO_BECOMING_NOISY`、onPause/onResume、Activity 重建、VideoView Surface 销毁、进程被杀；区分 AOSP 证实与 OEM 未测。
+5. SAF `openInputStream`/`openAssetFileDescriptor` 的慢、不可定位、权限撤销和文件移动；给出游戏不应卡死的超时/静音降级状态机。
+6. 将用户反馈“对话卡卡的、纯卡死、点击无反应”分别映射到可观测指标：主线程帧间隔、游戏 tick 间隔、JNI step 时间、图片解码时间、音频准备时间、当前 PC/Wait。
+
+## 输出要求
+
+中文报告包含：
+
+1. 最高优先级性能风险列表；
+2. 线程/状态/生命周期时序图；
+3. 10 个最小 Android 测试向量（JSON），包括同槽抢占、后台、耳机拔出、SAF 慢/撤权、影片完成/跳过竞态、遮罩动画、低内存；
+4. 设备手测表：机型、Android、分辨率、刷新率、ABI、冷/热缓存、操作步骤、日志字段和通过标准；
+5. 禁止把桌面模拟/静态检查写成真机通过；
+6. 明确下一版本完成前必须满足的帧预算与不丢输入条件。
+
+不要提供泛泛的“优化图片/开线程”建议，要绑定当前文件和可测指标。

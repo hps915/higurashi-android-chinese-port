@@ -1,0 +1,33 @@
+# Gemini-12：口型同步、语音槽与 Android 异步回调核查
+
+你是只读技术核查员。基于 P2.3 交接文档、固定公开提交和附带的 04/10 报告，核查真正可落地的口型同步方案。不要修改工程，不访问或要求私有 PC 数据、媒体、DLL、存档、密钥，不联网下载。
+
+## 固定范围
+
+- 参考 A：`07th-mod/higurashi-assembly` @ `c6b8d537f89130bc606691b09d8792167d628ce2`
+- 参考 B：`07th-mod/higurashi-assembly` @ `16f8aac9c4`
+- 固定 C：`vn-player` @ `ba5c17739db8b214656ed99c994a7b9dc7cb7d79`
+- 当前 Android 文件：`android/java/.../Bridge.java`、`MainActivity.java`、`android/jni/bridge.cpp`
+- 当前 MG 文件：`commands.cpp`、`scene.h/.cpp`、`audio.h`、`game.cpp`、`text.cpp`
+
+## 必查问题
+
+1. `ModDrawCharacter`/WithFiltering 的角色 ID、图层、prefix、expression、mouth 0/1/2 绑定；列出 A/B 的 generation token 差异和已知 B 的 layer/character bug。
+2. `ModPlayVoiceLS(channel, character, filename, volume, flag)` 的精确状态机：同槽抢占、不同角色双槽、自然结束、点击切断、快进、切画风、离场、换表情、读档和历史重播。
+3. `forceComputedLipsync`、spectrum、实时 PCM 采样窗口、正半轴/绝对峰值、阈值和帧号；区分公开源码证实与生产工具未核实部分。
+4. Android MediaPlayer/AudioTrack 实现中怎样取得可用的 50 ms 或更细 PCM 音量级，怎样避免在 HandlerThread 上同步 prepare/解码；怎样用 generation + player identity 阻断迟到回调。
+5. 口型缺帧、资源回退、非 0 artset、历史重播和读档重播是否带口型，必须与 PC 结论一致，不能凭“当前有音频”自动张嘴。
+6. 给出可直接映射到当前 C++/JNI/Java 的最小接口，不提出替换引擎。
+
+## 输出要求
+
+中文报告必须包含：
+
+1. 5 个最高优先级结论；
+2. 三张状态表：`Character -> Layer`、`VoiceSlot -> Character`、`generation/player callback`；
+3. 12 个合法 JSON 测试向量，至少覆盖双角色、同槽抢占、旧回调、缺帧、负峰值、快进、换表情、离场、读档、历史、切画风和后台；
+4. 明确指出当前代码哪些字段/接口已经存在、哪些必须新增；
+5. 每条结论附精确源码文件/行号/链接；
+6. 列出“看似能通过但没有口型”的错误实现及其可观测后果。
+
+不要修改代码，不要生成假的设备结果，不要把静态口型帧切换称作完成口型同步。

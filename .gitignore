@@ -1,0 +1,16 @@
+/build/
+/local/
+/upstream/
+__pycache__/
+*.pyc
+*.keystore
+*.jks
+*.apk
+*.mg
+*.ogg
+*.png
+!android/res/**/*.png
+*.dll
+*.exe
+*.so
+*.tmp

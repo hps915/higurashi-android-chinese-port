@@ -1,0 +1,164 @@
+id	name	signature
+-1	NullOp	
+0	StoreValueToLocalWork	vi
+1	LoadValueFromLocalWork	v
+2	SetLocalFlag	vi
+3	SetGlobalFlag	vi
+4	GetLocalFlag	v
+5	GetGlobalFlag	v
+6	CallScript	s
+7	JumpScript	s
+8	CallSection	s
+9	JumpSection	s
+10	Return	
+11	Wait	i
+12	WaitForInput	
+13	SetValidityOfSkipping	b
+14	SetValidityOfSaving	b
+15	SetValidityOfInput	b
+16	SetValidityOfUserEffectSpeed	b
+17	OutputLine	ssssi
+18	OutputLineAll	ssi
+19	ClearMessage	
+20	SetFontOfMessage	iii
+21	SetSpeedOfMessage	bi
+22	DisableWindow	
+23	DisplayWindow	
+24	HideWindow	i
+25	SpringText	ii
+26	SetColorOfMessage	biii
+27	SetStyleOfMessageSwinging	i
+28	Select	iv
+29	PlayBGM	isii
+30	StopBGM	i
+31	ChangeVolumeOfBGM	iii
+32	FadeOutBGM	iib
+33	FadeOutMultiBGM	iiib
+34	PlaySE	isii
+35	StopSE	i
+36	FadeOutSE	ii
+37	WaitToFinishSEPlaying	i
+38	PlayVoice	isi
+39	WaitToFinishVoicePlaying	i
+40	PreloadBitmap	s
+41	StartShakingOfAllObjects	iiiiib
+42	TerminateShakingOfAllObjects	ib
+43	StartShakingOfWindow	iiiiib
+44	TerminateShakingOfWindow	ib
+45	StartShakingOfBustshot	iiiiiib
+46	TerminateShakingOfBustshot	iib
+47	StartShakingOfSprite	iiiiiib
+48	TerminateShakingOfSprite	iib
+49	ShakeScreen	iiiii
+50	ShakeScreenSx	ii
+51	DrawBG	sib
+52	FadeBG	ib
+53	DrawBGWithMask	ssiib
+54	RotateBG	iiiiiiibiiiiib
+55	DrawScene	si
+56	DrawSceneWithMask	ssiii
+57	ChangeScene	sii
+58	FadeScene	i
+59	FadeSceneWithMask	siii
+60	DrawBustshot	isiiibiiiiiiiiib
+61	MoveBustshot	isiiiiib
+62	FadeBustshot	ibiiiiib
+63	ChangeBustshot	isib
+64	DrawBustshotWithFiltering	issiiibiiiiiiib
+65	DrawFace	sib
+66	FadeFace	ib
+67	ExecutePlannedControl	b
+68	DrawSprite	issiiiiiibbiiiib
+69	DrawSpriteWithFiltering	issiiibbiiiib
+70	FadeSprite	iib
+71	FadeSpriteWithFiltering	isiib
+72	MoveSprite	iiiiiiiiib
+73	MoveSpriteEx	isiiviiiiib
+74	ControlMotionOfSprite	iivi
+75	GetPositionOfSprite	vi
+76	EnableHorizontalGradation	iib
+77	DisableGradation	ib
+78	EnlargeScreen	iiiibib
+79	DisableEffector	ib
+80	EnableBlur	iib
+81	DisableBlur	ib
+82	DrawFilm	iiiiiiib
+83	FadeFilm	ib
+84	SetValidityOfFilmToFace	b
+85	FadeAllBustshots	ib
+86	FadeBustshotWithFiltering	isibiiib
+87	SetDrawingPointOfMessage	ii
+88	Negative	ib
+89	EnableJumpingOfReturnIcon	
+90	SetValidityOfWindowDisablingWhenGraphicsControl	b
+91	SetValidityOfInterface	b
+92	ViewTips	i
+93	ViewChapterScreen	
+94	ViewExtras	
+95	ChapterPreview	
+96	SavePoint	ss
+97	GetRandomNumber	i
+98	PlaceViewTip	i
+99	PlaceViewTip2	ii
+100	DrawStandgraphic	isbiib
+101	DrawBustFace	isbi
+102	PlusStandgraphic1	is
+103	PlusStandgraphic2	is
+104	PlusStandgraphic3	is
+105	FadeAllBustshots2	ib
+106	FadeAllBustshots3	ib
+107	BlurOffOn	ii
+108	TitleScreen	
+109	OpenGallery	
+110	HideGallery	
+111	RevealGallery	
+112	CloseGallery	
+113	SetSkipAll	b
+114	SetTextFade	b
+115	Break	
+116	LanguagePrompt	
+117	GetAchievement	s
+118	CheckTipsAchievements	
+119	SetFontId	i
+120	SetCharSpacing	i
+121	SetLineSpacing	i
+122	SetFontSize	i
+123	SetWindowPos	ii
+124	SetWindowSize	ii
+125	SetWindowMargins	iiii
+126	SetNameFormat	s
+127	SetScreenAspect	s
+128	SetGuiPosition	ii
+129	SetValidityOfLoading	b
+130	ActivateScreenEffectForcedly	b
+131	DrawFragment	ssi
+132	StopFragment	i
+133	DrawSpriteFixedSize	issiiiiiiiibbiiiib
+134	DrawSpriteWithFilteringFixedSize	issiiiiibbiiiib
+135	Update	
+136	ModEnableNVLModeInADVMode	
+137	ModDisableNVLModeInADVMode	
+138	ModADVModeSettingLoad	siiiiiiiiiiii
+139	ModNVLModeSettingLoad	siiiiiiiiiiii
+140	ModNVLADVModeSettingLoad	siiiiiiiiiiii
+141	ModCallScriptSection	ss
+142	ModDrawCharacter	iissiiibiiiiiiiiib
+143	ModDrawCharacterWithFiltering	iisssiiibiiiiiiib
+144	ModPlayVoiceLS	iisib
+145	ModPlayMovie	s
+146	ModSetConfigFontSize	i
+147	ModSetChapterJumpFontSize	ii
+148	ModSetHighestChapterFlag	ii
+149	ModGetHighestChapterFlag	i
+150	ModSetMainFontOutlineWidth	i
+151	ModSetLayerFilter	iis
+152	ModAddArtset	sss
+153	ModClearArtsets	
+154	ModRyukishiModeSettingLoad	siiiiiiiiiiii
+155	ModRyukishiSetGuiPosition	ii
+156	ModPlayBGM	isiii
+157	ModFadeOutBGM	iibi
+158	ModAddBGMset	sss
+159	ModAddSEset	sss
+160	ModAddAudioset	ssssiiii
+161	ModGenericCall	ss

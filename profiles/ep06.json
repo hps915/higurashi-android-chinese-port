@@ -1,0 +1,145 @@
+{
+  "dll_sha256": "31cd2e060c40a39a7e1266cfac2e72ada5a04f1ef9629accad73659e563db224",
+  "runtime_names": {
+    "ShowExtras": {
+      "name": "ViewExtras",
+      "id": 94,
+      "signature": ""
+    },
+    "ShowChapterScreen": {
+      "name": "ViewChapterScreen",
+      "id": 93,
+      "signature": ""
+    },
+    "ShowTips": {
+      "name": "ViewTips",
+      "id": 92,
+      "signature": "i"
+    },
+    "ShowChapterPreview": {
+      "name": "ChapterPreview",
+      "id": 95,
+      "signature": ""
+    },
+    "SetValidityOfTextFade": {
+      "name": "SetTextFade",
+      "id": 114,
+      "signature": "b"
+    },
+    "SetGUIPosition": {
+      "name": "SetGuiPosition",
+      "id": 128,
+      "signature": "ii"
+    },
+    "GetRandomNumber": {
+      "name": "GetRandomNumber",
+      "id": null,
+      "signature": "i"
+    },
+    "ActivateScreenEffectForcedly": {
+      "name": "ActivateScreenEffectForcedly",
+      "id": null,
+      "signature": "b"
+    },
+    "ChangeBustshot": {
+      "name": "ChangeBustshot",
+      "id": null,
+      "signature": "isib"
+    },
+    "DisplayWindow": {
+      "name": "DisplayWindow",
+      "id": null,
+      "signature": ""
+    },
+    "DrawFragment": {
+      "name": "DrawFragment",
+      "id": null,
+      "signature": "ssi"
+    },
+    "SetColorOfMessage": {
+      "name": "SetColorOfMessage",
+      "id": null,
+      "signature": "biii"
+    },
+    "SetValidityOfLoading": {
+      "name": "SetValidityOfLoading",
+      "id": null,
+      "signature": "b"
+    },
+    "StopFragment": {
+      "name": "StopFragment",
+      "id": null,
+      "signature": "i"
+    },
+    "RotateBG": {
+      "name": "RotateBG",
+      "id": null,
+      "signature": "iiii"
+    }
+  },
+  "fill_param_values_sha256": "eb6a496db952d657ee5b7a203a278dd0e9e1e53104aaa7196e3be544e6131f2f",
+  "fill_param_values_rva": 490336,
+  "enum_constants": 158,
+  "declarations": 157,
+  "aliases": [
+    {
+      "alias": "ShowExtras",
+      "id": 94,
+      "signature": "",
+      "il_offset": 2552,
+      "name": "ViewExtras"
+    },
+    {
+      "alias": "ShowChapterScreen",
+      "id": 93,
+      "signature": "",
+      "il_offset": 2579,
+      "name": "ViewChapterScreen"
+    },
+    {
+      "alias": "ShowTips",
+      "id": 92,
+      "signature": "i",
+      "il_offset": 2606,
+      "name": "ViewTips"
+    },
+    {
+      "alias": "ShowChapterPreview",
+      "id": 95,
+      "signature": "",
+      "il_offset": 2633,
+      "name": "ChapterPreview"
+    },
+    {
+      "alias": "SetValidityOfTextFade",
+      "id": 114,
+      "signature": "b",
+      "il_offset": 2687,
+      "name": "SetTextFade"
+    },
+    {
+      "alias": "SetGUIPosition",
+      "id": 128,
+      "signature": "ii",
+      "il_offset": 3500,
+      "name": "SetGuiPosition"
+    }
+  ],
+  "enum_only": [],
+  "metadata_index_rule": "row_count < 2**(16-tag_bits)",
+  "method_def_rows": 8202,
+  "member_ref_row_size": 12,
+  "chapter": 6,
+  "mgsc_version": 1,
+  "profile": "ep06.tsv",
+  "profile_sha256": "78fc5b358053abb49381a4b3df915b0fb7e9b54f5d12912a45b7fa86f677f6ab",
+  "dll_relative_path": "Managed/Assembly-CSharp.dll",
+  "version_text": null,
+  "script_priority": [
+    "CompiledChineseScripts",
+    "CompiledUpdateScripts",
+    "CompiledScripts"
+  ],
+  "chinese_text_slot": "English",
+  "special_entry": "init/main"
+}
