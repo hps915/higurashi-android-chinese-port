@@ -1,0 +1,75 @@
+name: 🐛 Bug 反馈（Issue 报告）
+description: 反馈游戏运行异常、画面错位、无语音、闪退或目录授权问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！本项目由 AI 辅助开发制作，您的实机信息对定位问题非常关键。
+        如在游戏内遇到异常，请尽量点击右上角 **`≡ → 运行诊断`** 并附上截图。
+
+  - type: input
+    id: device
+    attributes:
+      label: 手机型号与安卓版本
+      description: 例如：小米 14 / Android 15（或一加 12 / ColorOS 15）
+      placeholder: "型号 / Android 版本"
+    validations:
+      required: true
+
+  - type: input
+    id: apk_version
+    attributes:
+      label: 安装的 APK 版本号
+      description: 可在启动器右上角「诊断」或 GitHub Releases 下载文件名中查看
+      placeholder: "例如：v0.2.9 / 0.2.9-p29 (build 9)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: chapter
+    attributes:
+      label: 出问题的章节
+      options:
+        - 启动器 / 选目录 / 存档导入导出（进游戏前）
+        - Ep01 鬼隐篇
+        - Ep02 绵流篇
+        - Ep03 祟杀篇
+        - Ep04 暇溃篇
+        - Ep05 目明篇
+        - Ep06 罪灭篇
+        - Ep07 皆杀篇
+        - Ep08 祭囃篇
+        - 全章节共通问题
+    validations:
+      required: true
+
+  - type: input
+    id: data_source
+    attributes:
+      label: PC 游戏数据来源与补丁情况
+      description: 说明是自行 Steam+07th-Mod+YCX/雪原汉化，还是整合版解压目录
+      placeholder: "例如：Steam 版 + 07th-Mod + YCX 汉化（第八章雪原 v1.0）"
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤与现象描述
+      description: 请尽可能详细描述你做了什么操作，以及出现了什么异常（报错文字、卡住位置、无声/错位等）
+      placeholder: |
+        1. 打开第 X 章...
+        2. 点击/执行了...
+        3. 实际出现...（预期应该...）
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 异常截图或「运行诊断」界面截图
+      description: 可直接将截图拖拽粘贴到下方（非常建议附上右上角「≡ → 运行诊断」或启动器「诊断」弹窗截图）
+    validations:
+      required: false

@@ -16,10 +16,10 @@
 
 | 项目 | 接手时的实际情况 |
 |---|---|
-| 工作区根 | `D:\Galgame\寒蝉鸣泣之时\安卓移植版1`，Windows 11 x64，Git Bash。工作区根和新工程根都没有 Git 版本历史 |
-| 唯一开发目录 | `D:\Galgame\寒蝉鸣泣之时\安卓移植版1\higu-runtime`。日常进度看 [STATUS.md](STATUS.md) |
-| PC 数据根 | `D:\Galgame\寒蝉鸣泣之时`，即工作区根的 `..`。每章安装为 `寒蝉鸣泣之时：1鬼隐篇` 至 `寒蝉鸣泣之时：8祭囃篇`，冒号为全角。其他章依次为绵流、祟杀、暇溃、目明、罪灭、皆杀 |
-| 第一章导入根 | `D:\Galgame\寒蝉鸣泣之时\寒蝉鸣泣之时：1鬼隐篇\HigurashiEp01_Data`。脚本和媒体在其 `StreamingAssets` 内，另有 `tips.json` 与 `Managed/Assembly-CSharp.dll` |
+| 工作区根 | `<WORKSPACE_ROOT>`，Windows 11 x64，Git Bash。工作区根和新工程根都没有 Git 版本历史 |
+| 唯一开发目录 | `<REPO_ROOT>`。日常进度看 [STATUS.md](STATUS.md) |
+| PC 数据根 | `<PC_GAME_ROOT>`，即工作区根的 `..`。每章安装为 `寒蝉鸣泣之时：1鬼隐篇` 至 `寒蝉鸣泣之时：8祭囃篇`，冒号为全角。其他章依次为绵流、祟杀、暇溃、目明、罪灭、皆杀 |
+| 第一章导入根 | `<PC_GAME_ROOT>\寒蝉鸣泣之时：1鬼隐篇\HigurashiEp01_Data`。脚本和媒体在其 `StreamingAssets` 内，另有 `tips.json` 与 `Managed/Assembly-CSharp.dll` |
 | 原方案 | [工作计划与首次勘测](../HANDOFF-寒蝉-A+安卓运行时-工作计划与交接-20261213.md)。保留其 P2–P4 范围、PC 基准、资源差异及发布要求 |
 | 上游检出 | [VN Player v0.4.1](https://github.com/abdurrahmakar-png/vn-player/tree/ba5c17739db8b214656ed99c994a7b9dc7cb7d79)，`upstream/vn-player/`，HEAD `ba5c17739db8b214656ed99c994a7b9dc7cb7d79`，交接复核时检出干净 |
 | 参考源码 | 工作区 `tools/higurashi-assembly/` 在 `c6b8d537f89130bc606691b09d8792167d628ce2`。另一个公开历史参考为 `16f8aac9c28becb1a648d6fa1fc5d3e20e4dbea7`。参考行为要结合分章 DLL、脚本和实测核对 |

@@ -1,10 +1,10 @@
 # P1.2 输入盘点与脚本来源
 
 - 生成时间：`2026-12-13T04:58:02+08:00`
-- PC 根目录：`D:\Galgame\寒蝉鸣泣之时`
+- PC 根目录：`<PC_GAME_ROOT>`
 - 中文选择：`开启`
 - 检查状态：`ok`；错误数：0
-- 可运行命令：`python -I -B -X utf8 "higu-runtime/tools/inputs.py" "--pc-root" "D:\\Galgame\\寒蝉鸣泣之时" "--report-dir" "higu-runtime/reports"`
+- 可运行命令：`python -I -B -X utf8 "higu-runtime/tools/inputs.py" "--pc-root" "<PC_GAME_ROOT>" "--report-dir" "higu-runtime/reports"`
 
 ## 汇总
 

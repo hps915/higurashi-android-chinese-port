@@ -8,8 +8,8 @@
 
 ## 0. 开工前必读与基线环境
 
-- 工作目录：`D:\Galgame\寒蝉鸣泣之时\安卓移植版1`（**不是 git 仓库**；Windows 11 Pro，PowerShell 5.1 / Git Bash 均可用）。
-- 各章 PC 游戏数据目录：`D:\Galgame\寒蝉鸣泣之时\寒蝉鸣泣之时：1鬼隐篇\` .. `寒蝉鸣泣之时：8祭囃篇\`（绝不修改原数据，绝不把原版版权素材打包进 APK）。
+- 工作目录：`<WORKSPACE_ROOT>`（**不是 git 仓库**；Windows 11 Pro，PowerShell 5.1 / Git Bash 均可用）。
+- 各章 PC 游戏数据目录：`<PC_GAME_ROOT>\寒蝉鸣泣之时：1鬼隐篇\` .. `寒蝉鸣泣之时：8祭囃篇\`（绝不修改原数据，绝不把原版版权素材打包进 APK）。
 - 先按顺序读取：
   1. 本文件。
   2. `higu-runtime/STATUS.md` 顶部的 **P2.6** 段（历史 P2.5/P2.4/P2.3 段保留勿删）。

@@ -11,7 +11,7 @@
 | 最终签名 APK | `build/p29/higu-debug.apk` |
 | 签名验收报告 | `reports/P29-signed.md` |
 | 源码变更 | `android/java/org/higurashi/aplus/lab/MainActivity.java`、`android/res/drawable-nodpi/bg_ep01.webp` 至 `bg_ep08.webp`、Manifest 和构建/打包契约 |
-| 用户提供的源背景 | `C:\Users\Administrator\Downloads\1.png` 至 `8.png`，原件保留 |
+| 用户提供的源背景 | `<USER_DOWNLOADS>/1.png` 至 `8.png`，原件保留 |
 | QQ 发送记录截图 | `build/p28-checks/qq-p29-overlapfix-sent.png` |
 | 测试与验签日志 | `build/p28-checks/p29-*` |
 

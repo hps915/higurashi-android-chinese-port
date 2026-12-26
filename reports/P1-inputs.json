@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at": "2026-12-13T04:58:02+08:00",
-  "pc_root": "D:\\Galgame\\寒蝉鸣泣之时",
+  "pc_root": "<PC_GAME_ROOT>",
   "chinese_enabled": true,
   "selection_policy": {
     "chapter_1_to_7": [

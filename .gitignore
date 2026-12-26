@@ -10,6 +10,7 @@ __pycache__/
 *.ogg
 *.png
 !android/res/**/*.png
+!docs/images/**/*.png
 *.dll
 *.exe
 *.so

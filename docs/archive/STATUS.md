@@ -154,7 +154,7 @@ P2.3 回退包仍在 [build/p23/higu-debug.apk](build/p23/higu-debug.apk)，SHA-
 
 ### 分层可复现命令
 
-在 `D:/Galgame/寒蝉鸣泣之时/安卓移植版1` 用 Git Bash 执行，勿用 `python -O`。下列命令按各脚本的参数接口整理，本次整理没有执行；统一流程的等价运行结果见上表。最终日志由流程的封装脚本产出并重定向，工程内没有找到留存的封装脚本，日志里也不含命令行。
+在 `<WORKSPACE_ROOT>` 用 Git Bash 执行，勿用 `python -O`。下列命令按各脚本的参数接口整理，本次整理没有执行；统一流程的等价运行结果见上表。最终日志由流程的封装脚本产出并重定向，工程内没有找到留存的封装脚本，日志里也不含命令行。
 
 ```bash
 # L1 Python 单测
@@ -321,7 +321,7 @@ sha256sum higu-runtime/build/p23/higu-debug.apk higu-runtime/build/sample/higu-d
 
 ## 可复现命令
 
-在 `D:/Galgame/寒蝉鸣泣之时/安卓移植版1` 用 Git Bash 执行，先准备 [主机构建工具](reports/P1-host.md) 与 [私有 Android 工具链](reports/P2-build.md)。本机 Python 3.12.10，dnfile 0.18.0、pefile 2024.8.26。重建分章表只需在输入或提取逻辑变化时执行。勿用 `python -O`。每次 `host.py --data` 在 `local/` 新建独立的测试数据现场。
+在 `<WORKSPACE_ROOT>` 用 Git Bash 执行，先准备 [主机构建工具](reports/P1-host.md) 与 [私有 Android 工具链](reports/P2-build.md)。本机 Python 3.12.10，dnfile 0.18.0、pefile 2024.8.26。重建分章表只需在输入或提取逻辑变化时执行。勿用 `python -O`。每次 `host.py --data` 在 `local/` 新建独立的测试数据现场。
 
 ```bash
 python -I -B -X utf8 higu-runtime/tools/inputs.py --pc-root ..

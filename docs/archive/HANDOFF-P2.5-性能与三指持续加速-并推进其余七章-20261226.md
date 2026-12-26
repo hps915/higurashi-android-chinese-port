@@ -10,7 +10,7 @@
 
 ## 0. 开始时必须先做的事
 
-从工作目录 `D:\Galgame\寒蝉鸣泣之时\安卓移植版1` 开始。运行环境为 Windows 11 x64、Git Bash；仓库本身不是 git repository。禁止假定可以用 git status、git diff 或 git checkout 判断本工作目录状态。
+从工作目录 `<WORKSPACE_ROOT>` 开始。运行环境为 Windows 11 x64、Git Bash；仓库本身不是 git repository。禁止假定可以用 git status、git diff 或 git checkout 判断本工作目录状态。
 
 先按以下顺序读取：
 

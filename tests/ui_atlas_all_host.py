@@ -263,7 +263,7 @@ public final class UiAtlasAllHostTest {
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base", type=Path, default=Path(r"D:\Galgame\寒蝉鸣泣之时"))
+    parser.add_argument("--base", type=Path, default=Path(os.environ.get("HIGU_PC_ROOT", ".")))
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     out = args.out.resolve()

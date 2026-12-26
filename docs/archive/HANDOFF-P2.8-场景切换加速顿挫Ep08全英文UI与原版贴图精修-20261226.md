@@ -8,8 +8,8 @@
 
 ## 0. 基线与工作区现场
 
-- 工作目录：`D:\Galgame\寒蝉鸣泣之时\安卓移植版1`（**非 git 仓库**；Windows 11 Pro，PowerShell 5.1）。
-- PC 原始数据目录：`D:\Galgame\寒蝉鸣泣之时\寒蝉鸣泣之时：1鬼隐篇\` .. `8祭囃篇\`（**只读，绝不修改原数据，绝不把任何游戏版权图片打包进 APK**）。
+- 工作目录：`<WORKSPACE_ROOT>`（**非 git 仓库**；Windows 11 Pro，PowerShell 5.1）。
+- PC 原始数据目录：`<PC_GAME_ROOT>\寒蝉鸣泣之时：1鬼隐篇\` .. `8祭囃篇\`（**只读，绝不修改原数据，绝不把任何游戏版权图片打包进 APK**）。
 - 当前已发给用户并装机测过的基线版本（**P2.7**）：
   - APK：`higu-runtime/build/p27/higu-debug.apk`（`2,864,878` B，SHA-256 `59ceb795aae7cfba42ea038c680e3b47b8a1dca5c3978e269cefd2addcd0e6c7`）
   - 身份：`org.higurashi.aplus.lab` · `versionCode 7` · `versionName 0.2.7-p27` · `arm64-v8a` · `minSdk 26 / targetSdk 35` · **0 权限**

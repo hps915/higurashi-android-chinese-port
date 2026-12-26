@@ -36,7 +36,7 @@ Signer #1 key size (bits): 3072
 Signer #1 public key SHA-256 digest: 0c9ead9c4a1dac95134c6bb8aa9578e2e21f5969791659d5b4841951812107bf
 Signer #1 public key SHA-1 digest: a2a494f317540957a7599adb71b78cc9bb6fda50
 Signer #1 public key MD5 digest: 80963729b3c6dc206f2164237be9b04e
-Archive: D:\Galgame\寒蝉鸣泣之时\安卓移植版1\higu-runtime\build\p23\build-ndd3on7c\higu-debug.apk
+Archive: <REPO_ROOT>\build\p23\build-ndd3on7c\higu-debug.apk
 On disk: 1,663,449 bytes | Entries: 7 | Files: 7
 Reported expanded bytes: 1,738,588
 Compression methods:

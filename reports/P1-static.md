@@ -24,7 +24,7 @@
 ## 可复现命令
 
 ```powershell
-python -I -B -X utf8 higu-runtime/tools/make_profiles.py --pc-root "D:/Galgame/寒蝉鸣泣之时" --profiles "D:/Galgame/寒蝉鸣泣之时/安卓移植版1/higu-runtime/profiles"
-python -I -B -X utf8 higu-runtime/tools/static_mg.py --pc-root "D:/Galgame/寒蝉鸣泣之时" --profiles "higu-runtime/profiles" --report-dir "higu-runtime/reports" --local-dir "higu-runtime/local/static"
+python -I -B -X utf8 higu-runtime/tools/make_profiles.py --pc-root "<PC_GAME_ROOT>" --profiles "<REPO_ROOT>/profiles"
+python -I -B -X utf8 higu-runtime/tools/static_mg.py --pc-root "<PC_GAME_ROOT>" --profiles "higu-runtime/profiles" --report-dir "higu-runtime/reports" --local-dir "higu-runtime/local/static"
 python -I -B -X utf8 -m unittest discover -s higu-runtime/tests -p "test_static*.py" -v
 ```

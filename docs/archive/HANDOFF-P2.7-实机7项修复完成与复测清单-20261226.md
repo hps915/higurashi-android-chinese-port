@@ -50,7 +50,7 @@
 覆盖安装命令（**勿卸载、勿清应用数据**）：
 
 ```powershell
-adb install -r "D:\Galgame\寒蝉鸣泣之时\安卓移植版1\higu-runtime\build\p27\higu-debug.apk"
+adb install -r "<REPO_ROOT>\build\p27\higu-debug.apk"
 ```
 
 真机重点复测项：

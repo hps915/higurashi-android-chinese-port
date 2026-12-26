@@ -25,7 +25,7 @@
 - APK 依赖运行时通过 SAF 选择合法 `HigurashiEp01_Data` 目录，未把 PC 数据写入 APK。
 
 ```text
-Verifying alignment of D:\Galgame\��������֮ʱ\��׿��ֲ��1\higu-runtime\build\android\android-build-zzv1d84t\signed.apk (4)...
+Verifying alignment of <REPO_ROOT>\build\android\android-build-zzv1d84t\signed.apk (4)...
       49 AndroidManifest.xml (OK - compressed)
      948 resources.arsc (OK)
    16384 lib/arm64-v8a/libhigu.so (OK)
