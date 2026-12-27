@@ -149,10 +149,14 @@ final class SaveArchive {
             if (manifestBytes.length > MAX_MANIFEST_BYTES) {
                 return Result.error("存档清单超出大小限制。");
             }
+            if (totalBytes + manifestBytes.length > MAX_TOTAL_BYTES) {
+                return Result.error("存档总大小（含清单）超过 64 MiB 上限。");
+            }
 
             ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(out), StandardCharsets.UTF_8);
             writeZipEntry(zos, MANIFEST_NAME, manifestBytes);
             for (ExportItem item : items.values()) {
+                long limit = item.path.endsWith(".json") ? MAX_FILE_BYTES : MAX_THUMB_BYTES;
                 ZipEntry entry = new ZipEntry(item.path);
                 zos.putNextEntry(entry);
                 MessageDigest digest = sha256Digest();
@@ -162,7 +166,7 @@ final class SaveArchive {
                     int n;
                     while ((n = fis.read(buf)) != -1) {
                         written += n;
-                        if (written > MAX_FILE_BYTES) {
+                        if (written > limit) {
                             throw new IOException("导出过程中文件体积超限：" + item.path);
                         }
                         digest.update(buf, 0, n);
@@ -620,7 +624,7 @@ final class SaveArchive {
             while ((n = in.read(buf)) != -1) {
                 written += n;
                 if (written > maxFile) {
-                    throw new IOException("单个存档文件超过 4 MiB 上限：" + label);
+                    throw new IOException("单个存档文件超过上限（" + maxFile + " 字节）：" + label);
                 }
                 if (written > remainingTotal) {
                     throw new IOException("存档包解压总大小超过 64 MiB 上限。");
@@ -835,7 +839,10 @@ final class SaveArchive {
                             if (pos + 4 > s.length()) throw new IOException("JSON Unicode 转义不完整：" + label);
                             int code = 0;
                             for (int i = 0; i < 4; i++) {
-                                int d = Character.digit(s.charAt(pos++), 16);
+                                char h = s.charAt(pos++);
+                                int d = (h >= '0' && h <= '9') ? h - '0'
+                                        : (h >= 'a' && h <= 'f') ? h - 'a' + 10
+                                        : (h >= 'A' && h <= 'F') ? h - 'A' + 10 : -1;
                                 if (d < 0) throw new IOException("JSON Unicode 转义无效：" + label);
                                 code = (code << 4) | d;
                             }

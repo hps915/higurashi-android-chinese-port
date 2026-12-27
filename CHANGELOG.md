@@ -1,6 +1,25 @@
 # 更新日志（Changelog）
 
-对外发布采用标准语义化版本号（如 `v0.2.9`）；括号内标注对应的内部开发里程碑代号与工程验证记录，详细归档报告见 [`docs/archive/`](docs/archive/) 与 [`reports/`](reports/)。
+对外发布采用标准语义化版本号（如 `v0.2.10`）；括号内标注对应的内部开发里程碑代号与工程验证记录，详细归档报告见 [`docs/archive/`](docs/archive/) 与 [`reports/`](reports/)。
+
+---
+
+## `v0.2.10`（P2.10 · 2026-12-27）
+
+- **启动页视觉与触控修复**：
+  - 修复左下角「寒蝉鸣泣之时 · 出题篇/解题篇」与暗红竖杠重叠问题，按字体度量垂直居中并保留 `10u` 间距。
+  - 抽取统一布局计算供绘制与命中共享，修复左下角「开始游戏」「选择数据目录」与右上角「导入存档｜导出存档｜诊断」点击判定错位（按钮文案严格居中，分隔符 `|` 对称居中）；增加顶部垂直渐变暗角遮罩，改善亮色背景下的右上工具可读性。
+  - 恢复启动器首页状态提示与错误详情展示（避免权限拒绝、导出/导入进度或目录校验失败原因被吞没）。
+  - 修复抽屉右侧暗遮罩死代码、抽屉动画期间点穿底部按钮、快速切换抽屉动画串状态及文字重影透出问题；补充 `异常`/`校验中` 状态标注、`ACTION_CANCEL` 防滑误触、挖孔屏安全区边距、渐变缓存与动画释放。
+  - 移除诊断弹窗中的「第四日样片」UI 入口（保留底层 `day4` 测试与旧样片存档兼容逻辑）。
+- **全面代码逻辑审查与缺陷修复**：
+  - **`Bridge.java`**：修复三指强制快进期间 `warmRejected` 可能导致画面永久冻结的问题；补充超限位图 `recycle()`、`art`/`background` 切换清理失败缓存、`pause()` 销毁守卫及 `ParcelFileDescriptor` 判空。
+  - **`FrameControls.java`**：`suspendSurface()` 保留 `dragClaimed`，避免拖动被打断时误触发强制快进。
+  - **`ScenePainter.java`**：修复解题篇/第 8 章仅存在 `*_down` 贴图时绘制空白按钮与 `aNorm` 未限宽的问题；`layoutStage()` 改用 `Math.ceil(rail)`。
+  - **`SaveArchive.java`**：`exportAll()` 将 `manifest.json` 计入 64 MiB 总上限，修正写入循环限额与提示信息，`\u` 转义改为严格 ASCII 十六进制；导入完成提示明确说明会完整替换备份所含章节目录。
+  - **`VoiceEnvelope.java` / `UiAtlas.java` / `UiAtlasData.java`**：前置 `channels` 校验防除零/溢出，放宽缓存上限至兼容非 ASCII 名称，补充 `meta.getInt` 边界检查。
+  - **C++ / JNI（`commands.cpp` / `game.cpp` / `bridge.cpp` / `mgfile.cpp` / `json.cpp`）**：修正 `SetSpeedOfMessage` 整数除法截断；补齐 `ModSetHighestChapterFlag` 越界检查与标脏；`ChangeVolumeOfBGM` 同步更新 `music` 跟踪表音量；快进/强制快进同步停止共享语音通道 8（槽 14）；`frame`/`renderFrame`/`close` 入口刷新 `JNIEnv*` 并补空/OOM 检查；防 32 位长度溢出并加固 JSON 代理对与递归深度校验。
+- **回归验证**：Python 47/47、新增启动页几何测试 `517` 项、CTest 12/12、Ep01 真实数据 6 级通跑与 JNI、`save_archive_host` 81 项、`storage_host`、`ui_atlas_all_host` 全 8 章、`ui_preview_host` 1,670 项、`return_title_host` 466 项、`force_hold_host` 134 项、`media_host` 27/27（196/196）、16 KiB 对齐与 v2/v3 同证书签后校验全部通过；真机待测。
 
 ---
 

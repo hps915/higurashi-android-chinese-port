@@ -120,7 +120,6 @@ final class FrameControls {
 
     void suspendSurface() {
         gestureEligible = false;
-        dragClaimed = false;
         syncHold();
     }
 

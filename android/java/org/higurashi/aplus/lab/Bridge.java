@@ -543,7 +543,9 @@ final class Bridge {
                 player.setDataSource(file.getFileDescriptor());
                 return;
             }
-            long size = file.getParcelFileDescriptor().getStatSize();
+            android.os.ParcelFileDescriptor pfd = file.getParcelFileDescriptor();
+            if (pfd == null) throw new IOException("Missing file descriptor for offset asset");
+            long size = pfd.getStatSize();
             if (size <= offset) throw new IOException("Cannot determine length of offset asset");
             length = size - offset;
         }
@@ -690,7 +692,7 @@ final class Bridge {
         } catch (RuntimeException ignored) { }
     }
     void pause(boolean value) {
-        if (paused == value) return;
+        if (disposed || paused == value) return;
         paused = value;
         if (paused) {
             if (registered) {
@@ -766,7 +768,11 @@ final class Bridge {
         try (InputStream in = context.getContentResolver().openInputStream(uri)) {
             if (in == null) return null;
             Bitmap result = BitmapFactory.decodeStream(in);
-            if (result == null || result.getAllocationByteCount() > WARM_BYTES) return null;
+            if (result == null) return null;
+            if (result.getAllocationByteCount() > WARM_BYTES) {
+                result.recycle();
+                return null;
+            }
             result.prepareToDraw();
             return result;
         } catch (IOException | RuntimeException ignored) { return null; }
@@ -846,7 +852,7 @@ final class Bridge {
     }
 
     private boolean needForSkip(String uri, ArrayList<String> demand) {
-        if (readyImage(uri)) return false;
+        if (readyImage(uri) || warmRejected.containsKey(uri)) return false;
         warmCandidate(demand,uri);
         return true;
     }
@@ -857,7 +863,7 @@ final class Bridge {
         for (int i = 0; i < layers.length(); ++i) {
             JSONArray layer = layers.getJSONArray(i);
             String uri = layer.optString(0);
-            if (uri.isEmpty() || missingImages.containsKey(uri)) uri = layer.optString(21);
+            if (uri.isEmpty() || missingImages.containsKey(uri) || warmRejected.containsKey(uri)) uri = layer.optString(21);
             pending |= needForSkip(uri,demand);
             pending |= needForSkip(layer.optString(9),demand);
             pending |= needForSkip(layer.optString(11),demand);
@@ -1022,6 +1028,7 @@ final class Bridge {
             if (!java.util.Objects.equals(art, lastArt) || !java.util.Objects.equals(bgSet, lastBgSet)) {
                 missingImages.clear();
                 warmRejected.clear();
+                visible.entrySet().removeIf(entry -> entry.getValue() == null);
                 lastArt = art;
                 lastBgSet = bgSet;
             }

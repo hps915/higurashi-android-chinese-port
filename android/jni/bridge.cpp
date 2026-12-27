@@ -15,6 +15,7 @@
 namespace {
 using namespace mg;
 std::string utf8(JNIEnv* e, jbyteArray b) {
+    if (!b) return {};
     std::string out(e->GetArrayLength(b), '\0');
     e->GetByteArrayRegion(b, 0, (jsize)out.size(), reinterpret_cast<jbyte*>(out.data()));
     return out;
@@ -169,6 +170,7 @@ struct Host {
         if (seeking) return {};
         if (auto* hit = mediaCache.find(path)) return *hit;
         auto arg = bytes(env, path);
+        if (!arg) { check(); return {}; }
         auto result = (jbyteArray)env->CallObjectMethod(peer, resolve, arg);
         env->DeleteLocalRef(arg);
         check();
@@ -188,6 +190,7 @@ struct Host {
         void send(int kind, int slot, const std::string& path, float vol, bool loop) {
             if (h.seeking || slot < 0 || slot >= kSlotCount) return;
             auto arg = bytes(h.env,path);
+            if (!arg) { h.check(); return; }
             h.env->CallVoidMethod(h.peer, h.sound, kind, slot, arg, vol, (jboolean)loop);
             h.env->DeleteLocalRef(arg);
             h.check();
@@ -603,6 +606,7 @@ extern "C" JNIEXPORT jbyteArray JNICALL BRIDGE(frame)(JNIEnv* e,jobject,jlong pt
     try {
         auto h = reinterpret_cast<Host*>(ptr);
         if (!h) throw std::runtime_error("session closed");
+        h->env = e;
         return h->frame(op,value,false);
     } catch (const std::exception& ex) { fail(e,ex.what()); return nullptr; }
 }
@@ -610,7 +614,13 @@ extern "C" JNIEXPORT jbyteArray JNICALL BRIDGE(renderFrame)(JNIEnv* e,jobject,jl
     try {
         auto h = reinterpret_cast<Host*>(ptr);
         if (!h) throw std::runtime_error("session closed");
+        h->env = e;
         return h->frame(op,value,true);
     } catch (const std::exception& ex) { fail(e,ex.what()); return nullptr; }
 }
-extern "C" JNIEXPORT void JNICALL BRIDGE(close)(JNIEnv*,jobject,jlong ptr) { delete reinterpret_cast<Host*>(ptr); }
+extern "C" JNIEXPORT void JNICALL BRIDGE(close)(JNIEnv* e,jobject,jlong ptr) {
+    auto h = reinterpret_cast<Host*>(ptr);
+    if (!h) return;
+    h->env = e;
+    delete h;
+}

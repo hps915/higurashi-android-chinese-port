@@ -66,7 +66,9 @@ final class VoiceEnvelope {
         if (offset < 0) throw new IOException("Invalid asset offset");
         if (length == AssetFileDescriptor.UNKNOWN_LENGTH) {
             if (offset == 0) { extractor.setDataSource(file.getFileDescriptor()); return; }
-            long size = file.getParcelFileDescriptor().getStatSize();
+            android.os.ParcelFileDescriptor pfd = file.getParcelFileDescriptor();
+            if (pfd == null) throw new IOException("Missing file descriptor for offset asset");
+            long size = pfd.getStatSize();
             if (size <= offset) throw new IOException("Cannot determine length of offset asset");
             length = size - offset;
         }
@@ -147,9 +149,10 @@ final class VoiceEnvelope {
                 case AudioFormat.ENCODING_PCM_FLOAT: sampleBytes = 4; break;
                 default: throw new IOException("Unsupported PCM encoding");
             }
-            int frameBytes = sampleBytes * channels;
             if (channels < 1 || channels > 32 || rate < 1 || rate > 384_000 || pcm == null || info.offset < 0
-                    || info.size > pcm.capacity() - info.offset || info.size % frameBytes != 0) throw new IOException("Invalid PCM buffer");
+                    || info.size < 0 || info.size > pcm.capacity() - info.offset) throw new IOException("Invalid PCM buffer");
+            int frameBytes = sampleBytes * channels;
+            if (info.size % frameBytes != 0) throw new IOException("Invalid PCM buffer");
             if (info.presentationTimeUs >= MAX_TIME_US) return true;
             if (info.presentationTimeUs < -MAX_TIME_US) throw new IOException("Invalid PCM timestamp");
             long time = Math.floorDiv(info.presentationTimeUs * rate + 500_000L, 1_000_000L) * 1_000_000L;

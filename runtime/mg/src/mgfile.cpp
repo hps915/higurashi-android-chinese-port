@@ -178,7 +178,7 @@ public:
     [[noreturn]] void fail(const std::string& m) const {
         throw ParseError{file_, 0, fmt("compiled script: %s at byte %zu", m.c_str(), offset())};
     }
-    void need(size_t n) const { if (p_ + n > end_) fail("unexpected end of data"); }
+    void need(size_t n) const { if (n > end_ - p_) fail("unexpected end of data"); }
     int16_t i16() { need(2); int16_t v; std::memcpy(&v, &b_[p_], 2); p_ += 2; return v; }
     int32_t i32() { need(4); int32_t v; std::memcpy(&v, &b_[p_], 4); p_ += 4; return v; }
     uint8_t u8() { need(1); return (uint8_t)b_[p_++]; }
@@ -280,7 +280,7 @@ ScriptFile loadMg(const std::string& name, const std::string& b, const Opcodes& 
     std::vector<int> lines;
     for (int i = 0; i < nLines; i++) lines.push_back(h.i32());
     size_t dataStart = h.offset();
-    if (dataStart + (size_t)dataLen != b.size()) h.fail("data segment past end of file");
+    if (dataStart > b.size() || (size_t)dataLen != b.size() - dataStart) h.fail("data segment past end of file");
 
     ScriptFile f;
     f.name = name;

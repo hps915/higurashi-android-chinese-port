@@ -11,7 +11,7 @@ SDK = ROOT / 'local/android-tools/downloads'
 BT = SDK/'build-tools-35.0.1/extracted/android-15'
 ANDROID = SDK/'platform-35_r02/extracted/android-35/android.jar'
 NDK = SDK/'ndk-r28c/extracted/android-ndk-r28c/toolchains/llvm/prebuilt/windows-x86_64/bin'
-OUT = ROOT/'build/p29'
+OUT = ROOT/'build/p210'
 KEY = ROOT/'local/sample-signing/higu-lab.jks'
 # Explicit production sources; keep in sync with the DEX checks in verify_apk.py.
 JAVA_CLASSES = (
@@ -64,7 +64,7 @@ def main():
     apk=work/'higu-debug.apk'
     run('java','-jar',BT/'lib/apksigner.jar','sign','--ks',KEY,'--ks-key-alias','higu-lab','--ks-pass','pass:android',
         '--key-pass','pass:android','--v2-signing-enabled','true','--v3-signing-enabled','true','--out',apk,work/'aligned.apk')
-    report = work/'P29-signed.md'
+    report = work/'P210-signed.md'
     with report.open('wb') as stream:
         run(sys.executable,'-I','-B','-X','utf8',ROOT/'tools/verify_apk.py',
             '--apk',apk,'--check-only',stdout=stream)
@@ -73,7 +73,7 @@ def main():
     tmp = work/'verified.apk'
     tmp.write_bytes(apk.read_bytes())
     tmp.replace(target)
-    report.replace(ROOT/'reports/P29-signed.md')
+    report.replace(ROOT/'reports/P210-signed.md')
     print(target)
 
 

@@ -198,11 +198,13 @@ final class UiAtlasData {
         pos = verEnd + 1 + 4; // targetPlatform
         require(pos + 5 <= metadata.length && meta.get(pos) == 0, "type tree unsupported");
         pos++;
+        require(pos + 4 <= metadata.length, "type count bounds");
         int typeCount = meta.getInt(pos);
         pos += 4;
         require(typeCount > 0 && typeCount <= 1024, "type count");
         int[] typeClassIds = new int[typeCount];
         for (int i = 0; i < typeCount; i++) {
+            require(pos + 4 <= metadata.length, "type table bounds");
             int classId = meta.getInt(pos);
             pos += 4;
             if (fmt >= 16) pos += 1; // isStrippedType
@@ -214,6 +216,7 @@ final class UiAtlasData {
             typeClassIds[i] = classId;
             require(pos <= metadata.length, "type table bounds");
         }
+        require(pos + 4 <= metadata.length, "object count bounds");
         int objectCount = meta.getInt(pos);
         pos = (pos + 4 + 3) & ~3;
         require(objectCount > 0 && objectCount <= 20000, "object count");

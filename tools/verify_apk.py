@@ -11,8 +11,8 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 BT = ROOT / 'local/android-tools/downloads/build-tools-35.0.1/extracted/android-15'
-DEFAULT_APK = ROOT / 'build/p29/higu-debug.apk'
-REPORT = ROOT / 'reports/P29-signed.md'
+DEFAULT_APK = ROOT / 'build/p210/higu-debug.apk'
+REPORT = ROOT / 'reports/P210-signed.md'
 CERT_SHA256 = 'bc5f39298e023e2e7b8ab9ab65cfbfbbc1b1ea848b6e35e3590d7a4ff0570edc'
 # Keep the expected project classes in sync with sample.py.
 DEX_CLASSES = (
@@ -44,7 +44,7 @@ def run(*args):
 
 
 def verify_dex(dex):
-    with TemporaryDirectory(dir=ROOT / 'build', prefix='p29-dex-') as work:
+    with TemporaryDirectory(dir=ROOT / 'build', prefix='p210-dex-') as work:
         path = Path(work) / 'classes.dex'
         path.write_bytes(dex)
         # The Windows SDK reader needs a relative input path for this workspace.
@@ -97,7 +97,7 @@ def verify(apk, checker):
     alignment = run(BT/'zipalign.exe','-c','-P','16','-v','4',apk)
     manifest = run(BT/'aapt2.exe','dump','badging',apk)
     manifest_lines = manifest.splitlines()
-    assert manifest.startswith("package: name='org.higurashi.aplus.lab' versionCode='9' versionName='0.2.9-p29'")
+    assert manifest.startswith("package: name='org.higurashi.aplus.lab' versionCode='10' versionName='0.2.10-p210'")
     assert any(line.startswith("application: label='寒蝉鸣泣之时' icon='") and not line.endswith("icon=''")
                for line in manifest_lines), 'Unexpected application label or icon'
     assert "minSdkVersion:'26'" in manifest_lines and "targetSdkVersion:'35'" in manifest_lines
@@ -121,7 +121,7 @@ def verify(apk, checker):
     loads = [struct.unpack_from('<Q',elf,p+48)[0] for p in range(ph,ph+size*n,size) if struct.unpack_from('<I',elf,p)[0] == 1]
     assert loads and all(a >= 16384 for a in loads)
     verify_jni_exports(elf)
-    details = ['# P2.9 签后 APK 离线验收', '', f'`{apk.name}`，{apk.stat().st_size:,} 字节，SHA-256 `{sha256(apk.read_bytes()).hexdigest()}`。',
+    details = ['# P2.10 签后 APK 离线验收', '', f'`{apk.name}`，{apk.stat().st_size:,} 字节，SHA-256 `{sha256(apk.read_bytes()).hexdigest()}`。',
                '', f'ARM64 ELF LOAD 对齐字节数 `{loads}`，已核对 open、frame、renderFrame、close 动态导出。DEX 含主界面、JNI、章节注册表、目录适配、输入指纹、存档导入导出和 UI 状态栈类。APK 入口白名单（含章节背景与图标资源）与 ZIP CRC 已通过。未安装，真机待测。', '', '```text',
                *[s for s in manifest.splitlines() if s.startswith(('package:', 'minSdkVersion:', 'targetSdkVersion:', 'launchable-activity:', 'native-code:', 'application:'))],
                *entries, alignment.splitlines()[-1], sig, layout, '```', '']

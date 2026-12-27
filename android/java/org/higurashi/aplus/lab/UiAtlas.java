@@ -117,7 +117,7 @@ final class UiAtlas {
     }
 
     private static void readCache(File cache, int magic, String expectedSha256, Builder atlas) throws IOException {
-        long limit = atlas.pixelBudget * 4L + atlas.maxImages * 124L + 128;
+        long limit = atlas.pixelBudget * 4L + atlas.maxImages * 330L + 128;
         if (cache.length() > limit) throw new IOException("UI atlas cache size");
         try (BufferedInputStream raw = new BufferedInputStream(new FileInputStream(cache))) {
             CRC32 crc = new CRC32();

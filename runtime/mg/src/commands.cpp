@@ -103,10 +103,11 @@ const std::map<std::string, Handler>& buildTable() {
     t["ModSetHighestChapterFlag"] = CMD(
         int arc = a.i(0);
         if (arc == 0) g.flags.setGlobal("GHighestChapter", a.i(1));
-        else g.flags.global()[610 + arc] = a.i(1));
+        else if (arc > 0 && arc <= 64) g.flags.setGlobalId(610 + arc, a.i(1)));
     t["ModGetHighestChapterFlag"] = FN(
         int arc = a.i(0);
-        return Value::of(arc == 0 ? g.flags.getGlobal("GHighestChapter") : g.flags.getGlobalId(610 + arc)));
+        if (arc == 0) return Value::of(g.flags.getGlobal("GHighestChapter"));
+        return Value::of(arc > 0 && arc <= 64 ? g.flags.getGlobalId(610 + arc) : 0));
     t["ModEnableNVLModeInADVMode"] = CMD(g.flags.setLocal("NVL_in_ADV", 1); g.syncTextMode());
     t["ModDisableNVLModeInADVMode"] = CMD(g.flags.setLocal("NVL_in_ADV", 0); g.syncTextMode());
 
@@ -132,7 +133,8 @@ const std::map<std::string, Handler>& buildTable() {
         std::string pad(std::max(0, a.i(1)), '\n');
         for (int k = 0; k < a.i(0); k++) pad += "\xE3\x80\x80"; // U+3000 ideographic space
         if (!pad.empty()) { g.text.jp += pad; g.text.en += pad; });
-    t["SetSpeedOfMessage"] = CMD(g.speedOverride = a.b(0) ? 50 * (a.i(1) / 100) : -1);
+    t["SetSpeedOfMessage"] = CMD(
+        g.speedOverride = a.b(0) ? (int)std::clamp<long long>(50LL * a.i(1) / 100, 0, 100) : -1);
     t["SetNameFormat"] = CMD(g.adv_.nameFormat = a.s(0));
     for (const char* noop : {"SetStyleOfMessageSwinging", "SetFontOfMessage", "EnableJumpingOfReturnIcon",
                              "SetValidityOfWindowDisablingWhenGraphicsControl", "SpringText", "PreloadBitmap",
@@ -221,7 +223,14 @@ const std::map<std::string, Handler>& buildTable() {
         if (a.b(3)) g.waitTime(a.ms(2)));
     t["ChangeVolumeOfBGM"] = CMD(
         int s = kBgmBase + a.i(0);
-        if (s >= 0 && s < kVoiceBase) { g.slots[s].scriptVolume = a.i(1); g.audioBackend().setVolume(s, g.slotVolume(s, a.i(1)), a.ms(2)); });
+        if (s >= 0 && s < kVoiceBase) {
+            g.slots[s].scriptVolume = a.i(1);
+            for (auto& [flow, tracks] : g.music) {
+                auto it = tracks.find(s);
+                if (it != tracks.end()) it->second.scriptVolume = a.i(1);
+            }
+            g.audioBackend().setVolume(s, g.slotVolume(s, a.i(1)), a.ms(2));
+        });
     t["PlaySE"] = CMD(
         int ch = a.i(0);
         if (ch >= 0 && ch < kSeCount) g.playAudio(kSeBase + ch, g.seFolders(), a.s(1), a.i(2), false, 0));

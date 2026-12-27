@@ -74,7 +74,7 @@ public final class MainActivity extends Activity {
     private static final int IVORY=0xfff4ead8, GOLD=0xffe2b787, DARK=0xff171519;
     private static final int ACCENT_CRIMSON=0xffe24a55, ACCENT_CRIMSON_DARK=0xffb82e3a, ACCENT_AMBER=0xffc9935b;
     private static final int STATUS_READY=0xff4ade80, STATUS_VERIFYING=0xfffbbf24, STATUS_ERROR=0xfff87171, STATUS_UNBOUND=0xff94a3b8;
-    private static final String APP_VERSION_LABEL="0.2.9-p29 (build 9)";
+    private static final String APP_VERSION_LABEL="0.2.10-p210 (build 10)";
     private static final String PREF_SELECTED_CHAPTER="selected_chapter", PREF_LEGACY_TREE="tree", PREF_LEGACY_MIGRATED="tree_migrated";
     private static final int SELECT_TREE=42, EXPORT_SAVES=43, IMPORT_SAVES=44, HOST_ACCESSIBILITY_ACTION=0x01020001;
     private static final long VIDEO_TIMEOUT=10000;
@@ -231,6 +231,7 @@ public final class MainActivity extends Activity {
     private void releaseLauncher() {
         if (bgAnimator!=null) { bgAnimator.cancel(); bgAnimator=null; }
         if (petalOverlay!=null) { petalOverlay.setRunning(false); petalOverlay=null; }
+        if (launcherSurface!=null) { launcherSurface.cancelAnimations(); }
         if (launcherDialog!=null) { launcherDialog.setOnDismissListener(null); launcherDialog.dismiss(); launcherDialog=null; }
         launcherRoot=null; safeOverlay=null; launcherSurface=null; pickerScrim=null; pickerCard=null; pickerGrid=null;
         bgPrev=null; bgCurr=null;
@@ -396,6 +397,18 @@ public final class MainActivity extends Activity {
         launcherRoot.addView(bgCurr,new FrameLayout.LayoutParams(-1,-1));
         launcherSurface=new LauncherSurface(this);
         launcherRoot.addView(launcherSurface,new FrameLayout.LayoutParams(-1,-1));
+        launcherRoot.setOnApplyWindowInsetsListener((v,insets) -> {
+            int l=0,t=0,r=0,b=0;
+            if (Build.VERSION.SDK_INT>=30) {
+                Insets safe=insets.getInsets(WindowInsets.Type.displayCutout());
+                l=safe.left; t=safe.top; r=safe.right; b=safe.bottom;
+            } else if (Build.VERSION.SDK_INT>=28) {
+                DisplayCutout cutout=insets.getDisplayCutout();
+                if (cutout!=null) { l=cutout.getSafeInsetLeft(); t=cutout.getSafeInsetTop(); r=cutout.getSafeInsetRight(); b=cutout.getSafeInsetBottom(); }
+            }
+            if (launcherSurface!=null) launcherSurface.setCutouts(l,t,r,b);
+            return insets;
+        });
         applyChapterBackground(selectedChapter,false);
         setContentView(launcherRoot);
         fullscreen();
@@ -404,67 +417,394 @@ public final class MainActivity extends Activity {
     }
 
     private final class LauncherSurface extends View {
+        private static final int HIT_NONE=0, HIT_PICKER=1, HIT_IMPORT=2, HIT_EXPORT=3, HIT_DIAG=4,
+                HIT_START=5, HIT_PICK=6, HIT_DRAWER_OUTSIDE=7, HIT_DRAWER_CH_BASE=10;
+        private static final float LOGICAL_W=1280f;
+        private final String[] TOOL_LABELS={"导入存档","导出存档","诊断"};
         private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Typeface serif=Typeface.create(Typeface.SERIF,Typeface.NORMAL);
         private final Typeface mono=Typeface.create(Typeface.MONOSPACE,Typeface.NORMAL);
+        private final RectF tmpRect=new RectF();
+        private final RectF pickerRect=new RectF(), pickerUnderline=new RectF();
+        private final RectF[] toolRects={new RectF(),new RectF(),new RectF()};
+        private final float[] toolSepX=new float[2];
+        private final RectF startRect=new RectF(), startHit=new RectF();
+        private final RectF pickRect=new RectF(), pickHit=new RectF();
+        private final RectF[] drawerRowRects=initRects(8);
+        private final float[] drawerGroupBaselines=new float[2];
+        private float padL=34f, padR=34f, padT=0f, padB=0f, heroLeft=44f, topCenterY=42f;
+        private float arcBarLeft, arcBarRight, arcBarTop, arcBarBottom, arcTextX, arcBaseline;
+        private float titleBaseline, statusBaseline, hintBaseline, maxStatusWidth;
+        private float panelWidthPx, drawerTitleBaseline, drawerSubBaseline, drawerDividerY, drawerRowH;
+        private String cachedPickerLabel="";
         private float drawer=0f;
         private boolean drawerOpen;
+        private int downTarget=HIT_NONE;
+        private int cutoutL, cutoutT, cutoutR, cutoutB;
+        private int gradW=-1, gradH=-1;
+        private android.graphics.LinearGradient leftGrad, topGrad, bottomGrad;
         private ValueAnimator drawerAnimator;
         LauncherSurface(android.content.Context context) { super(context); setFocusable(true); }
-        private float u(float value) { return value*getWidth()/1280f; }
-        private void text(Canvas c,String value,float x,float y,float size,int color,Typeface face) {
-            paint.setStyle(Paint.Style.FILL); paint.setColor(color); paint.setTextSize(u(size)); paint.setTypeface(face); paint.setShadowLayer(u(0.6f),0,u(0.5f),0x40000000);
-            c.drawText(value,u(x),u(y),paint);
+        private RectF[] initRects(int n) { RectF[] arr=new RectF[n]; for (int i=0;i<n;++i) arr[i]=new RectF(); return arr; }
+        void setCutouts(int l,int t,int r,int b) {
+            if (cutoutL==l && cutoutT==t && cutoutR==r && cutoutB==b) return;
+            cutoutL=Math.max(0,l); cutoutT=Math.max(0,t); cutoutR=Math.max(0,r); cutoutB=Math.max(0,b);
+            invalidate();
         }
-        private void line(Canvas c,float l,float t,float r,float b,int color) { paint.setStyle(Paint.Style.FILL); paint.setColor(color); c.drawRect(u(l),u(t),u(r),u(b),paint); }
-        private String title() { return ChapterRegistry.forChapter(selectedChapter).displayTitle; }
-        private ChapterSlot slot() { return chapterSlots[selectedChapter-1]; }
-        private float panelWidth() { return Math.min(getWidth()*0.38f, u(480)); }
-        @Override protected void onDraw(Canvas c) {
-            super.onDraw(c); float w=getWidth(), h=getHeight(), logicalW=1280f, logicalH=logicalW*h/Math.max(1f,w);
-            paint.setShader(new android.graphics.LinearGradient(0,0,w*.63f,0,0xb8000000,0x12000000,android.graphics.Shader.TileMode.CLAMP));
-            c.drawRect(0,0,w,h,paint); paint.setShader(null);
-            paint.setShader(new android.graphics.LinearGradient(0,h*.68f,0,h,0x00000000,0xd9000000,android.graphics.Shader.TileMode.CLAMP));
-            c.drawRect(0,h*.68f,w,h,paint); paint.setShader(null);
-            if (drawer>0f) drawDrawer(c,logicalW,logicalH); else drawHome(c,logicalW,logicalH);
-        }
-        private void drawHome(Canvas c,float lw,float lh) {
-            ChapterRegistry.Entry e=ChapterRegistry.forChapter(selectedChapter); ChapterSlot sl=slot();
-            text(c,"≡  "+String.format(Locale.ROOT,"%02d",selectedChapter)+" · "+e.displayTitle+"  ▾",34,49,20,0xfff0ebe4,mono);
-            line(c,34,59,300,60,0x668e2528);
-            String[] tools={"导入存档","导出存档","诊断"}; float x=lw-34;
-            for(int i=tools.length-1;i>=0;i--){ text(c,tools[i],x-74,49,15,0xd9d0cbc3,mono); x-=122; if(i>0) text(c,"|",x+8,49,14,0x557c7770,mono); }
-            text(c,"寒蝉鸣泣之时 · "+arcLabel(selectedChapter),44,lh-202,15,0xffb8a59a,mono);
-            line(c,44,lh-218,48,lh-188,0xff763034);
-            text(c,title(),44,lh-146,57,0xfff5eee4,serif);
-            text(c,String.format(Locale.ROOT,"EP%02d · %s · %s",selectedChapter,e.dataDir,shortStatusText(sl.status)),46,lh-110,15,sl.status==ChapterStatus.READY?0xffd0cbc3:0x889b958e,mono);
-            boolean ready=!busy&&!archiveBusy&&sl.status==ChapterStatus.READY&&sl.root!=null; float by=lh-105;
-            paint.setStyle(Paint.Style.FILL); paint.setColor(ready?0xffeee8dd:0x66202020); c.drawRoundRect(u(44),u(by),u(230),u(by+43),u(3),u(3),paint);
-            text(c,busy?"正在启动…":"开始游戏",65,by+28,18,ready?0xff141313:0xff8d8984,mono);
-            paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(u(1)); paint.setColor(0x66f0ebe5); c.drawRoundRect(u(246),u(by),u(434),u(by+43),u(3),u(3),paint); paint.setStyle(Paint.Style.FILL);
-            text(c,"选择数据目录",269,by+28,16,0xb8eee8df,mono);
-            text(c,"单点选择 · 右侧工具 · 上下滑历史 · 三指强制快进",44,lh-13,11,0xffaaa49b,mono);
-        }
-        private void drawDrawer(Canvas c,float lw,float lh) {
-            float pw=panelWidth(), left=-pw+pw*drawer; paint.setColor(0xe9000000); paint.setStyle(Paint.Style.FILL); c.drawRect(left,0,left+pw,getHeight(),paint);
-            if(left>0) { paint.setColor(0x33000000); c.drawRect(left,0,getWidth(),getHeight(),paint); }
-            float x=(left+u(34))*1280f/getWidth(); float rowY=104;
-            text(c,"选择章节",x,48,23,0xfff1ebe1,serif); text(c,"点击章节后抽屉自动收起",x,75,12,0x889c968d,mono); line(c,x,88,x+220,89,0x55763234);
-            int[] groups={1,5}; String[] labels={"出题篇","解题篇"};
-            for(int g=0;g<2;g++) { text(c,labels[g],x,rowY,12,0xff9c4e4e,mono); rowY+=20;
-                for(int k=0;k<4;k++){ int ch=groups[g]+k; ChapterSlot sl=chapterSlots[ch-1]; ChapterRegistry.Entry e=ChapterRegistry.forChapter(ch); boolean selected=ch==selectedChapter; float top=rowY;
-                    if(selected){ line(c,x,top+2,x+2,top+39,0xff7e292e); line(c,x+12,top+1,x+300,top+40,0x0ff7f4ee); }
-                    int col=sl.status==ChapterStatus.UNBOUND?0x668f8a83:0xffeee7dc; text(c,String.format(Locale.ROOT,"%02d",ch),x+14,top+27,14,col,mono); text(c,e.displayTitle,x+66,top+27,19,col,serif);
-                    if(sl.status==ChapterStatus.UNBOUND) text(c,"⌑",x+280,top+27,16,0x778f8a83,mono); rowY+=44;
-                } rowY+=18;
+        void cancelAnimations() {
+            if (drawerAnimator!=null) {
+                ValueAnimator anim=drawerAnimator;
+                drawerAnimator=null;
+                anim.cancel();
             }
         }
-        private void startDrawer(boolean open) { drawerOpen=open; if(drawerAnimator!=null) drawerAnimator.cancel(); float from=drawer,to=open?1f:0f;
-            drawerAnimator=ValueAnimator.ofFloat(from,to); drawerAnimator.setDuration(220); drawerAnimator.setInterpolator(new DecelerateInterpolator());
-            drawerAnimator.addUpdateListener(a->{drawer=(Float)a.getAnimatedValue();invalidate();}); drawerAnimator.addListener(new AnimatorListenerAdapter(){@Override public void onAnimationEnd(Animator a){drawer=open?1f:0f;drawerOpen=open;invalidate();}}); drawerAnimator.start(); }
-        @Override public boolean onTouchEvent(MotionEvent event) { float x=event.getX(), y=event.getY(); if(event.getAction()==MotionEvent.ACTION_DOWN)return true; if(event.getAction()!=MotionEvent.ACTION_UP)return true;
-            float lw=1280f, yy=y*lw/Math.max(1f,getWidth()); if(drawer>0.8f){ float pw=panelWidth(); if(x>pw){startDrawer(false);return true;} float rowY=124; for(int group=0;group<2;group++){for(int k=0;k<4;k++){if(yy>=rowY&&yy<rowY+44){selectChapter(group==0?1+k:5+k);return true;}rowY+=44;}rowY+=38;} return true; }
-            float xx=x*lw/Math.max(1f,getWidth()); float lh=lw*getHeight()/Math.max(1f,getWidth()); if(yy<80&&xx<380){startDrawer(true);return true;} if(yy<80&&xx>1000){if(xx>1190)launcherDiagnostics();else if(xx>1100)pickExportSaves();else pickImportSaves();return true;} if(yy>lh-90&&xx>40&&xx<235){startSelectedChapter();return true;} if(yy>lh-90&&xx<460){pick();return true;} return true; }
+        private float u(float value) { return value*Math.max(1f,getWidth())/LOGICAL_W; }
+        private float toLogical(float px) { return px*LOGICAL_W/Math.max(1f,getWidth()); }
+        private void ensureGradients(float w,float h) {
+            int iw=Math.round(w), ih=Math.round(h);
+            if (iw==gradW && ih==gradH && leftGrad!=null && topGrad!=null && bottomGrad!=null) return;
+            gradW=iw; gradH=ih;
+            leftGrad=new android.graphics.LinearGradient(0,0,w*0.63f,0,0xb8000000,0x12000000,android.graphics.Shader.TileMode.CLAMP);
+            topGrad=new android.graphics.LinearGradient(0,0,0,h*0.23f,0xa6000000,0x00000000,android.graphics.Shader.TileMode.CLAMP);
+            bottomGrad=new android.graphics.LinearGradient(0,h*0.66f,0,h,0x00000000,0xdc000000,android.graphics.Shader.TileMode.CLAMP);
+        }
+        private void setupText(float size,int color,Typeface face,Paint.Align align,float shadowRadius,float shadowDy,int shadowColor) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(color);
+            paint.setTextSize(u(size));
+            paint.setTypeface(face);
+            paint.setTextAlign(align);
+            if (shadowRadius>0f) paint.setShadowLayer(u(shadowRadius),0,u(shadowDy),shadowColor);
+            else paint.clearShadowLayer();
+        }
+        private void clearPaintEffects() {
+            paint.setShader(null);
+            paint.clearShadowLayer();
+            paint.setTextAlign(Paint.Align.LEFT);
+        }
+        private float measureLogical(String s,float size,Typeface face) {
+            paint.setTextSize(u(size));
+            paint.setTypeface(face);
+            return toLogical(paint.measureText(s));
+        }
+        private float baselineCentered(float centerY,float size,Typeface face) {
+            paint.setTextSize(u(size));
+            paint.setTypeface(face);
+            return centerY-toLogical((paint.ascent()+paint.descent())*0.5f);
+        }
+        private String ellipsizeLogical(String value,float maxWidth,float size,Typeface face) {
+            if (value==null || value.isEmpty() || maxWidth<=0f) return "";
+            paint.setTextSize(u(size));
+            paint.setTypeface(face);
+            float limitPx=u(maxWidth);
+            if (paint.measureText(value)<=limitPx) return value;
+            float ellipsisPx=paint.measureText("…");
+            int fit=paint.breakText(value,true,Math.max(0f,limitPx-ellipsisPx),null);
+            if (fit<=0) return "…";
+            return value.substring(0,fit)+"…";
+        }
+        private void fillRectL(Canvas c,float l,float t,float r,float b,int color) {
+            clearPaintEffects();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(color);
+            c.drawRect(u(l),u(t),u(r),u(b),paint);
+        }
+        private void toPx(RectF src,RectF dst) { dst.set(u(src.left),u(src.top),u(src.right),u(src.bottom)); }
+        private String title() { return ChapterRegistry.forChapter(selectedChapter).displayTitle; }
+        private ChapterSlot slot() { return chapterSlots[selectedChapter-1]; }
+        private void computeLayout(float w,float h) {
+            float lw=LOGICAL_W, lh=lw*h/Math.max(1f,w);
+            float cl=toLogical(cutoutL), cr=toLogical(cutoutR), ct=toLogical(cutoutT), cb=toLogical(cutoutB);
+            padL=cl>0f ? cl+16f : 34f;
+            padR=cr>0f ? cr+16f : 34f;
+            padT=ct>0f ? ct+10f : 0f;
+            padB=cb>0f ? cb+8f : 0f;
+            heroLeft=padL+10f;
+            topCenterY=padT+42f;
+            float rightEdge=lw-padR;
+            // Top-right tools measured right-to-left so draw and hit share exact adjacent boxes.
+            float toolPadX=16f, toolHalfH=28f, toolCursor=rightEdge;
+            for (int i=TOOL_LABELS.length-1;i>=0;--i) {
+                float tw=measureLogical(TOOL_LABELS[i],15f,mono);
+                float cellW=tw+toolPadX*2f;
+                toolRects[i].set(toolCursor-cellW,Math.max(0f,topCenterY-toolHalfH),toolCursor,topCenterY+toolHalfH);
+                if (i<TOOL_LABELS.length-1) toolSepX[i]=toolCursor;
+                toolCursor-=cellW;
+            }
+            // Top-left chapter selector.
+            ChapterRegistry.Entry e=ChapterRegistry.forChapter(selectedChapter);
+            cachedPickerLabel="≡  "+String.format(Locale.ROOT,"%02d",selectedChapter)+" · "+e.displayTitle+"  ▾";
+            float pickerW=measureLogical(cachedPickerLabel,20f,mono);
+            float underlineR=Math.max(padL+266f,padL+pickerW+8f);
+            float maxPickerR=Math.max(padL+120f,toolRects[0].left-16f);
+            underlineR=Math.min(underlineR,maxPickerR);
+            pickerUnderline.set(padL,topCenterY+16f,underlineR,topCenterY+17f);
+            pickerRect.set(Math.max(0f,padL-10f),Math.max(0f,topCenterY-toolHalfH),Math.min(maxPickerR,underlineR+12f),topCenterY+toolHalfH);
+            // Bottom-left hero block anchored upward from safe bottom.
+            hintBaseline=lh-padB-14f;
+            float btnH=44f, btnBottom=hintBaseline-34f, btnTop=btnBottom-btnH;
+            startRect.set(heroLeft,btnTop,heroLeft+186f,btnBottom);
+            pickRect.set(startRect.right+16f,btnTop,startRect.right+204f,btnBottom);
+            startHit.set(startRect.left-4f,btnTop-6f,startRect.right+4f,btnBottom+6f);
+            pickHit.set(pickRect.left-4f,btnTop-6f,pickRect.right+4f,btnBottom+6f);
+            statusBaseline=btnTop-16f;
+            maxStatusWidth=Math.max(240f,Math.min(lw*0.56f,lw-padR-heroLeft-12f));
+            titleBaseline=statusBaseline-34f;
+            arcBaseline=titleBaseline-56f;
+            paint.setTextSize(u(15f));
+            paint.setTypeface(mono);
+            float arcCenterY=arcBaseline+toLogical((paint.ascent()+paint.descent())*0.5f);
+            arcBarLeft=heroLeft;
+            arcBarRight=heroLeft+4f;
+            arcBarTop=arcCenterY-10f;
+            arcBarBottom=arcCenterY+10f;
+            arcTextX=arcBarRight+10f;
+            // Drawer geometry (single source of truth for drawDrawer & hitTest at open state).
+            float extraL=Math.max(0f,padL-34f);
+            float desiredW=Math.min(w*0.42f,u(480f+extraL));
+            float minW=Math.min(w*0.72f,u(350f+extraL));
+            panelWidthPx=Math.max(desiredW,minW);
+            float panelL=toLogical(panelWidthPx);
+            drawerTitleBaseline=padT+48f;
+            drawerSubBaseline=padT+75f;
+            drawerDividerY=padT+88f;
+            float availRowsH=lh-padB-(padT+104f)-58f;
+            drawerRowH=Math.max(34f,Math.min(44f,availRowsH/8f));
+            float groupGap=lh<560f ? 12f : 18f, labelStep=20f;
+            float rowY=padT+104f;
+            for (int g=0;g<2;++g) {
+                drawerGroupBaselines[g]=rowY;
+                rowY+=labelStep;
+                for (int k=0;k<4;++k) {
+                    int idx=g*4+k;
+                    drawerRowRects[idx].set(0f,rowY,panelL,rowY+drawerRowH);
+                    rowY+=drawerRowH;
+                }
+                rowY+=groupGap;
+            }
+        }
+        @Override protected void onDraw(Canvas c) {
+            super.onDraw(c);
+            float w=getWidth(), h=getHeight();
+            if (w<=0f || h<=0f) return;
+            float lw=LOGICAL_W, lh=lw*h/w;
+            computeLayout(w,h);
+            ensureGradients(w,h);
+            clearPaintEffects();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(leftGrad); c.drawRect(0,0,w,h,paint);
+            paint.setShader(topGrad); c.drawRect(0,0,w,h*0.23f,paint);
+            paint.setShader(bottomGrad); c.drawRect(0,h*0.66f,w,h,paint);
+            paint.setShader(null);
+            if (drawer<0.99f) drawHome(c,lw,lh);
+            if (drawer>0f) drawDrawer(c,w,h,lw);
+        }
+        private void drawHome(Canvas c,float lw,float lh) {
+            ChapterRegistry.Entry e=ChapterRegistry.forChapter(selectedChapter);
+            ChapterSlot sl=slot();
+            // Top-left chapter selector.
+            float pickerBase=baselineCentered(topCenterY,20f,mono);
+            String pickerDraw=ellipsizeLogical(cachedPickerLabel,pickerUnderline.right-padL,20f,mono);
+            setupText(20f,0xfff4efe8,mono,Paint.Align.LEFT,1.6f,0.8f,0x99000000);
+            c.drawText(pickerDraw,u(padL),u(pickerBase),paint);
+            fillRectL(c,pickerUnderline.left,pickerUnderline.top,pickerUnderline.right,pickerUnderline.bottom,0x88b83236);
+            // Top-right tools + symmetric separators.
+            float toolBase=baselineCentered(topCenterY,15f,mono);
+            for (int i=0;i<TOOL_LABELS.length;++i) {
+                setupText(15f,0xf0ebe4de,mono,Paint.Align.CENTER,2.0f,1.0f,0xb0000000);
+                c.drawText(TOOL_LABELS[i],u(toolRects[i].centerX()),u(toolBase),paint);
+                if (i<toolSepX.length) {
+                    setupText(14f,0x88b8b0a6,mono,Paint.Align.CENTER,1.6f,0.8f,0x99000000);
+                    c.drawText("|",u(toolSepX[i]),u(toolBase-0.5f),paint);
+                }
+            }
+            // Hero eyebrow + crimson bar (text starts 10u right of bar).
+            fillRectL(c,arcBarLeft,arcBarTop,arcBarRight,arcBarBottom,0xff8e3438);
+            setupText(15f,0xffc8b5a9,mono,Paint.Align.LEFT,1.2f,0.7f,0x80000000);
+            c.drawText("寒蝉鸣泣之时 · "+arcLabel(selectedChapter),u(arcTextX),u(arcBaseline),paint);
+            // Main chapter title.
+            setupText(57f,0xfff5eee4,serif,Paint.Align.LEFT,2.0f,1.2f,0x88000000);
+            c.drawText(title(),u(heroLeft),u(titleBaseline),paint);
+            // Status line (prioritizes transient notes and error details so nothing is swallowed).
+            String statusText;
+            int statusColor;
+            if (launcherTransientNote!=null) {
+                statusText=launcherTransientNote;
+                boolean warn=statusText.contains("失败") || statusText.contains("中断") || statusText.contains("没有") || statusText.contains("无效");
+                statusColor=warn ? 0xfff89898 : 0xfff3c98b;
+            } else if (sl.status==ChapterStatus.ERROR) {
+                statusText=String.format(Locale.ROOT,"EP%02d · %s",selectedChapter,heroStatusLabel(sl,e));
+                statusColor=0xfff89898;
+            } else {
+                statusText=String.format(Locale.ROOT,"EP%02d · %s · %s",selectedChapter,e.dataDir,shortStatusText(sl.status));
+                statusColor=sl.status==ChapterStatus.READY ? 0xffdcd7cf : sl.status==ChapterStatus.VERIFYING ? 0xfff3c98b : 0xaad0cac2;
+            }
+            statusText=ellipsizeLogical(statusText,maxStatusWidth,15f,mono);
+            setupText(15f,statusColor,mono,Paint.Align.LEFT,1.4f,0.8f,0x99000000);
+            c.drawText(statusText,u(heroLeft+2f),u(statusBaseline),paint);
+            // Primary and secondary buttons (text strictly centered inside shared rects).
+            boolean ready=!busy && !archiveBusy && sl.status==ChapterStatus.READY && sl.root!=null;
+            clearPaintEffects();
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(ready ? 0xffeee8dd : 0x66202020);
+            toPx(startRect,tmpRect);
+            c.drawRoundRect(tmpRect,u(3f),u(3f),paint);
+            setupText(18f,ready ? 0xff141313 : 0xff9a958f,mono,Paint.Align.CENTER,0f,0f,0);
+            c.drawText(busy ? "正在启动…" : "开始游戏",u(startRect.centerX()),u(baselineCentered(startRect.centerY(),18f,mono)),paint);
+            clearPaintEffects();
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(1f,u(1f)));
+            paint.setColor(0x88f0ebe5);
+            toPx(pickRect,tmpRect);
+            c.drawRoundRect(tmpRect,u(3f),u(3f),paint);
+            setupText(16f,0xd8eee8df,mono,Paint.Align.CENTER,1.0f,0.6f,0x66000000);
+            c.drawText("选择数据目录",u(pickRect.centerX()),u(baselineCentered(pickRect.centerY(),16f,mono)),paint);
+            // Bottom gesture hint.
+            setupText(11f,0xffb8b2a8,mono,Paint.Align.LEFT,1.0f,0.5f,0x80000000);
+            c.drawText("单点选择 · 右侧工具 · 上下滑历史 · 三指强制快进",u(heroLeft),u(hintBaseline),paint);
+        }
+        private void drawDrawer(Canvas c,float w,float h,float lw) {
+            float pw=panelWidthPx, left=-pw+pw*drawer;
+            clearPaintEffects();
+            paint.setStyle(Paint.Style.FILL);
+            int scrimAlpha=Math.round(0x80*Math.max(0f,Math.min(1f,drawer)));
+            float scrimLeft=Math.max(0f,left+pw);
+            if (scrimLeft<w && scrimAlpha>0) {
+                paint.setColor(scrimAlpha<<24);
+                c.drawRect(scrimLeft,0,w,h,paint);
+            }
+            paint.setColor(0xf8060606);
+            c.drawRect(left,0,left+pw,h,paint);
+            float panelL=toLogical(pw);
+            float x=toLogical(left)+padL;
+            float highlightR=Math.min(x+Math.max(240f,panelL-padL-28f),toLogical(left+pw)-14f);
+            setupText(23f,0xfff1ebe1,serif,Paint.Align.LEFT,0f,0f,0);
+            c.drawText("选择章节",x*w/lw,u(drawerTitleBaseline),paint);
+            setupText(12f,0x99aca59b,mono,Paint.Align.LEFT,0f,0f,0);
+            c.drawText("点击章节后抽屉自动收起",x*w/lw,u(drawerSubBaseline),paint);
+            fillRectL(c,x,drawerDividerY,Math.min(x+220f,highlightR),drawerDividerY+1f,0x667e3638);
+            String[] labels={"出题篇","解题篇"};
+            for (int g=0;g<2;++g) {
+                setupText(12f,0xffb55c5c,mono,Paint.Align.LEFT,0f,0f,0);
+                c.drawText(labels[g],u(x),u(drawerGroupBaselines[g]),paint);
+                for (int k=0;k<4;++k) {
+                    int idx=g*4+k, ch=idx+1;
+                    ChapterSlot sl=chapterSlots[idx];
+                    ChapterRegistry.Entry e=ChapterRegistry.forChapter(ch);
+                    RectF row=drawerRowRects[idx];
+                    boolean selected=ch==selectedChapter;
+                    if (selected) {
+                        fillRectL(c,x,row.top+2f,x+2.5f,row.bottom-2f,0xff9e3036);
+                        fillRectL(c,x+10f,row.top+1f,highlightR,row.bottom-1f,0x16f7f4ee);
+                    }
+                    int col;
+                    if (sl.status==ChapterStatus.UNBOUND) col=0x779f9a93;
+                    else if (sl.status==ChapterStatus.ERROR) col=0xfff49a9a;
+                    else if (sl.status==ChapterStatus.VERIFYING) col=0xfff3c98b;
+                    else col=0xffeee7dc;
+                    float rowCenter=row.centerY();
+                    setupText(14f,col,mono,Paint.Align.LEFT,0f,0f,0);
+                    c.drawText(String.format(Locale.ROOT,"%02d",ch),u(x+14f),u(baselineCentered(rowCenter,14f,mono)),paint);
+                    setupText(19f,col,serif,Paint.Align.LEFT,0f,0f,0);
+                    c.drawText(e.displayTitle,u(x+62f),u(baselineCentered(rowCenter,19f,serif)),paint);
+                    if (sl.status==ChapterStatus.UNBOUND) {
+                        setupText(15f,0x888f8a83,mono,Paint.Align.RIGHT,0f,0f,0);
+                        c.drawText("⌑",u(highlightR-10f),u(baselineCentered(rowCenter,15f,mono)),paint);
+                    } else if (sl.status==ChapterStatus.ERROR) {
+                        setupText(12f,0xfff49a9a,mono,Paint.Align.RIGHT,0f,0f,0);
+                        c.drawText("异常",u(highlightR-10f),u(baselineCentered(rowCenter,12f,mono)),paint);
+                    } else if (sl.status==ChapterStatus.VERIFYING) {
+                        setupText(12f,0xfff3c98b,mono,Paint.Align.RIGHT,0f,0f,0);
+                        c.drawText("校验中",u(highlightR-10f),u(baselineCentered(rowCenter,12f,mono)),paint);
+                    }
+                }
+            }
+        }
+        private void startDrawer(boolean open) {
+            drawerOpen=open;
+            if (drawerAnimator!=null) {
+                ValueAnimator prev=drawerAnimator;
+                drawerAnimator=null;
+                prev.cancel();
+            }
+            float from=drawer, to=open ? 1f : 0f;
+            if (Math.abs(to-from)<0.001f) { drawer=to; invalidate(); return; }
+            final ValueAnimator anim=ValueAnimator.ofFloat(from,to);
+            anim.setDuration(220);
+            anim.setInterpolator(new DecelerateInterpolator());
+            anim.addUpdateListener(a -> {
+                if (drawerAnimator!=anim) return;
+                drawer=(Float)a.getAnimatedValue();
+                invalidate();
+            });
+            anim.addListener(new AnimatorListenerAdapter() {
+                private boolean cancelled;
+                @Override public void onAnimationCancel(Animator a) { cancelled=true; }
+                @Override public void onAnimationEnd(Animator a) {
+                    if (cancelled || drawerAnimator!=anim) return;
+                    drawerAnimator=null;
+                    drawer=to;
+                    drawerOpen=open;
+                    invalidate();
+                }
+            });
+            drawerAnimator=anim;
+            anim.start();
+        }
+        private int hitTest(float px,float py) {
+            float w=getWidth(), h=getHeight();
+            if (w<=0f || h<=0f) return HIT_NONE;
+            computeLayout(w,h);
+            float xx=toLogical(px), yy=toLogical(py);
+            if (drawer>0.02f || drawerOpen) {
+                if (drawer<0.5f) return HIT_NONE;
+                if (px>panelWidthPx) return HIT_DRAWER_OUTSIDE;
+                for (int i=0;i<drawerRowRects.length;++i) {
+                    if (drawerRowRects[i].contains(xx,yy)) return HIT_DRAWER_CH_BASE+i;
+                }
+                return HIT_NONE;
+            }
+            if (pickerRect.contains(xx,yy)) return HIT_PICKER;
+            for (int i=0;i<toolRects.length;++i) {
+                if (toolRects[i].contains(xx,yy)) return HIT_IMPORT+i;
+            }
+            if (startHit.contains(xx,yy)) return HIT_START;
+            if (pickHit.contains(xx,yy)) return HIT_PICK;
+            return HIT_NONE;
+        }
+        private void dispatchHit(int target) {
+            if (target==HIT_DRAWER_OUTSIDE) { startDrawer(false); return; }
+            if (target>=HIT_DRAWER_CH_BASE && target<HIT_DRAWER_CH_BASE+8) { selectChapter(target-HIT_DRAWER_CH_BASE+1); return; }
+            switch (target) {
+                case HIT_PICKER: startDrawer(true); break;
+                case HIT_IMPORT: pickImportSaves(); break;
+                case HIT_EXPORT: pickExportSaves(); break;
+                case HIT_DIAG: launcherDiagnostics(); break;
+                case HIT_START: startSelectedChapter(); break;
+                case HIT_PICK: pick(); break;
+                default: break;
+            }
+        }
+        @Override public boolean onTouchEvent(MotionEvent event) {
+            int action=event.getActionMasked();
+            if (action==MotionEvent.ACTION_DOWN) {
+                downTarget=hitTest(event.getX(),event.getY());
+                return true;
+            }
+            if (action==MotionEvent.ACTION_CANCEL) {
+                downTarget=HIT_NONE;
+                return true;
+            }
+            if (action==MotionEvent.ACTION_UP) {
+                int target=downTarget;
+                downTarget=HIT_NONE;
+                if (target!=HIT_NONE && target==hitTest(event.getX(),event.getY())) {
+                    dispatchHit(target);
+                }
+                return true;
+            }
+            return true;
+        }
     }
     private int chapterBgResId(int chapter) {
         return getResources().getIdentifier("bg_ep0"+chapter,"drawable",getPackageName());
@@ -625,12 +965,19 @@ public final class MainActivity extends Activity {
             runImportSaves(uri);
         }
     }
+    private OutputStream openExportStream(Uri uri) throws java.io.FileNotFoundException {
+        try {
+            OutputStream out=getContentResolver().openOutputStream(uri,"wt");
+            if (out!=null) return out;
+        } catch (IllegalArgumentException ignored) { }
+        return getContentResolver().openOutputStream(uri,"w");
+    }
     private void runExportSaves(Uri uri) {
         if (running || bridge!=null || archiveBusy) return;
         archiveBusy=true; launcherTransientNote="正在导出存档备份…"; updateLauncherUi();
         worker.post(() -> {
             SaveArchive.Result res;
-            try (OutputStream out=getContentResolver().openOutputStream(uri,"w")) {
+            try (OutputStream out=openExportStream(uri)) {
                 if (out==null) res=SaveArchive.Result.error("无法打开目标文件进行写入。");
                 else res=SaveArchive.exportAll(getFilesDir(),out);
             } catch (Exception e) {
@@ -670,7 +1017,7 @@ public final class MainActivity extends Activity {
                 launcherTransientNote=null;
                 updateLauncherUi();
                 String body=finalRes.ok
-                        ? finalRes.message+"\n还原体积："+formatBytes(finalRes.bytes)+"\n仅覆盖备份中包含的章节，其余章节不受影响。"
+                        ? finalRes.message+"\n还原体积："+formatBytes(finalRes.bytes)+"\n会完整替换备份中所含章节的存档目录（含全局档与缩略图），其余章节不受影响。"
                         : finalRes.message;
                 showLauncherDialog(new AlertDialog.Builder(this)
                         .setTitle(finalRes.ok ? "导入完成" : "导入失败")
@@ -889,6 +1236,7 @@ public final class MainActivity extends Activity {
                 int chapter=entry==null ? 1 : entry.chapter;
                 String dataId=entry==null ? DataProfile.ID : entry.dataId;
                 Bridge b=new Bridge(getApplicationContext(),tree,files,load && checkpoint>=0 ? -2 : checkpoint,chapter,dataId);
+                if (destroyed || id!=generation) { b.dispose(); return; }
                 bridge=b; engineHold=0;
                 b.setAudioFrameListener(() -> refreshAudioFrame(b,id));
                 b.foreground(active); b.pause(!active);
@@ -1440,7 +1788,10 @@ public final class MainActivity extends Activity {
                 try (FileOutputStream out=new FileOutputStream(tmp)) {
                     if (!snap.compress(Bitmap.CompressFormat.JPEG,78,out)) { tmp.delete(); return; }
                 }
-                if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target); }
+                if (!tmp.renameTo(target)) {
+                    target.delete();
+                    if (!tmp.renameTo(target)) tmp.delete();
+                }
                 new File(dir,base+".png").delete();
                 new File(dir,base+".webp").delete();
             } catch (Exception ignored) {
@@ -1966,7 +2317,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onBackPressed() {
         if (!running) {
-            if (launcherSurface!=null && launcherSurface.drawerOpen) {
+            if (launcherSurface!=null && (launcherSurface.drawerOpen || launcherSurface.drawer>0f)) {
                 setPickerVisible(false);
                 return;
             }
@@ -1982,7 +2333,7 @@ public final class MainActivity extends Activity {
         ChapterRegistry.Entry selEntry=ChapterRegistry.forChapter(selectedChapter);
         StringBuilder sb=new StringBuilder();
         sb.append("寒蝉鸣泣之时 · ").append(APP_VERSION_LABEL).append('\n');
-        sb.append(Build.MODEL).append(" · ").append(Build.SUPPORTED_ABIS[0]).append(" · Android ").append(Build.VERSION.SDK_INT).append("\n\n");
+        sb.append(Build.MODEL).append(" · ").append(Build.SUPPORTED_ABIS.length>0 ? Build.SUPPORTED_ABIS[0] : "unknown").append(" · Android ").append(Build.VERSION.SDK_INT).append("\n\n");
         sb.append("当前选择：第 ").append(selectedChapter).append(" 章 ").append(selEntry.displayTitle)
                 .append("（").append(shortStatusText(sel.status)).append("）\n");
         sb.append("本地存档：").append(SaveArchive.hasAnySaves(getFilesDir()) ? "检测到可导出存档" : "暂无存档").append("\n\n");
@@ -1999,20 +2350,7 @@ public final class MainActivity extends Activity {
                 .setTitle("应用与章节诊断")
                 .setMessage(sb.toString().trim())
                 .setPositiveButton("返回",null);
-        if (chapterSlots[0].status==ChapterStatus.READY && chapterSlots[0].root!=null) {
-            builder.setNeutralButton("第四日样片",(d,w) -> homeDiagnostics());
-        }
         showLauncherDialog(builder.create());
-    }
-    private void homeDiagnostics() {
-        ChapterSlot ep1=chapterSlots[0];
-        if (ep1.status!=ChapterStatus.READY || ep1.root==null) return;
-        showLauncherDialog(new AlertDialog.Builder(this).setTitle("安卓宿主诊断 · 鬼隐篇")
-                .setItems(new String[]{"第四日隔离样片","读取旧样片档 01"},(d,i) -> {
-                    input=ep1.data; root=ep1.root; preparedAtlas=ep1.atlas;
-                    start(2,i==1);
-                })
-                .setNegativeButton("返回",null).create());
     }
     private void hostMenu() {
         if (!canInteract() || kind()==Kind.MOVIE) return;
@@ -2188,6 +2526,7 @@ public final class MainActivity extends Activity {
         active=false; forceAllowed=false;
         if (petalOverlay!=null) petalOverlay.setRunning(false);
         if (bgAnimator!=null) { bgAnimator.cancel(); bgAnimator=null; }
+        if (launcherSurface!=null) launcherSurface.cancelAnimations();
         Bridge b=bridge; if (b!=null) b.foreground(false);
         stopTicks(); if (stage!=null) stage.cancelTouches();
         if (stage!=null) stage.lastDraw=0;

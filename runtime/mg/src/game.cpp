@@ -411,7 +411,8 @@ void Game::setSkipping(bool on) {
     if (!wasSkipping && skipping_) {
         pendingVoiceCut_.reset();
         setAuto(false);
-        for (int slot = kVoiceBase; slot < kSeBase; ++slot) stopSlot(slot);
+        const int lastSlot = profile_.voiceSlotProtection && voiceOwnsAliasSlot_ ? kVoiceAliasSlot : kSeBase - 1;
+        for (int slot = kVoiceBase; slot <= lastSlot; ++slot) stopSlot(slot);
     }
 }
 
@@ -421,7 +422,8 @@ void Game::setForceSkipping(bool on) {
     if (!wasSkipping && forceSkip_) {
         pendingVoiceCut_.reset();
         setAuto(false);
-        for (int slot = kVoiceBase; slot < kSeBase; ++slot) stopSlot(slot);
+        const int lastSlot = profile_.voiceSlotProtection && voiceOwnsAliasSlot_ ? kVoiceAliasSlot : kSeBase - 1;
+        for (int slot = kVoiceBase; slot <= lastSlot; ++slot) stopSlot(slot);
     }
 }
 

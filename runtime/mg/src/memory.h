@@ -40,6 +40,11 @@ public:
         return it == global_.end() ? 0 : it->second;
     }
     void setGlobal(const std::string& n, int v);
+    void setGlobalId(int id, int v) {
+        auto it = global_.find(id);
+        if (it == global_.end() || it->second != v) globalsDirty_ = true;
+        global_[id] = v;
+    }
     int getGlobalId(int id) const { auto it = global_.find(id); return it == global_.end() ? 0 : it->second; }
 
     void resetLocals(); // new game

@@ -856,6 +856,7 @@ public class IntentFilter {
 public class Bitmap {
     public int getAllocationByteCount() { return 1; }
     public void prepareToDraw() { }
+    public void recycle() { }
 }
 ''',
 'android/graphics/BitmapFactory': '''package android.graphics;

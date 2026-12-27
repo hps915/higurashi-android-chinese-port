@@ -11,6 +11,7 @@ namespace {
 struct P {
     const std::string& s;
     size_t i = 0;
+    int depth = 0;
     std::string err;
 
     void ws() {
@@ -46,12 +47,27 @@ struct P {
             case 'f': out += '\f'; break;
             case 'u': {
                 if (i + 4 > s.size()) return fail("bad \\u");
-                unsigned cp = (unsigned)std::strtoul(s.substr(i, 4).c_str(), nullptr, 16);
+                auto hex4 = [&](size_t at, unsigned& val) -> bool {
+                    val = 0;
+                    for (int k = 0; k < 4; ++k) {
+                        char ch = s[at + k];
+                        unsigned d = (ch >= '0' && ch <= '9') ? (unsigned)(ch - '0')
+                                   : (ch >= 'a' && ch <= 'f') ? (unsigned)(ch - 'a' + 10)
+                                   : (ch >= 'A' && ch <= 'F') ? (unsigned)(ch - 'A' + 10) : 16;
+                        if (d >= 16) return false;
+                        val = (val << 4) | d;
+                    }
+                    return true;
+                };
+                unsigned cp = 0;
+                if (!hex4(i, cp)) return fail("bad \\u");
                 i += 4;
                 if (cp >= 0xD800 && cp < 0xDC00 && i + 6 <= s.size() && s[i] == '\\' && s[i + 1] == 'u') {
-                    unsigned lo = (unsigned)std::strtoul(s.substr(i + 2, 4).c_str(), nullptr, 16);
-                    i += 6;
-                    cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
+                    unsigned lo = 0;
+                    if (hex4(i + 2, lo) && lo >= 0xDC00 && lo <= 0xDFFF) {
+                        i += 6;
+                        cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
+                    }
                 }
                 utf8(out, cp);
                 break;
@@ -65,6 +81,8 @@ struct P {
     }
 
     bool value(Json& out) {
+        if (++depth > 128) return fail("nesting too deep");
+        struct Pop { int& d; ~Pop() { --d; } } pop{depth};
         ws();
         if (i >= s.size()) return fail("unexpected end");
         char c = s[i];

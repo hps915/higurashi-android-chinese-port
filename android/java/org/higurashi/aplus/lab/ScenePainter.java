@@ -116,7 +116,7 @@ final class ScenePainter {
             } else if (safeW>0 && safeH>0) {
                 // Exact 16:9 with zero margin: reserve a slim top rail so ≡ never covers game content.
                 float rail=Math.min(badgeSize,safeH*.16f);
-                fit(safeW,Math.max(0,safeH-Math.round(rail)),logical);
+                fit(safeW,Math.max(0,safeH-(int)Math.ceil(rail)),logical);
                 left+=cutL; top+=cutT+rail;
                 float size=Math.min(badgeSize,rail);
                 hostHit.set(w-cutR-badgeSize,cutT,w-cutR,cutT+size);
@@ -869,14 +869,16 @@ final class ScenePainter {
                 float right=r.right;
                 uiRect.set(right-Math.min(w,r.right-20),r.centerY()-h*.5f,right,r.centerY()+h*.5f);
                 blit(c,aAct,uiRect,255,null);
-            } else if (aNorm!=null) {
+                return;
+            }
+            if (aNorm!=null) {
                 float h=Math.min(r.height()*.64f,21);
                 float w=h*aNorm.getWidth()/Math.max(1f,aNorm.getHeight());
                 float right=r.right-12;
-                uiRect.set(right-w,r.centerY()-h*.5f,right,r.centerY()+h*.5f);
+                uiRect.set(right-Math.min(w,Math.max(0f,right-20)),r.centerY()-h*.5f,right,r.centerY()+h*.5f);
                 blit(c,aNorm,uiRect,255,null);
+                return;
             }
-            return;
         }
         if (current!=null && current.json.optInt("chapter")>=5) {
             if (active) previewHighlight(c,r,0x00992620,0xe6ad241d);
