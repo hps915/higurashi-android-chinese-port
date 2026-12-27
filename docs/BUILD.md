@@ -63,15 +63,15 @@ python -I -B -X utf8 tools/sample.py
 ```
 
 产物输出位置：
-- 已签名 APK：`build/p210/higu-debug.apk`
-- 签后离线验收报告：`reports/P210-signed.md`
+- 已签名 APK：`build/p211/higu-debug.apk`
+- 签后离线验收报告：`reports/P211-signed.md`
 
 ### 4. 独立离线校验已生成的 APK
 
 检查清单包含：包名/版本/权限、16 KiB zipalign 与 ARM64 ELF LOAD 对齐、JNI 动态导出符号、DEX 类白名单、资源条目白名单、v2/v3 签名与全包 ZIP CRC：
 
 ```powershell
-python -I -B -X utf8 tools/verify_apk.py --apk build/p210/higu-debug.apk --check-only
+python -I -B -X utf8 tools/verify_apk.py --apk build/p211/higu-debug.apk --check-only
 ```
 
 ### 5. 启动页几何与命中区宿主机测试

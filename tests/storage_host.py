@@ -38,6 +38,8 @@ public class Context {
 import android.database.Cursor;
 import android.net.Uri;
 import java.io.*;
+import java.nio.file.*;
+import java.util.*;
 public class ContentResolver {
     public String fault = "";
     public int queries;
@@ -48,7 +50,23 @@ public class ContentResolver {
         return new Cursor(new File(uri.id),uri.children,fault);
     }
     public InputStream openInputStream(Uri uri) throws IOException {
-        if (fault.equals("corrupt") && uri.id.endsWith("onik_004.mg")) return new ByteArrayInputStream(new byte[]{0});
+        if (fault.startsWith("mg-change:")) {
+            String suffix="/"+fault.substring(10).replace('\\\\','/').toLowerCase(Locale.ROOT);
+            if (uri.id.replace('\\\\','/').toLowerCase(Locale.ROOT).endsWith(suffix)) {
+                byte[] original=Files.readAllBytes(Paths.get(uri.id));
+                return new ByteArrayInputStream(Arrays.copyOf(original,original.length+1));
+            }
+        }
+        String lower=uri.id.replace('\\\\','/').toLowerCase(Locale.ROOT);
+        String strictSuffix=fault.startsWith("aux-corrupt:") ? fault.substring(12).toLowerCase(Locale.ROOT) : "";
+        if ((fault.equals("dll-corrupt") && lower.endsWith("/assembly-csharp.dll")) ||
+            (fault.equals("tips-corrupt") && lower.endsWith("/tips.json")) ||
+            (!strictSuffix.isEmpty() && lower.endsWith(strictSuffix))) {
+            byte[] changed=Files.readAllBytes(Paths.get(uri.id));
+            if (changed.length>0) changed[changed.length-1]^=1;
+            return new ByteArrayInputStream(changed);
+        }
+        if (fault.equals("mg-corrupt") && uri.id.endsWith("onik_004.mg")) return new ByteArrayInputStream(new byte[]{0});
         if (!uri.id.endsWith("sharedassets0.assets")) return new FileInputStream(uri.id);
         atlasOpens++;
         if (fault.equals("atlas-open-revoked")) throw new SecurityException("expired");
@@ -120,24 +138,33 @@ public class StorageTest {
         }
         check(!new File(root.getParentFile(),"Managed/Assembly-CSharp.dll").exists(),"unnecessary DLL cached");
         check(new File(root.getParentFile(),"tips.json").isFile(),"missing tips");
-        String path=tree.resolve("VOICE\\PS3/s19/04/990400085.OGG");
-        check(path.startsWith("content://test/"),"voice not found");
-        int n=c.provider.queries;
-        check(path.equals(tree.resolve("voice/ps3/s19/04/990400085.ogg")) && n==c.provider.queries,"path not cached");
-        check(tree.resolve("../Managed/Assembly-CSharp.dll").isEmpty(),"path escaped tree");
-        check(tree.resolve("CG/background/gr1.png").startsWith("content://test/"),"background not found");
-        Path script=root.toPath().resolve("CompiledChineseScripts/onik_004.mg");
-        byte[] initial=Files.readAllBytes(script);
-        var modified=Files.getLastModifiedTime(script);
-        for (String issue:List.of("case","missing","corrupt","duplicate","revoked","")) {
-            c.provider.fault=issue;
-            boolean ok=issue.isEmpty()||issue.equals("case");
-            try { new TreeData(c,uri).prepare(); check(ok,"accepted invalid input: "+issue); }
-            catch (IOException ex) { if(ok) throw ex; }
-            check(Arrays.equals(initial,Files.readAllBytes(script)),"lost good cache");
-            check(modified.equals(Files.getLastModifiedTime(script)),"overwrote good cache");
-        }
-        System.out.println("PASS TreeData: 82 MG, tips, no DLL cached, URI case/separators, lazy lookup, reuse, missing/corrupt/conflict/revoked preserve previous data");
+    String path=tree.resolve("VOICE\\PS3/s19/04/990400085.OGG");
+    check(path.startsWith("content://test/"),"voice not found");
+    int n=c.provider.queries;
+    check(path.equals(tree.resolve("voice/ps3/s19/04/990400085.ogg")) && n==c.provider.queries,"path not cached");
+    check(tree.resolve("../Managed/Assembly-CSharp.dll").isEmpty(),"path escaped tree");
+    check(tree.resolve("CG/background/gr1.png").startsWith("content://test/"),"background not found");
+    Path script=root.toPath().resolve("CompiledChineseScripts/onik_004.mg");
+    byte[] initial=Files.readAllBytes(script);
+    var modified=Files.getLastModifiedTime(script);
+    for (String issue:List.of("case","missing","mg-corrupt","duplicate","revoked","","mg-change:CompiledChineseScripts/onik_004.mg","dll-corrupt","tips-corrupt")) {
+        c.provider.fault=issue;
+        boolean mgVariant=issue.startsWith("mg-change:")||issue.equals("mg-corrupt");
+        boolean ok=issue.isEmpty()||issue.equals("case")||mgVariant;
+        try {
+            TreeData checked=new TreeData(c,uri);
+            File updated=checked.prepare();
+            check(ok,"accepted invalid input: "+issue);
+            if (mgVariant) {
+                check(!checked.scriptWarning().isEmpty(),"MG variation warning missing");
+                check(!Arrays.equals(initial,Files.readAllBytes(updated.toPath().resolve("CompiledChineseScripts/onik_004.mg"))),"MG variant not copied");
+                check(updated.getParentFile().getName().startsWith("334a56418617e4da9ebbe2306c8d6ef4df784a737e8ff79c747be4b36a91d188.variant-"),"MG cache variant not isolated");
+            } else check(checked.scriptWarning().isEmpty(),"unexpected MG variation warning: "+issue);
+        } catch (IOException ex) { if(ok) throw ex; }
+        check(Arrays.equals(initial,Files.readAllBytes(script)),"lost good cache");
+        check(modified.equals(Files.getLastModifiedTime(script)),"overwrote good cache");
+    }
+    System.out.println("PASS TreeData: MG variants warn and use isolated actual-content caches; missing/corrupt/conflict/revoked inputs and strict DLL/tips hashes still reject without altering the good cache");
     }
 }'''
 }

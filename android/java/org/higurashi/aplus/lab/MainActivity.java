@@ -74,7 +74,7 @@ public final class MainActivity extends Activity {
     private static final int IVORY=0xfff4ead8, GOLD=0xffe2b787, DARK=0xff171519;
     private static final int ACCENT_CRIMSON=0xffe24a55, ACCENT_CRIMSON_DARK=0xffb82e3a, ACCENT_AMBER=0xffc9935b;
     private static final int STATUS_READY=0xff4ade80, STATUS_VERIFYING=0xfffbbf24, STATUS_ERROR=0xfff87171, STATUS_UNBOUND=0xff94a3b8;
-    private static final String APP_VERSION_LABEL="0.2.10-p210 (build 10)";
+    private static final String APP_VERSION_LABEL="0.2.11-p211 (build 11)";
     private static final String PREF_SELECTED_CHAPTER="selected_chapter", PREF_LEGACY_TREE="tree", PREF_LEGACY_MIGRATED="tree_migrated";
     private static final int SELECT_TREE=42, EXPORT_SAVES=43, IMPORT_SAVES=44, HOST_ACCESSIBILITY_ACTION=0x01020001;
     private static final long VIDEO_TIMEOUT=10000;
@@ -85,6 +85,7 @@ public final class MainActivity extends Activity {
         volatile String uri;
         ChapterStatus status=ChapterStatus.UNBOUND;
         String message="";
+        String warning="";
         TreeData data;
         File root;
         UiAtlas atlas;
@@ -635,6 +636,9 @@ public final class MainActivity extends Activity {
             } else if (sl.status==ChapterStatus.ERROR) {
                 statusText=String.format(Locale.ROOT,"EP%02d · %s",selectedChapter,heroStatusLabel(sl,e));
                 statusColor=0xfff89898;
+            } else if (sl.status==ChapterStatus.READY && !sl.warning.isEmpty()) {
+                statusText="EP"+String.format(Locale.ROOT,"%02d",selectedChapter)+" · 脚本版本不完全匹配，可能无法正常运行";
+                statusColor=0xfff3c98b;
             } else {
                 statusText=String.format(Locale.ROOT,"EP%02d · %s · %s",selectedChapter,e.dataDir,shortStatusText(sl.status));
                 statusColor=sl.status==ChapterStatus.READY ? 0xffdcd7cf : sl.status==ChapterStatus.VERIFYING ? 0xfff3c98b : 0xaad0cac2;
@@ -716,6 +720,9 @@ public final class MainActivity extends Activity {
                     } else if (sl.status==ChapterStatus.VERIFYING) {
                         setupText(12f,0xfff3c98b,mono,Paint.Align.RIGHT,0f,0f,0);
                         c.drawText("校验中",u(highlightR-10f),u(baselineCentered(rowCenter,12f,mono)),paint);
+                    } else if (!sl.warning.isEmpty()) {
+                        setupText(12f,0xfff3c98b,mono,Paint.Align.RIGHT,0f,0f,0);
+                        c.drawText("风险",u(highlightR-10f),u(baselineCentered(rowCenter,12f,mono)),paint);
                     }
                 }
             }
@@ -1041,6 +1048,7 @@ public final class MainActivity extends Activity {
             if (slot.uri!=null && slot.status!=ChapterStatus.READY) {
                 slot.status=ChapterStatus.VERIFYING;
                 slot.message="";
+                slot.warning="";
                 snapshotTokens[ch-1]=++slot.verifyToken;
             }
         }
@@ -1084,6 +1092,7 @@ public final class MainActivity extends Activity {
                     slot.atlas=atlas;
                     slot.status=ChapterStatus.READY;
                     slot.message="";
+                    slot.warning=candidate.scriptWarning();
                     if (!hasSelectedPref && !running) {
                         selectedChapter=detected;
                         applyChapterBackground(detected,true);
@@ -1124,6 +1133,7 @@ public final class MainActivity extends Activity {
                 slot.atlas=atlas;
                 slot.status=ChapterStatus.READY;
                 slot.message="";
+                slot.warning=candidate.scriptWarning();
                 Log.i("HiguPerf","prepareEp0"+chapter+"Ms="+(SystemClock.elapsedRealtime()-begin));
                 if (!running) updateLauncherUi();
             });
@@ -1146,6 +1156,7 @@ public final class MainActivity extends Activity {
         if (!hadReady) {
             expectedSlot.status=ChapterStatus.VERIFYING;
             expectedSlot.message="";
+            expectedSlot.warning="";
         } else {
             launcherTransientNote="正在校验所选目录…";
         }
@@ -1167,6 +1178,7 @@ public final class MainActivity extends Activity {
                         if (!hadReady) {
                             expectedSlot.status=ChapterStatus.UNBOUND;
                             expectedSlot.message="";
+                            expectedSlot.warning="";
                         }
                         ChapterRegistry.Entry selEntry=ChapterRegistry.forChapter(expectedChapter);
                         ChapterRegistry.Entry detEntry=ChapterRegistry.forChapter(detected);
@@ -1184,6 +1196,7 @@ public final class MainActivity extends Activity {
                                     if (!hadReady) {
                                         expectedSlot.status=ChapterStatus.ERROR;
                                         expectedSlot.message="章节不匹配：检测到 "+detEntry.dataDir;
+                                        expectedSlot.warning="";
                                         updateLauncherUi();
                                     }
                                 }).create());
@@ -1198,6 +1211,7 @@ public final class MainActivity extends Activity {
                     if (!hadReady) {
                         expectedSlot.status=ChapterStatus.ERROR;
                         expectedSlot.message="校验失败："+detail;
+                        expectedSlot.warning="";
                     }
                     updateLauncherUi();
                     showLauncherDialog(new AlertDialog.Builder(this)
@@ -1217,6 +1231,7 @@ public final class MainActivity extends Activity {
         slot.atlas=atlas;
         slot.status=ChapterStatus.READY;
         slot.message="";
+        slot.warning=data.scriptWarning();
         getPreferences(0).edit().putString(treePrefKey(chapter),uriStr).apply();
         if (!running) updateLauncherUi();
     }
@@ -2342,8 +2357,12 @@ public final class MainActivity extends Activity {
             ChapterRegistry.Entry e=ChapterRegistry.forChapter(ch);
             ChapterSlot s=chapterSlots[ch-1];
             sb.append(String.format(Locale.ROOT,"Ep0%d %s：%s",ch,e.displayTitle,shortStatusText(s.status)));
-            if (s.status==ChapterStatus.READY) sb.append(" · ").append(e.dataDir);
-            else if (s.status==ChapterStatus.ERROR && !s.message.isEmpty()) sb.append("（").append(s.message).append('）');
+            if (s.status==ChapterStatus.READY) {
+                sb.append(" · ").append(e.dataDir);
+                if (!s.warning.isEmpty()) sb.append("（").append(s.warning).append('）');
+            } else if (s.status==ChapterStatus.ERROR && !s.message.isEmpty()) {
+                sb.append("（").append(s.message).append('）');
+            }
             sb.append('\n');
         }
         AlertDialog.Builder builder=new AlertDialog.Builder(this)

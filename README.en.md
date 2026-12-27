@@ -27,12 +27,13 @@
 
 ## 📥 Download, Requirements & Storage Space
 
-Download the latest APK from the **[Releases page](https://github.com/hps915/higurashi-android-chinese-port/releases)** (latest release: **`v0.2.10`**):
+Download the latest APK from the **[Releases page](https://github.com/hps915/higurashi-android-chinese-port/releases)** (latest release: **`v0.2.11`**):
 
-- **APK**: `Higurashi-Android-v0.2.10-arm64.apk` (~**`3.03 MiB`**)
+- **APK**: `Higurashi-Android-v0.2.11-arm64.apk` (~**`3.03 MiB`**)
 - **Requirements**: Android 8.0 (API 26) or newer, **64-bit (`arm64-v8a`)**
 - **Permissions**: **No sensitive or all-files storage permission required** (uses Android's system Storage Access Framework / SAF for read-only folder access only)
-- **Upgrading**: Users on previous same-signature builds (`v0.2.7` / `v0.2.8` / `v0.2.9`) should **install directly over the existing app — do NOT uninstall or clear app data**, or you will lose in-app saves and folder permissions!
+- **Upgrading**: Users on previous same-signature builds (`v0.2.7` / `v0.2.8` / `v0.2.9` / `v0.2.10`) should **install directly over the existing app — do NOT uninstall or clear app data**, or you will lose in-app saves and folder permissions!
+- **Script-version warning**: DLL, tips, and chapter auxiliary files remain strictly checked. If only `.mg` script contents differ from the baseline, the launcher shows “Script version mismatch; the game may not run correctly” and still allows launch. Back up saves first; unknown script changes are not guaranteed to preserve branch behavior or cross-version saves.
 
 > 💾 **Storage Space Tip (Plan Ahead)**:  
 > The APK itself is only ~3 MB, but the **extracted PC data for all 8 original chapters takes roughly 16–18 GB** (~1.3–2.7 GB per chapter).  
@@ -104,7 +105,7 @@ All 8 chapters contain **tens of thousands of sprites, backgrounds, and CGs**. P
 ### Setup Steps
 
 1. **Install & Open the Launcher**  
-   Install `Higurashi-Android-v0.2.10-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
+   Install `Higurashi-Android-v0.2.11-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
 2. **Grant Access to the Exact Chapter Data Folder (Most Important!)**  
    - Tap **`选择数据目录` (Select Data Folder)** in the bottom-left corner to open Android's system folder picker.
    - Navigate inside your chapter folder and **select the `HigurashiEp0X_Data` folder itself** (`HigurashiEp01_Data` through `HigurashiEp08_Data`), then tap **"Use this folder / Allow"**.
@@ -172,7 +173,7 @@ Check these 4 items:
 
 ## 📁 Documentation, Build & Changelog
 
-- **Changelog**: Full milestone history (`P1 → P2.10`) in [`CHANGELOG.md`](CHANGELOG.md) (Chinese).
+- **Changelog**: Full milestone history (`P1 → P2.11`) in [`CHANGELOG.md`](CHANGELOG.md) (Chinese).
 - **Offline Build & Test Guide**: Toolchain requirements, packaging, and signing instructions in [`docs/BUILD.md`](docs/BUILD.md) (Chinese).
 - **Archived Engineering Records**: Historical handoff notes, technical audits, and signed APK verification reports in [`docs/archive/`](docs/archive/) and [`reports/`](reports/).
 

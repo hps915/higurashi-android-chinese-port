@@ -41,6 +41,7 @@ public final class TreeData {
     private final String rootDocumentId;
     private final ChapterRegistry.Entry profile;
     private final Object lock = new Object();
+    private String scriptWarning = "";
     private final Map<String, Map<String, Child>> directories = new HashMap<>();
     private final Map<String, Uri> resolved = new HashMap<>();
 
@@ -70,6 +71,10 @@ public final class TreeData {
         return profile;
     }
 
+    String scriptWarning() {
+        return scriptWarning;
+    }
+
     public File prepare() throws IOException {
         synchronized (lock) {
             try {
@@ -91,47 +96,55 @@ public final class TreeData {
 
                 Map<String, SelectedScript> selected = selectScripts(streaming);
                 if (selected.size() != profile.expectedMgCount) {
-                    throw new IOException("MG 文件数量或版本不符");
+                    throw new IOException("MG 文件数量不符");
                 }
 
                 Map<String, String> pinned = profile.pinnedScripts();
                 Map<String, String> expected = new LinkedHashMap<>();
+                java.util.TreeMap<String, String[]> byStem = new java.util.TreeMap<>();
+                boolean mismatch = false;
+                for (Map.Entry<String, SelectedScript> entry : selected.entrySet()) {
+                    SelectedScript actual = entry.getValue();
+                    String canonicalPath = canonicalScriptPath(actual.profilePath);
+                    String digest = sha256(actual.document, canonicalPath);
+                    byStem.put(entry.getKey(), new String[]{canonicalPath, digest});
+                    expected.put(canonicalPath, digest);
+                }
+                String computedId = canonicalDataId(profile.dllSha256, byStem, profile.tipsSha256, profile.auxFiles);
                 if (pinned != null) {
                     if (pinned.size() != profile.expectedMgCount) {
                         throw new IOException("内置脚本清单数量不符");
                     }
                     for (Map.Entry<String, String> entry : pinned.entrySet()) {
-                        SelectedScript actual = selected.get(scriptKey(entry.getKey()));
+                        String key = scriptKey(entry.getKey());
+                        SelectedScript actual = selected.get(key);
                         if (actual == null) throw new IOException("缺少脚本: " + entry.getKey());
                         if (!normalizeRelative(actual.profilePath).equals(normalizeRelative(entry.getKey()))) {
                             throw new IOException("脚本优先级冲突: " + entry.getKey());
                         }
-                        requireHash(actual.document, entry.getValue(), entry.getKey());
-                        expected.put(entry.getKey(), entry.getValue());
-                    }
-                } else {
-                    java.util.TreeMap<String, String[]> byStem = new java.util.TreeMap<>();
-                    for (Map.Entry<String, SelectedScript> entry : selected.entrySet()) {
-                        SelectedScript actual = entry.getValue();
-                        String canonicalPath = canonicalScriptPath(actual.profilePath);
-                        String digest = sha256(actual.document, canonicalPath);
-                        byStem.put(entry.getKey(), new String[]{canonicalPath, digest});
-                        expected.put(canonicalPath, digest);
-                    }
-                    String computedId = canonicalDataId(profile.dllSha256, byStem, profile.tipsSha256, profile.auxFiles);
-                    if (!profile.dataId.equals(computedId)) {
-                        throw new IOException("脚本指纹与第 " + profile.chapter + " 章不符");
+                        String digest = byStem.get(key)[1];
+                        if (!entry.getValue().equals(digest)) mismatch = true;
                     }
                 }
+                if (!profile.scriptInventorySha256.isEmpty()
+                        && !profile.scriptInventorySha256.equals(scriptInventorySha256(byStem))) {
+                    throw new IOException("MG 文件清单或优先级不符");
+                }
+                if (pinned == null) {
+                    if (!profile.dataId.equals(computedId)) mismatch = true;
+                }
+                String variantId = actualScriptDigest(byStem);
+                scriptWarning = mismatch ? "脚本版本不完全匹配，可能无法正常运行" : "";
 
-                File parent = new File(context.getFilesDir(), "tree-data/" + profile.dataId);
+                File parent = cacheDirectory(variantId, mismatch);
                 File streamingCache = new File(parent, STREAMING_ASSETS);
                 if (isReusable(parent, expected)) return streamingCache;
 
                 File base = parent.getParentFile();
                 if (!base.isDirectory() && !base.mkdirs()) throw new IOException("无法创建私有缓存目录");
-                File staging = new File(base, profile.dataId + ".staging-" + System.nanoTime());
-                File backup = new File(base, profile.dataId + ".previous-" + System.nanoTime());
+                String cacheName = parent.getName();
+                File staging = new File(base, cacheName + ".staging-" + System.nanoTime());
+                File backup = new File(base, cacheName + ".previous-" + System.nanoTime());
                 if (!staging.mkdir()) throw new IOException("无法创建私有缓存暂存目录");
                 boolean movedOld = false;
                 try {
@@ -320,6 +333,28 @@ public final class TreeData {
         return profilePath.substring(0, slash + 1) + profilePath.substring(slash + 1).toLowerCase(Locale.ROOT);
     }
 
+    private static String scriptInventorySha256(java.util.TreeMap<String, String[]> selectedByStem) {
+        StringBuilder value = new StringBuilder();
+        for (Map.Entry<String, String[]> entry : selectedByStem.entrySet()) {
+            value.append(entry.getKey()).append('\0').append(entry.getValue()[0]).append('\n');
+        }
+        return sha256(value.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private static String actualScriptDigest(java.util.TreeMap<String, String[]> selectedByStem) {
+        StringBuilder value = new StringBuilder();
+        for (Map.Entry<String, String[]> entry : selectedByStem.entrySet()) {
+            value.append(entry.getKey()).append('\0').append(entry.getValue()[0]).append('\0')
+                    .append(entry.getValue()[1]).append('\n');
+        }
+        return sha256(value.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private File cacheDirectory(String digest, boolean mismatch) {
+        String name = profile.dataId + (mismatch ? ".variant-" + digest : "");
+        return new File(context.getFilesDir(), "tree-data/" + name);
+    }
+
     private static String canonicalDataId(String dllSha256, java.util.TreeMap<String, String[]> selectedByStem,
                                           String tipsSha256, Map<String, String> auxFiles) throws IOException {
         StringBuilder json = new StringBuilder();
@@ -500,6 +535,11 @@ public final class TreeData {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("Android 缺少 SHA-256", e);
         }
+    }
+
+    private static String sha256(byte[] bytes) {
+        MessageDigest digest = sha256Digest();
+        return hex(digest.digest(bytes));
     }
 
     private static String hex(byte[] bytes) {

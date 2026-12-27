@@ -103,6 +103,7 @@ final class LauncherGeometryTest {
         Object VERIFYING = Enum.valueOf((Class<Enum>) statusCls, "VERIFYING");
         set(slots[0], "status", READY);
         set(slots[0], "root", new File("."));
+        set(slots[0], "warning", "脚本版本不完全匹配，可能无法正常运行");
         set(slots[2], "status", ERROR);
         set(slots[2], "message", "授权失效或文件不符 · 缺少 init.mg");
         set(slots[5], "status", VERIFYING);
@@ -260,9 +261,11 @@ final class LauncherGeometryTest {
         check(AlertDialog.last != null, "diagnostic dialog did not open");
         check(AlertDialog.last.neutralLabel == null, "neutral button must be removed: " + AlertDialog.last.neutralLabel);
         check(!AlertDialog.last.message.contains("第四日样片"), "message still mentions 第四日样片");
-        check(AlertDialog.last.message.contains("0.2.10-p210 (build 10)"), "version label not bumped: " + AlertDialog.last.message);
+        check(AlertDialog.last.message.contains("0.2.11-p211 (build 11)"), "version label not bumped: " + AlertDialog.last.message);
 
-        // 6. Verify launcherTransientNote and ERROR details are actually drawn in drawHome().
+        check(AlertDialog.last.message.contains("脚本版本不完全匹配，可能无法正常运行"), "diagnostics omitted script warning");
+
+        // 6. Verify launcherTransientNote, script warning and ERROR details are actually drawn in drawHome().
         Canvas rec = new Canvas();
         set(act, "launcherTransientNote", "没有持久读取权限，请重新选择本机文件夹。");
         renderPreview(surface, rec, 2400, 1080, bgEp01, null);
@@ -270,6 +273,10 @@ final class LauncherGeometryTest {
                 "launcherTransientNote was NOT rendered in drawHome: " + rec.drawnTexts);
 
         set(act, "launcherTransientNote", null);
+        rec.drawnTexts.clear();
+        renderPreview(surface, rec, 2400, 1080, bgEp01, null);
+        check(rec.drawnTexts.stream().anyMatch(s -> s.contains("脚本版本不完全匹配，可能无法正常运行")),
+                "script warning was NOT rendered in drawHome: " + rec.drawnTexts);
         set(act, "selectedChapter", 3);
         rec.drawnTexts.clear();
         renderPreview(surface, rec, 2400, 1080, bgEp01, null);
@@ -281,7 +288,7 @@ final class LauncherGeometryTest {
         set(surface, "drawer", 1f);
         set(surface, "drawerOpen", true);
         rec.drawnRects.clear();
-        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p210-drawer-20x9.png").toFile());
+        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p211-drawer-20x9.png").toFile());
         float pw = getFloat(surface, "panelWidthPx");
         boolean foundScrim = false;
         for (float[] r : rec.drawnRects) {
@@ -294,11 +301,11 @@ final class LauncherGeometryTest {
         set(surface, "drawerOpen", false);
         set(act, "selectedChapter", 1);
         View.width = 1280; View.height = 720;
-        renderPreview(surface, rec, 1280, 720, bgEp01, outDir.resolve("launcher-p210-ep01-16x9.png").toFile());
+        renderPreview(surface, rec, 1280, 720, bgEp01, outDir.resolve("launcher-p211-ep01-16x9.png").toFile());
         View.width = 2400; View.height = 1080;
-        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p210-ep01-20x9.png").toFile());
+        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p211-ep01-20x9.png").toFile());
         set(act, "selectedChapter", 5);
-        renderPreview(surface, rec, 2400, 1080, bgEp05, outDir.resolve("launcher-p210-ep05-20x9.png").toFile());
+        renderPreview(surface, rec, 2400, 1080, bgEp05, outDir.resolve("launcher-p211-ep05-20x9.png").toFile());
 
         System.out.println("LAUNCHER_GEOMETRY_OK checks=" + checks);
     }

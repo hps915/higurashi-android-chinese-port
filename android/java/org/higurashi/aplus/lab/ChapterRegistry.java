@@ -18,6 +18,7 @@ final class ChapterRegistry {
         final String displayTitle;
         final String dllSha256;
         final String dataId;
+        final String scriptInventorySha256;
         final boolean useChineseDir;
         final int expectedMgCount;
         final String tipsFile;
@@ -35,7 +36,7 @@ final class ChapterRegistry {
         final Map<String, String> auxFiles;
 
         Entry(int chapter, String dataDir, String displayTitle, String dllSha256, String dataId,
-              boolean useChineseDir, int expectedMgCount, String tipsFile, String tipsSha256,
+              String scriptInventorySha256, boolean useChineseDir, int expectedMgCount, String tipsFile, String tipsSha256,
               TipsMode tipsMode, String castReviewScript, String tipsBgm,
               boolean hasChapterJumpJson, boolean hasFlagsTxt, boolean hasFragments,
               String titleArt, String atlasCacheDir, int atlasLength, String atlasSha256,
@@ -45,6 +46,7 @@ final class ChapterRegistry {
             this.displayTitle = displayTitle;
             this.dllSha256 = dllSha256;
             this.dataId = dataId;
+            this.scriptInventorySha256 = scriptInventorySha256;
             this.useChineseDir = useChineseDir;
             this.expectedMgCount = expectedMgCount;
             this.tipsFile = tipsFile;
@@ -84,6 +86,7 @@ final class ChapterRegistry {
     private static final Entry[] ENTRIES = {
         new Entry(1, "HigurashiEp01_Data", "鬼隐篇",
                 DataProfile.DLL, DataProfile.ID,
+                "9a555dcebc367fcfa545ebb966d1726d7dbe2bd7c84e614363bce26cebd71d50",
                 true, 82, "tips.json", DataProfile.TIPS,
                 TipsMode.UNLOCK_CHAPTER, "omake_01", "msys14",
                 false, false, false,
@@ -93,6 +96,7 @@ final class ChapterRegistry {
         new Entry(2, "HigurashiEp02_Data", "绵流篇",
                 "8948b6d49881f0237d5d7739718c8c80f408f36b115627a4f58d601ec3e8ae23",
                 "ef28552d3383013e8c978dbe844d2a6d4e4f1af16742148bbc7df6995cc7899d",
+                "27182f13ecc5e9aac3f052dd5ff93717a3a925e19724adc92b992e24ad779d47",
                 true, 102, "tips.json",
                 "06ed5c14dd365c6bf22ce0ecdc8f3e98a878c6d195486af078325a4684de0772",
                 TipsMode.UNLOCK_CHAPTER, "omake_02", "msys14",
@@ -103,6 +107,7 @@ final class ChapterRegistry {
         new Entry(3, "HigurashiEp03_Data", "祟杀篇",
                 "2edcb0faf8c4d86a53e34af98c102535c56760d883dbdc8c09aed4576cc60e73",
                 "4a3485df44c2410b3261bed40b55ce093291ede4b92d7f8e1af89233d9bd3e0d",
+                "738da80b17e2ff1356d57e6d9df9697ecb2d03fc44f1f00de2fd268aa29c426d",
                 true, 83, "tips.json",
                 "8f522540727a0e0c387ee38684e2767ccce987bb0a97979bc2b2cfc634096fb8",
                 TipsMode.UNLOCK_CHAPTER, "omake_03", "msys14",
@@ -113,6 +118,7 @@ final class ChapterRegistry {
         new Entry(4, "HigurashiEp04_Data", "暇溃篇",
                 "3ad3b2b18fd20b6c1f11141540797f1fdd75d395994fbc583571c5ec2f65c0fe",
                 "09e39ead61d971690c173a8b17080cc8db0bcb01fced24279a1f31c863972810",
+                "3a91e19a4293636afad097f2baf18702355ee6d739e66a92fbc2698c76c11aee",
                 true, 42, "tips.json",
                 "17c3b23de2320e7b289bdaa6e198608fa41960249360074377af80d2127dbebe",
                 TipsMode.UNLOCK_CHAPTER, "omake_04", "msys14",
@@ -123,6 +129,7 @@ final class ChapterRegistry {
         new Entry(5, "HigurashiEp05_Data", "目明篇",
                 "f94c1be93c8485af85d180c3ba7e1ebb494f11c56a8fe32edd17dd57f617c177",
                 "1615554b437f19d9facc806e2f86710b1bcf7d6a26ec813a39220a6edee3218a",
+                "45b8e1f953710a63498bfc0d30975936c410f95a9b990c3611a4b2fafc298ee4",
                 true, 103, "tips.json",
                 "45c5666be68c65e0ca68af0f78a4bdea04d049e6e3f495a8d22addc0e163ca66",
                 TipsMode.RANGE, "staffroom", "OMAKE2",
@@ -133,6 +140,7 @@ final class ChapterRegistry {
         new Entry(6, "HigurashiEp06_Data", "罪灭篇",
                 "31cd2e060c40a39a7e1266cfac2e72ada5a04f1ef9629accad73659e563db224",
                 "aaa9ebb3c5fbf44945f10c991a243d16395ae4260807b75a747d83e419128c7c",
+                "d4e962698118d784376520c76ef423e8b194d159b577ecfca22e7c726f56c414",
                 true, 66, "tips.json",
                 "18e8029036449b030d3b9f2589d78f2760488a7c802d24b692d9e6c2e4de678f",
                 TipsMode.RANGE, "staffroom", "OMAKE2",
@@ -143,6 +151,7 @@ final class ChapterRegistry {
         new Entry(7, "HigurashiEp07_Data", "皆杀篇",
                 "098bbce3a81fa49576eb117fd220b9d19701c7593083828c8429b6275df22bba",
                 "5762028170d92d9ad0a4ac34dbd4d4b5870ed3dc0ddd6ac277637945163f7635",
+                "5035cde63eddf680c56b070ca9348e7b2f503005d94c6e11016aefc476985e75",
                 true, 63, "tips.json",
                 "5df505ac535dde789b11d66fe34e7403f90ec300ef5c382a4ca2d4c5eab5135e",
                 TipsMode.RANGE, "staffroom", "OMAKE2",
@@ -153,6 +162,7 @@ final class ChapterRegistry {
         new Entry(8, "HigurashiEp08_Data", "祭囃篇",
                 "8a22dd1e89c5c81762618be0901dfa9f0f32c9813d6ce9bc053503a24e3ea4ad",
                 "fb6a1c16e0eb8f193f344559f45b7da4bf945633490b076bfa52155509a000a1",
+                "b5b8275645692223854288609ce63827999fb0bcde377cb4fe3cc8c297d8d5e6",
                 false, 98, "StreamingAssets/Data/tips.txt",
                 "d90009f965e1e29cee52e121e6fe0fa2ffd234391050ee158a771ce7f333c035",
                 TipsMode.RANGE, "staffroom", "OMAKE2",
