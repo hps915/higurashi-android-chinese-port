@@ -1,6 +1,6 @@
 # P2.13 签后 APK 离线验收
 
-`Higurashi-Android-v0.2.13-arm64.apk`，3,188,462 字节，SHA-256 `094894862033068c25cd9d4f0d214f3221541a77d48b6827224247adbe1ba0c5`。
+`higu-debug.apk`，3,188,462 字节，SHA-256 `360c547b29eae9833d45e16b540a8798c01615009bacf26eb4e584c3a1acae15`。
 
 ARM64 ELF LOAD 对齐字节数 `[16384, 16384, 16384, 16384]`，已核对 open、frame、renderFrame、close 动态导出。DEX 含主界面、JNI、章节注册表、目录适配、输入指纹、存档导入导出和 UI 状态栈类。APK 入口白名单（含章节背景与图标资源）与 ZIP CRC 已通过。未安装，真机待测。
 
@@ -52,7 +52,7 @@ Signer #1 key size (bits): 3072
 Signer #1 public key SHA-256 digest: 0c9ead9c4a1dac95134c6bb8aa9578e2e21f5969791659d5b4841951812107bf
 Signer #1 public key SHA-1 digest: a2a494f317540957a7599adb71b78cc9bb6fda50
 Signer #1 public key MD5 digest: 80963729b3c6dc206f2164237be9b04e
-Archive: Higurashi-Android-v0.2.13-arm64.apk
+Archive: higu-debug.apk
 On disk: 3,188,462 bytes | Entries: 23 | Files: 23
 Reported expanded bytes: 3,343,438
 Compression methods:
