@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 public final class TreeData {
     private static final String STREAMING_ASSETS = "StreamingAssets";
@@ -42,6 +44,8 @@ public final class TreeData {
     private final ChapterRegistry.Entry profile;
     private final Object lock = new Object();
     private String scriptWarning = "";
+    private String variantLabel = "";
+    private String runtimeDataId = "";
     private final Map<String, Map<String, Child>> directories = new HashMap<>();
     private final Map<String, Uri> resolved = new HashMap<>();
 
@@ -75,6 +79,14 @@ public final class TreeData {
         return scriptWarning;
     }
 
+    String variantLabel() {
+        return variantLabel;
+    }
+
+    String runtimeDataId() {
+        return runtimeDataId.isEmpty() ? profile.dataId : runtimeDataId;
+    }
+
     public File prepare() throws IOException {
         synchronized (lock) {
             try {
@@ -84,8 +96,16 @@ public final class TreeData {
                 Document dll = requireChild(managed, "Assembly-CSharp.dll", false);
                 requireHash(dll, profile.dllSha256, DLL_PATH);
 
-                Document tips = requireRelativeFile(gameRoot, profile.tipsFile);
-                requireHash(tips, profile.tipsSha256, profile.tipsFile);
+                // The native runtime reads nested tips.json before the data-root sidecar.
+                Document nestedTips = profile.tipsFile.equals("tips.json") ? findChild(streaming, "tips.json") : null;
+                boolean useNestedTips = nestedTips != null && !nestedTips.directory;
+                Document tips = useNestedTips ? nestedTips : requireRelativeFile(gameRoot, profile.tipsFile);
+                String tipsSource = useNestedTips ? STREAMING_ASSETS + "/tips.json" : profile.tipsFile;
+                String tipsHash = sha256(tips, tipsSource);
+                boolean tipsExact = profile.tipsSha256.equals(tipsHash);
+                if (!tipsExact && profile.eagent2NormalizedTipsSha256.isEmpty()) {
+                    throw new IOException("文件缺失或版本不符: " + tipsSource);
+                }
 
                 Map<String, Document> auxDocs = new LinkedHashMap<>();
                 for (Map.Entry<String, String> aux : profile.auxFiles.entrySet()) {
@@ -95,73 +115,70 @@ public final class TreeData {
                 }
 
                 Map<String, SelectedScript> selected = selectScripts(streaming);
-                if (selected.size() != profile.expectedMgCount) {
+                boolean extraDummy = (profile.chapter == 2 || profile.chapter == 6)
+                        && selected.size() == profile.expectedMgCount + 1 && selected.containsKey("dummy");
+                if (!extraDummy && selected.size() != profile.expectedMgCount) {
                     throw new IOException("MG 文件数量不符");
                 }
-
-                Map<String, String> pinned = profile.pinnedScripts();
-                Map<String, String> expected = new LinkedHashMap<>();
-                java.util.TreeMap<String, String[]> byStem = new java.util.TreeMap<>();
-                boolean mismatch = false;
+                TreeMap<String, String[]> byStem = new TreeMap<>();
                 for (Map.Entry<String, SelectedScript> entry : selected.entrySet()) {
-                    SelectedScript actual = entry.getValue();
-                    String canonicalPath = canonicalScriptPath(actual.profilePath);
-                    String digest = sha256(actual.document, canonicalPath);
-                    byStem.put(entry.getKey(), new String[]{canonicalPath, digest});
-                    expected.put(canonicalPath, digest);
+                    SelectedScript script = entry.getValue();
+                    String path = canonicalScriptPath(script.profilePath);
+                    byStem.put(entry.getKey(), new String[]{path, sha256(script.document, path)});
                 }
-                String computedId = canonicalDataId(profile.dllSha256, byStem, profile.tipsSha256, profile.auxFiles);
-                if (pinned != null) {
-                    if (pinned.size() != profile.expectedMgCount) {
-                        throw new IOException("内置脚本清单数量不符");
+                String computedId = canonicalDataId(profile.dllSha256, byStem, tipsHash, profile.auxFiles);
+                boolean registered = profile.eagent2DataId.equals(computedId);
+                boolean mismatch = false;
+                if (registered) {
+                    if (!tipsExact && !profile.eagent2NormalizedTipsSha256.equals(sha256Lf(tips))) {
+                        throw new IOException("文件缺失或版本不符: " + tipsSource);
                     }
-                    for (Map.Entry<String, String> entry : pinned.entrySet()) {
-                        String key = scriptKey(entry.getKey());
-                        SelectedScript actual = selected.get(key);
-                        if (actual == null) throw new IOException("缺少脚本: " + entry.getKey());
-                        if (!normalizeRelative(actual.profilePath).equals(normalizeRelative(entry.getKey()))) {
-                            throw new IOException("脚本优先级冲突: " + entry.getKey());
-                        }
-                        String digest = byStem.get(key)[1];
-                        if (!entry.getValue().equals(digest)) mismatch = true;
-                    }
+                    // The exact ID pins the extra dummy's path and bytes, and Ep06's five moved scripts.
+                } else {
+                    if (!tipsExact) throw new IOException("文件缺失或版本不符: " + tipsSource);
+                    if (extraDummy) throw new IOException("MG 文件数量不符");
+                    mismatch = hasBaselineScriptMismatch(byStem, computedId);
                 }
-                if (!profile.scriptInventorySha256.isEmpty()
-                        && !profile.scriptInventorySha256.equals(scriptInventorySha256(byStem))) {
-                    throw new IOException("MG 文件清单或优先级不符");
-                }
-                if (pinned == null) {
-                    if (!profile.dataId.equals(computedId)) mismatch = true;
-                }
-                String variantId = actualScriptDigest(byStem);
-                scriptWarning = mismatch ? "脚本版本不完全匹配，可能无法正常运行" : "";
 
-                File parent = cacheDirectory(variantId, mismatch);
+                String dataId = registered ? computedId : profile.dataId;
+                String cacheName = dataId + (mismatch ? ".variant-" + actualScriptDigest(byStem) : "");
+                Map<String, String> expected = new LinkedHashMap<>();
+                expected.put(profile.tipsFile, tipsHash);
+                expected.putAll(profile.auxFiles);
+                for (Map.Entry<String, String[]> entry : byStem.entrySet()) {
+                    if (extraDummy && entry.getKey().equals("dummy")) continue;
+                    String[] script = entry.getValue();
+                    expected.put(STREAMING_ASSETS + "/" + script[0], script[1]);
+                }
+
+                File parent = new File(context.getFilesDir(), "tree-data/" + cacheName);
                 File streamingCache = new File(parent, STREAMING_ASSETS);
-                if (isReusable(parent, expected)) return streamingCache;
+                if (isReusable(parent, dataId, expected)) {
+                    setPreparedIdentity(dataId, registered, mismatch);
+                    return streamingCache;
+                }
 
                 File base = parent.getParentFile();
                 if (!base.isDirectory() && !base.mkdirs()) throw new IOException("无法创建私有缓存目录");
-                String cacheName = parent.getName();
                 File staging = new File(base, cacheName + ".staging-" + System.nanoTime());
                 File backup = new File(base, cacheName + ".previous-" + System.nanoTime());
                 if (!staging.mkdir()) throw new IOException("无法创建私有缓存暂存目录");
                 boolean movedOld = false;
                 try {
-                    copyVerified(tips, new File(staging, profile.tipsFile), profile.tipsSha256, profile.tipsFile);
+                    copyVerified(tips, new File(staging, profile.tipsFile), tipsHash, tipsSource);
                     for (Map.Entry<String, String> aux : profile.auxFiles.entrySet()) {
                         copyVerified(auxDocs.get(aux.getKey()), new File(staging, aux.getKey()),
                                 aux.getValue(), aux.getKey());
                     }
-                    for (Map.Entry<String, String> entry : expected.entrySet()) {
-                        SelectedScript script = selected.get(scriptKey(entry.getKey()));
-                        copyVerified(script.document,
-                                new File(staging, "StreamingAssets/" + entry.getKey()),
-                                entry.getValue(), entry.getKey());
+                    for (Map.Entry<String, String[]> entry : byStem.entrySet()) {
+                        if (extraDummy && entry.getKey().equals("dummy")) continue;
+                        String[] script = entry.getValue();
+                        copyVerified(selected.get(entry.getKey()).document,
+                                new File(staging, STREAMING_ASSETS + "/" + script[0]), script[1], script[0]);
                     }
                     File marker = new File(staging, ".tree-data-id");
                     try (FileOutputStream out = new FileOutputStream(marker)) {
-                        out.write((profile.dataId + "\n").getBytes("US-ASCII"));
+                        out.write((dataId + "\n").getBytes("US-ASCII"));
                         out.getFD().sync();
                     }
                     if (parent.exists()) {
@@ -173,6 +190,7 @@ public final class TreeData {
                         throw new IOException("无法提交已核验缓存");
                     }
                     deleteTree(backup);
+                    setPreparedIdentity(dataId, registered, mismatch);
                     return streamingCache;
                 } catch (IOException | RuntimeException e) {
                     deleteTree(staging);
@@ -260,21 +278,70 @@ public final class TreeData {
         return selected;
     }
 
-    private boolean isReusable(File parent, Map<String, String> expected) throws IOException {
-        File marker = new File(parent, ".tree-data-id");
-        File streaming = new File(parent, STREAMING_ASSETS);
-        if (!marker.isFile() || !streaming.isDirectory()) return false;
-        try (InputStream in = new java.io.FileInputStream(marker)) {
-            byte[] value = new byte[profile.dataId.length() + 1];
-            int count = in.read(value);
-            if (count != value.length || !profile.dataId.equals(new String(value, 0, count - 1, "US-ASCII"))) return false;
+    private void setPreparedIdentity(String dataId, boolean registered, boolean mismatch) {
+        runtimeDataId = dataId;
+        variantLabel = registered ? "EAgent_2 整合包版" : "";
+        scriptWarning = registered ? profile.eagent2Warning
+                : mismatch ? "脚本版本不完全匹配，可能无法正常运行" : "";
+    }
+
+    private boolean hasBaselineScriptMismatch(TreeMap<String, String[]> byStem, String computedId) throws IOException {
+        Map<String, String> pinned = profile.pinnedScripts();
+        boolean mismatch = false;
+        if (pinned != null) {
+            if (pinned.size() != profile.expectedMgCount) throw new IOException("内置脚本清单数量不符");
+            for (Map.Entry<String, String> entry : pinned.entrySet()) {
+                String[] actual = byStem.get(scriptKey(entry.getKey()));
+                if (actual == null) throw new IOException("缺少脚本: " + entry.getKey());
+                if (!actual[0].equals(canonicalScriptPath(entry.getKey()))) {
+                    throw new IOException("脚本优先级冲突: " + entry.getKey());
+                }
+                if (!entry.getValue().equals(actual[1])) mismatch = true;
+            }
+        } else {
+            mismatch = !profile.dataId.equals(computedId);
         }
-        if (!profile.tipsSha256.equals(sha256(new File(parent, profile.tipsFile)))) return false;
-        for (Map.Entry<String, String> aux : profile.auxFiles.entrySet()) {
-            if (!aux.getValue().equals(sha256(new File(parent, aux.getKey())))) return false;
+        if (!profile.scriptInventorySha256.isEmpty()
+                && !profile.scriptInventorySha256.equals(scriptInventorySha256(byStem))) {
+            throw new IOException("MG 文件清单或优先级不符");
+        }
+        return mismatch;
+    }
+
+    private boolean isReusable(File parent, String dataId, Map<String, String> expected) throws IOException {
+        File marker = new File(parent, ".tree-data-id");
+        if (!marker.isFile() || Files.isSymbolicLink(parent.toPath())) return false;
+        Set<String> files = new HashSet<>(expected.keySet());
+        files.add(marker.getName());
+        Set<String> dirs = new HashSet<>();
+        for (String file : files) {
+            for (int i = file.indexOf('/'); i >= 0; i = file.indexOf('/', i + 1)) {
+                dirs.add(file.substring(0, i));
+            }
+        }
+        // A stale higher-priority MG or nested tips file could shadow a verified file.
+        if (!matchCacheFiles(parent, "", files, dirs) || !files.isEmpty()) return false;
+        try (InputStream in = new BufferedInputStream(new java.io.FileInputStream(marker))) {
+            for (int i = 0; i < dataId.length(); i++) if (in.read() != dataId.charAt(i)) return false;
+            if (in.read() != '\n' || in.read() != -1) return false;
         }
         for (Map.Entry<String, String> entry : expected.entrySet()) {
-            if (!entry.getValue().equals(sha256(new File(streaming, entry.getKey())))) return false;
+            if (!entry.getValue().equals(sha256(new File(parent, entry.getKey())))) return false;
+        }
+        return true;
+    }
+
+    private static boolean matchCacheFiles(File directory, String prefix, Set<String> remaining, Set<String> dirs) {
+        File[] children = directory.listFiles();
+        if (children == null) return false;
+        for (File child : children) {
+            if (Files.isSymbolicLink(child.toPath())) return false;
+            String path = prefix + child.getName();
+            if (child.isDirectory()) {
+                if (!dirs.contains(path) || !matchCacheFiles(child, path + "/", remaining, dirs)) return false;
+            } else if (!child.isFile() || !remaining.remove(path)) {
+                return false;
+            }
         }
         return true;
     }
@@ -313,6 +380,21 @@ public final class TreeData {
         }
     }
 
+    private String sha256Lf(Document document) throws IOException {
+        MessageDigest digest = sha256Digest();
+        try (InputStream in = new BufferedInputStream(open(document))) {
+            boolean pendingCr = false;
+            int value;
+            while ((value = in.read()) != -1) {
+                if (pendingCr && value != '\n') digest.update((byte) '\r');
+                pendingCr = value == '\r';
+                if (!pendingCr) digest.update((byte) value);
+            }
+            if (pendingCr) digest.update((byte) '\r');
+        }
+        return hex(digest.digest());
+    }
+
     private void requireHash(Document document, String expected, String label) throws IOException {
         String actual = sha256(document, label);
         if (!expected.equals(actual)) throw new IOException("文件缺失或版本不符: " + label);
@@ -348,11 +430,6 @@ public final class TreeData {
                     .append(entry.getValue()[1]).append('\n');
         }
         return sha256(value.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
-    }
-
-    private File cacheDirectory(String digest, boolean mismatch) {
-        String name = profile.dataId + (mismatch ? ".variant-" + digest : "");
-        return new File(context.getFilesDir(), "tree-data/" + name);
     }
 
     private static String canonicalDataId(String dllSha256, java.util.TreeMap<String, String[]> selectedByStem,
@@ -555,7 +632,7 @@ public final class TreeData {
 
     private static void deleteTree(File file) {
         if (file == null || !file.exists()) return;
-        File[] children = file.listFiles();
+        File[] children = Files.isSymbolicLink(file.toPath()) ? null : file.listFiles();
         if (children != null) for (File child : children) deleteTree(child);
         file.delete();
     }

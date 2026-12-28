@@ -7,6 +7,7 @@
 #include <sstream>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <vector>
 #include "profiles.h"
@@ -215,7 +216,7 @@ struct ChapterOpts {
     std::string mode;
     std::string data;
     std::string saveDir;
-    std::string dataId;
+    std::optional<std::string> dataId;
     bool chineseSet = false;
     bool chinese = true;
     int level = 0;
@@ -921,7 +922,11 @@ static int runChapterCli(int argc, char** argv) {
         std::cerr << "unsupported chapter: " << opts.chapter << '\n';
         return 2;
     }
-    const std::string dataId = opts.dataId.empty() ? std::string(prof->dataId) : opts.dataId;
+    const std::string dataId = opts.dataId.value_or(std::string(prof->dataId));
+    if (!chapterDataIdMatches(opts.chapter, dataId)) {
+        std::cerr << "chapter dataId mismatch for chapter " << opts.chapter << '\n';
+        return 2;
+    }
     const bool chinese = opts.chineseSet ? opts.chinese : prof->useChineseDir;
     Game g(fs::u8path(opts.data).generic_u8string(), fs::u8path(opts.saveDir).generic_u8string(), nullptr);
     if (opts.hasSeed) g.seedRandom(opts.seed);

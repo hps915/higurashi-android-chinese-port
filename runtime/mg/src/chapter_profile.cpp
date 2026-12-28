@@ -1,6 +1,26 @@
 #include "chapter_profile.h"
 
 namespace mg {
+namespace {
+
+struct ChapterDataAlias {
+    int chapter;
+    std::string_view dataId;
+};
+
+// Verified EAgent_2 IDs, matching the launchable variants in Android's ChapterRegistry.
+constexpr std::array<ChapterDataAlias, 8> kEAgent2Aliases = {{
+    {1, "595510231ce39745ee5a28b5a46b183da8b98cb5b526da6396966e1db8ae5fb2"},
+    {2, "de115a8c97b1903a60575515fa3cf0383c331d6edde50fa7760e6a84c0144f61"},
+    {3, "f03a2479bc07f72dcbfffdbdeac5d903ce4f8dfb1809b3612a49b40c7a0c5d33"},
+    {4, "264712648f9afd0df8c6098519842513e55dca7a8db0e3e0ecea02ad1777f0b5"},
+    {5, "d38204bc729c60b321f8279eccac9ddd2a46fb69a8f959210e111d3ba926346c"},
+    {6, "02f77b1685189c73aa2d969be0370d6913daf360be3971b71b61f0adf451294e"},
+    {7, "b65159475ad658f26ea025f58fa3ea73b13699554f40cbfa4d188b450bf11285"},
+    {8, "7e249a71e7f505de60ec25550641bf7f7b8ebe4f7c3df577c4e867de9ae7f785"},
+}};
+
+} // namespace
 
 const std::array<const char*, 16> kEp01ChapterBlocks = {
     "Day1", "Day2", "Day3", "Day4", "Day5", "Day9", "Day9_2", "Day10",
@@ -95,7 +115,15 @@ const ChapterProfile* chapterProfileForDataId(std::string_view dataId) {
     for (const auto& profile : allChapterProfiles()) {
         if (profile.dataId == dataId) return &profile;
     }
+    for (const auto& alias : kEAgent2Aliases) {
+        if (alias.dataId == dataId) return chapterProfileFor(alias.chapter);
+    }
     return nullptr;
+}
+
+bool chapterDataIdMatches(int chapter, std::string_view dataId) {
+    const auto* profile = chapterProfileForDataId(dataId);
+    return profile && profile->chapter == chapter;
 }
 
 } // namespace mg

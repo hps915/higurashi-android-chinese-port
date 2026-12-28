@@ -17,6 +17,18 @@ using namespace mg;
 
 namespace {
 
+// The handoff's verified variant IDs, including the Ep07 warning case.
+constexpr std::array<std::string_view, 8> kEAgent2DataIds = {{
+    "595510231ce39745ee5a28b5a46b183da8b98cb5b526da6396966e1db8ae5fb2",
+    "de115a8c97b1903a60575515fa3cf0383c331d6edde50fa7760e6a84c0144f61",
+    "f03a2479bc07f72dcbfffdbdeac5d903ce4f8dfb1809b3612a49b40c7a0c5d33",
+    "264712648f9afd0df8c6098519842513e55dca7a8db0e3e0ecea02ad1777f0b5",
+    "d38204bc729c60b321f8279eccac9ddd2a46fb69a8f959210e111d3ba926346c",
+    "02f77b1685189c73aa2d969be0370d6913daf360be3971b71b61f0adf451294e",
+    "b65159475ad658f26ea025f58fa3ea73b13699554f40cbfa4d188b450bf11285",
+    "7e249a71e7f505de60ec25550641bf7f7b8ebe4f7c3df577c4e867de9ae7f785",
+}};
+
 int checks = 0, failures = 0;
 #define CHECK(test) do { ++checks; if (!(test)) { ++failures; std::printf("FAIL %d: %s\n", __LINE__, #test); } } while (0)
 
@@ -165,7 +177,10 @@ void testChapterProfiles() {
     const auto& all = allChapterProfiles();
     CHECK(all.size() == 8);
     CHECK(chapterProfileFor(0) == nullptr && chapterProfileFor(9) == nullptr);
-    CHECK(chapterProfileForDataId("unknown") == nullptr);
+    for (const std::string_view id : {std::string_view{}, std::string_view{"unknown"}}) {
+        CHECK(chapterProfileForDataId(id) == nullptr);
+        for (int ch = 1; ch <= 8; ++ch) CHECK(!chapterDataIdMatches(ch, id));
+    }
 
     const auto* ep1 = chapterProfileFor(1);
     CHECK(ep1 && ep1->dataId == "334a56418617e4da9ebbe2306c8d6ef4df784a737e8ff79c747be4b36a91d188");
@@ -191,6 +206,13 @@ void testChapterProfiles() {
         const auto* p = chapterProfileFor(ch);
         CHECK(p && p->chapter == ch && chapterProfileForDataId(p->dataId) == p);
         CHECK(p->slowSkipDelay && p->carryVoiceCut && p->voiceSlotProtection);
+
+        const auto variantId = kEAgent2DataIds[ch - 1];
+        CHECK(chapterProfileForDataId(variantId) == p);
+        for (int requested = 0; requested <= 9; ++requested) {
+            CHECK(chapterDataIdMatches(requested, p->dataId) == (requested == ch));
+            CHECK(chapterDataIdMatches(requested, variantId) == (requested == ch));
+        }
     }
 
     CHECK(Game::pageCountForItems(0) == 0);
@@ -199,6 +221,34 @@ void testChapterProfiles() {
     CHECK(Game::pageCountForItems(9) == 1);
     CHECK(Game::pageCountForItems(16) == 1);
     CHECK(Game::pageCountForItems(17) == 2);
+}
+
+void testVariantSaveIdentity() {
+    const auto root = scratch("p25-variant-save");
+    writeCompiledExt(root, "init", R"(void main() { OutputLineAll(NULL,"Shared script",Line_Normal); })");
+    const auto& ep1 = *chapterProfileFor(1);
+    const std::string baselineId(ep1.dataId);
+    const std::string variantId(kEAgent2DataIds[0]);
+    std::string err;
+
+    // Use the same save directory to verify that even manually mixed saves are rejected.
+    Game baseline(root, root + "/save", std::make_unique<TrackedAudio>());
+    Game variant(root, root + "/save", std::make_unique<TrackedAudio>());
+    CHECK(baseline.startCompiled(extendedOpcodes(), true, baselineId, err));
+    CHECK(variant.startCompiled(extendedOpcodes(), true, variantId, err));
+    CHECK(variant.chapterProfile().chapter == ep1.chapter);
+    CHECK(variant.chapterProfile().dataId == ep1.dataId);
+    CHECK(variant.chapterBlocks.size() == kEp01ChapterBlocks.size());
+
+    baseline.speedOverride = variant.speedOverride = 100;
+    baseline.update(0);
+    variant.update(0);
+    CHECK(baseline.saveManual(1));
+    CHECK(variant.saveManual(2));
+    CHECK(Json::parse(readText(root + "/save/save_01.json"))["dataId"].str() == baselineId);
+    CHECK(Json::parse(readText(root + "/save/save_02.json"))["dataId"].str() == variantId);
+    CHECK(baseline.loadManual(1) && variant.loadManual(2));
+    CHECK(!baseline.loadManual(2) && !variant.loadManual(1));
 }
 
 void testStrictFlagParserAndIsolation() {
@@ -665,6 +715,7 @@ void testPlaySe0VsVoice8Universal() {
 
 TEST_MAIN
     testChapterProfiles();
+    testVariantSaveIdentity();
     testStrictFlagParserAndIsolation();
     testTipsArcRangeAndPrecedence();
     testEp04ChapterJump();

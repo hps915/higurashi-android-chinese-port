@@ -581,7 +581,7 @@ extern "C" JNIEXPORT jlong JNICALL BRIDGE(open)(JNIEnv* e,jobject obj,jbyteArray
         const ChapterProfile* profile = chapterProfileFor(static_cast<int>(chapter));
         if (!profile) throw std::runtime_error("unsupported chapter");
         const std::string dataId = utf8(e,id);
-        if (dataId != profile->dataId) throw std::runtime_error("chapter dataId mismatch");
+        if (!chapterDataIdMatches(profile->chapter, dataId)) throw std::runtime_error("chapter dataId mismatch");
         if (level >= 0 && profile->chapter != 1) throw std::runtime_error("day4 checkpoint only supports Ep01");
         auto h = std::make_unique<Host>(e,obj);
         h->check();

@@ -3,6 +3,7 @@ import csv
 import importlib.util
 import json
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,19 @@ class StaticProfileTests(unittest.TestCase):
             rows8 = {int(row['id']): row for row in csv.DictReader(stream, delimiter='\t')}
         self.assertEqual((rows8[136]['name'], rows8[136]['signature']), ('ShiftSection', 's'))
         self.assertEqual((rows8[140]['name'], rows8[140]['signature']), ('JumpScriptSection', 'ss'))
+
+    def test_eagent2_launchable_ids_match_java_and_native(self):
+        java = (ROOT / 'android/java/org/higurashi/aplus/lab/ChapterRegistry.java').read_text(encoding='utf-8')
+        native = (ROOT / 'runtime/mg/src/chapter_profile.cpp').read_text(encoding='utf-8')
+        entries = re.findall(r'new Entry\(([1-8]),[^\n]*\n[^\n]*\n(?:[^\n]*\n)?'
+                             r'\s*"[0-9a-f]{64}",\s*\n\s*"([0-9a-f]{64})",\s*"([^"]*)"', java)
+        self.assertEqual([int(chapter) for chapter, _, _ in entries], list(range(1, 9)))
+        self.assertEqual(len({data_id for _, data_id, _ in entries}), 8)
+        self.assertEqual([chapter for chapter, _, warning in entries if warning], ['7'])
+        expected = {chapter: data_id for chapter, data_id, _ in entries}
+        aliases = re.findall(r'\{([1-8]), "([0-9a-f]{64})"\}', native)
+        self.assertEqual(len(aliases), len(expected))
+        self.assertEqual(dict(aliases), expected)
 
     def test_runtime_aliases_keep_upstream_names_and_signatures(self):
         meta = json.loads((ROOT / 'profiles/ep05.json').read_text(encoding='utf-8'))

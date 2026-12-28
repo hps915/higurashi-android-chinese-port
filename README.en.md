@@ -7,7 +7,7 @@
 > **Current Main Branch (`main`)**: A newly rewritten **native Android runtime** for *Higurashi When They Cry*. Lightweight direct-install launcher that reads your locally prepared PC edition data directly to run all 8 original chapters.  
 > The earlier **Ren'Py 7.3.5 all-in-one port** is archived and no longer maintained on the [`legacy-renpy`](https://github.com/hps915/higurashi-android-chinese-port/tree/legacy-renpy) branch.
 >
-> **🤖 AI-Assisted Development Note**: Designed and tested with user feedback, this project was **developed with AI assistance**. The current release has passed desktop regression tests and offline post-signing verification, while device-level refinements are ongoing — **if you hit any bug, crash, or visual glitch, please open an [Issue](../../issues/new/choose)!**
+> **🤖 AI-Assisted Development Note**: This project was **developed with AI assistance** and informed by user feedback. If you encounter a bug, crash, or visual glitch, please open an [Issue](../../issues/new/choose).
 
 ---
 
@@ -27,23 +27,27 @@
 
 ## 📥 Download, Requirements & Storage Space
 
-Download the latest APK from the **[Releases page](https://github.com/hps915/higurashi-android-chinese-port/releases)** (latest release: **`v0.2.11`**):
+See the **[Releases page](https://github.com/hps915/higurashi-android-chinese-port/releases)** for published APKs.
 
-- **APK**: `Higurashi-Android-v0.2.11-arm64.apk` (~**`3.03 MiB`**)
+- **`v0.2.13` APK filename**: `Higurashi-Android-v0.2.13-arm64.apk`
 - **Requirements**: Android 8.0 (API 26) or newer, **64-bit (`arm64-v8a`)**
 - **Permissions**: **No sensitive or all-files storage permission required** (uses Android's system Storage Access Framework / SAF for read-only folder access only)
-- **Upgrading**: Users on previous same-signature builds (`v0.2.7` / `v0.2.8` / `v0.2.9` / `v0.2.10`) should **install directly over the existing app — do NOT uninstall or clear app data**, or you will lose in-app saves and folder permissions!
-- **Script-version warning**: DLL, tips, and chapter auxiliary files remain strictly checked. If only `.mg` script contents differ from the baseline, the launcher shows “Script version mismatch; the game may not run correctly” and still allows launch. Back up saves first; unknown script changes are not guaranteed to preserve branch behavior or cross-version saves.
+- **Upgrading**: `v0.2.13` keeps the package name `org.higurashi.aplus.lab` and original signing certificate, and raises `versionCode` to `13`. To upgrade from `v0.2.11` or an earlier build with the same package and signature, export a save backup first, then install over the existing app. Do not uninstall or clear app data if you want to keep your saves and folder grants.
+- **Validation scope**: `v0.2.13` passed eight baseline imports, eight exact variant imports, the Ep07 main-story completion and save isolation on a Windows host. Ep07 retains a missing-voice warning. The APK passed offline signature verification; it has not been tested on an Android device.
 
-> 💾 **Storage Space Tip (Plan Ahead)**:  
-> The APK itself is only ~3 MB, but the **extracted PC data for all 8 original chapters takes roughly 16–18 GB** (~1.3–2.7 GB per chapter).  
-> If you plan to extract archives directly on your phone, reserve **at least double that space (35 GB+)** so extraction does not run out of storage mid-way.
+> 💾 **Storage Space Tip (Plan Ahead)**: The **extracted PC data for all 8 original chapters takes roughly 16–18 GB** (~1.3–2.7 GB per chapter). If you plan to extract archives directly on your phone, reserve **at least double that space (35 GB+)**.
 
 ---
 
 ## ⚠️ Preparing PC Game Data (Read First)
 
-This app **contains zero copyrighted game scripts, sprites, backgrounds, voices, or videos**. Before launching, prepare the **PC Steam edition of all 8 original *Higurashi* chapters (Ep01–Ep08)** on your phone:
+This app **includes no game data** (scripts, sprites, backgrounds, music, voices, or videos) and does not ship the EAgent_2 bundles. Prepare the chapters you want to play from PC copies you legally own.
+
+### EAgent_2 Bundle Compatibility
+
+- **Ep01–Ep06 and Ep08**: Only these seven specific variants checked in the prior Windows host/native validation are supported. The launcher matches exact fingerprints of the DLL, the tips file actually used, the selected scripts, and chapter auxiliary files—not the folder or archive name. For Ep05, select `HigurashiEp05_Data` under `07th-mod版`.
+- **Ep07 (Minagoroshi)**: The known EAgent_2 variant is recognized by its exact fingerprint and allowed to launch, but it shows a “some lines may be silent” warning. The runtime observed **3,335 distinct missing voice assets** in that bundle (**3,328 more than the baseline**). This is a warning about the tested bundle, not a scan of the selected folder. The normal Ep07 baseline is unaffected.
+- **Unregistered variants**: If all other strict checks pass and only `.mg` script contents differ, the existing “Script version mismatch; the game may not run correctly” warning still allows launch. That is not a verified match, and story behavior and save compatibility are not guaranteed.
 
 ### Option 1: Patch Your Own Steam Copies
 
@@ -54,23 +58,10 @@ This app **contains zero copyrighted game scripts, sprites, backgrounds, voices,
    - **Chapter 8 (Matsuribayashi)**: Install Bilibili creator "雪原"'s fan translation patch (`v1.0`):  
      👉 [Higurashi Ep8 "Matsuribayashi" Chinese Patch [Steam + 07th-Mod] - Bilibili](https://b23.tv/mG521Hw)
 
-### Option 2: Third-Party Pre-Patched Archive Reference (For Reference Only)
+### Option 2: Use Pre-Patched Data You Already Obtained Legally
 
-If you are unfamiliar with patching chapters individually on PC, the following public site is referenced by players for pre-patched **07th-Mod + Chinese** archives:
-
-- **Reference URL**: `https://ods.lzacg.one/[会社]07th Expansion/寒蝉鸣泣之时`
-
-> ⚠️ **Important Disclaimer & Download Checklist**:
-> 1. **Disclaimer**: This link is **not provided by the author** and is shared strictly **for reference only**. Please support the official Steam release.
-> 2. **Download ONLY the 8 circled original chapters below** — do **not** download the uncircled folders (`出题篇` / `解题篇` / `礼`). This runtime only supports the **8 original Steam chapters patched with 07th-Mod**, not legacy non-Steam PC releases or *Rei* (`礼`):
->    - ✅ **Download (8 circled chapters)**: 鬼隐篇 (Ep01), 绵流篇 (Ep02), 祟杀篇 (Ep03), 暇溃篇 (Ep04), 目明篇 (Ep05), 罪灭篇 (Ep06), 皆杀篇 (Ep07), 祭囃篇 (Ep08)
->    - ❌ **Skip (uncircled)**: 出题篇, 解题篇, 礼
-> 3. **Unzip completely first**: Downloaded files are compressed archives — extract them fully into regular folders. The app cannot read `.zip` / `.7z` / `.rar` archives directly.
-> 4. **Extraction tool tip**: The 8 chapters contain tens of thousands of small files, and built-in phone file managers frequently drop files or freeze. Extract on **PC first** whenever possible, or use **MT Manager** / **ZArchiver** on Android.
-
-<p align="center">
-  <img src="docs/images/lzacg-chapters-guide.jpg" alt="Third-party archive guide: download only the 8 red-circled chapters" width="380" />
-</p>
+- The runtime supports the **eight original Steam chapters patched with 07th-Mod**, not legacy non-Steam PC releases or *Rei* (`礼`). See the exact EAgent_2 compatibility scope above; the known Ep07 bundle can launch, but some lines may be silent.
+- If your data is archived, extract it fully into regular folders. The app cannot read `.zip`, `.7z`, or `.rar` directly. The game contains many small files, so extract on a PC before copying them to your phone if possible.
 
 ---
 
@@ -105,7 +96,7 @@ All 8 chapters contain **tens of thousands of sprites, backgrounds, and CGs**. P
 ### Setup Steps
 
 1. **Install & Open the Launcher**  
-   Install `Higurashi-Android-v0.2.11-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
+   Install `Higurashi-Android-v0.2.13-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
 2. **Grant Access to the Exact Chapter Data Folder (Most Important!)**  
    - Tap **`选择数据目录` (Select Data Folder)** in the bottom-left corner to open Android's system folder picker.
    - Navigate inside your chapter folder and **select the `HigurashiEp0X_Data` folder itself** (`HigurashiEp01_Data` through `HigurashiEp08_Data`), then tap **"Use this folder / Allow"**.
@@ -135,7 +126,8 @@ All 8 chapters contain **tens of thousands of sprites, backgrounds, and CGs**. P
 
 ## 💾 Save Backups & PC Save Compatibility
 
-- **One-Tap `.zip` Backup / Restore**: Use **`导出存档` (Export Saves)** and **`导入存档` (Import Saves)** in the top-right corner of the launcher to read/write `.zip` backups via SAF (including save thumbnails). Importing replaces only the chapter save directories included inside the archive (including each included chapter's `global.json` and thumbnails) and leaves unrelated chapters untouched.
+- **`.zip` Backup / Restore**: Use **`导出存档` (Export Saves)** and **`导入存档` (Import Saves)** in the launcher to read and write `.zip` backups via the system file picker. Import replaces only the save buckets included in the archive (including their global saves and thumbnails), leaving other data versions of the same episode untouched.
+- **Separate saves for baseline and bundled data**: Saves are stored by episode and data identity, for example `saves/ep01/<dataId>/`. Each recognized EAgent_2 variant uses its own save bucket. The baseline bucket stays where it was. If an older build wrote saves from bundled data into the baseline bucket, they **will not migrate automatically** to the new variant bucket. Export a backup before switching.
 - **Not Compatible with PC Saves**: Android uses its own plain JSON save format and **cannot import PC binary `.dat` saves**. Do not place PC save files inside backup archives.
 
 ---
@@ -148,7 +140,7 @@ All 8 chapters contain **tens of thousands of sprites, backgrounds, and CGs**. P
 Check these 4 items:
 1. **Folder depth**: Make sure you tapped "Use this folder" on **`HigurashiEp0X_Data`** itself — not the outer `.exe` folder and not `StreamingAssets` inside it.
 2. **Restricted paths**: On Android 11+, move data out of `Android/data/` and out of the `Download` root into a normal folder like `Internal Storage/Games/Higurashi/`.
-3. **Complete extraction & patch version**: Ensure you have **Steam + 07th-Mod + YCX (Ep01–07) / Xueyuan v1.0 (Ep08)**. Avoid stock phone unzippers; use a PC extractor, MT Manager, or ZArchiver.
+3. **Complete extraction and correct patch version**: Use the appropriate baseline or one of the supported variants listed above. For more complete voice coverage, use your own baseline Ep07 copy. Extracting the same bundle again will not restore the missing voices.
 4. **Inspect exact error**: Check the status line above the buttons or tap **`诊断` (Diagnostics)** in the top-right corner for per-chapter details.
 
 </details>
@@ -157,7 +149,7 @@ Check these 4 items:
 <summary><b>2. Android says "App not compatible / Parse error / App not installed"?</b></summary>
 
 - This APK requires **Android 8.0 (API 26)+** and a **64-bit (`arm64-v8a`)** CPU. Legacy 32-bit devices or pure x86 emulators are not supported.
-- The old Ren'Py package uses a different package name and does not conflict. If installing over a test build with the same package name but a different signature, uninstall that test build first (**do NOT uninstall official same-signature `v0.2.7` / `v0.2.8` / `v0.2.9` builds — just install over them**).
+- The old Ren'Py package uses a different package name and does not conflict. A test build with the same package name but a different signature cannot be upgraded in place; export a save backup before uninstalling that test build. For releases with the same package and signature, install over the existing app without uninstalling it.
 
 </details>
 
@@ -173,7 +165,7 @@ Check these 4 items:
 
 ## 📁 Documentation, Build & Changelog
 
-- **Changelog**: Full milestone history (`P1 → P2.11`) in [`CHANGELOG.md`](CHANGELOG.md) (Chinese).
+- **Changelog**: Full milestone history (`P1 → P2.13`) in [`CHANGELOG.md`](CHANGELOG.md) (Chinese).
 - **Offline Build & Test Guide**: Toolchain requirements, packaging, and signing instructions in [`docs/BUILD.md`](docs/BUILD.md) (Chinese).
 - **Archived Engineering Records**: Historical handoff notes, technical audits, and signed APK verification reports in [`docs/archive/`](docs/archive/) and [`reports/`](reports/).
 

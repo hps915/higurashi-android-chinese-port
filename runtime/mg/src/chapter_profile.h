@@ -36,8 +36,11 @@ struct ChapterProfile {
 
 // Returns nullptr if chapter is not in 1..8.
 const ChapterProfile* chapterProfileFor(int chapter);
-// Returns nullptr if dataId does not match any registered chapter 1..8.
+// Resolves a baseline or registered variant ID to its chapter's canonical profile.
+// Returns nullptr for unknown IDs. Keep the supplied ID for saves.
 const ChapterProfile* chapterProfileForDataId(std::string_view dataId);
+// True only for an ID registered for this chapter.
+bool chapterDataIdMatches(int chapter, std::string_view dataId);
 // All 8 registered chapter profiles in chapter order (1..8).
 const std::array<ChapterProfile, 8>& allChapterProfiles();
 

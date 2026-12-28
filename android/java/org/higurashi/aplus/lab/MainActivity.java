@@ -74,7 +74,7 @@ public final class MainActivity extends Activity {
     private static final int IVORY=0xfff4ead8, GOLD=0xffe2b787, DARK=0xff171519;
     private static final int ACCENT_CRIMSON=0xffe24a55, ACCENT_CRIMSON_DARK=0xffb82e3a, ACCENT_AMBER=0xffc9935b;
     private static final int STATUS_READY=0xff4ade80, STATUS_VERIFYING=0xfffbbf24, STATUS_ERROR=0xfff87171, STATUS_UNBOUND=0xff94a3b8;
-    private static final String APP_VERSION_LABEL="0.2.11-p211 (build 11)";
+    private static final String APP_VERSION_LABEL="0.2.13-p213 (build 13)";
     private static final String PREF_SELECTED_CHAPTER="selected_chapter", PREF_LEGACY_TREE="tree", PREF_LEGACY_MIGRATED="tree_migrated";
     private static final int SELECT_TREE=42, EXPORT_SAVES=43, IMPORT_SAVES=44, HOST_ACCESSIBILITY_ACTION=0x01020001;
     private static final long VIDEO_TIMEOUT=10000;
@@ -637,8 +637,13 @@ public final class MainActivity extends Activity {
                 statusText=String.format(Locale.ROOT,"EP%02d · %s",selectedChapter,heroStatusLabel(sl,e));
                 statusColor=0xfff89898;
             } else if (sl.status==ChapterStatus.READY && !sl.warning.isEmpty()) {
-                statusText="EP"+String.format(Locale.ROOT,"%02d",selectedChapter)+" · 脚本版本不完全匹配，可能无法正常运行";
+                String variant=sl.data==null ? "" : sl.data.variantLabel();
+                String warning=variant.isEmpty() ? sl.warning : "部分台词可能无声 · 已识别 "+variant;
+                statusText=String.format(Locale.ROOT,"EP%02d · %s",selectedChapter,warning);
                 statusColor=0xfff3c98b;
+            } else if (sl.status==ChapterStatus.READY && sl.data!=null && !sl.data.variantLabel().isEmpty()) {
+                statusText=String.format(Locale.ROOT,"EP%02d · 已识别 %s",selectedChapter,sl.data.variantLabel());
+                statusColor=0xffdcd7cf;
             } else {
                 statusText=String.format(Locale.ROOT,"EP%02d · %s · %s",selectedChapter,e.dataDir,shortStatusText(sl.status));
                 statusColor=sl.status==ChapterStatus.READY ? 0xffdcd7cf : sl.status==ChapterStatus.VERIFYING ? 0xfff3c98b : 0xaad0cac2;
@@ -1249,7 +1254,7 @@ public final class MainActivity extends Activity {
             try {
                 // -1 is always the real init/flow and the existing normal namespace.
                 int chapter=entry==null ? 1 : entry.chapter;
-                String dataId=entry==null ? DataProfile.ID : entry.dataId;
+                String dataId=tree==null ? DataProfile.ID : tree.runtimeDataId();
                 Bridge b=new Bridge(getApplicationContext(),tree,files,load && checkpoint>=0 ? -2 : checkpoint,chapter,dataId);
                 if (destroyed || id!=generation) { b.dispose(); return; }
                 bridge=b; engineHold=0;
@@ -2359,6 +2364,7 @@ public final class MainActivity extends Activity {
             sb.append(String.format(Locale.ROOT,"Ep0%d %s：%s",ch,e.displayTitle,shortStatusText(s.status)));
             if (s.status==ChapterStatus.READY) {
                 sb.append(" · ").append(e.dataDir);
+                if (s.data!=null && !s.data.variantLabel().isEmpty()) sb.append(" · 已识别 ").append(s.data.variantLabel());
                 if (!s.warning.isEmpty()) sb.append("（").append(s.warning).append('）');
             } else if (s.status==ChapterStatus.ERROR && !s.message.isEmpty()) {
                 sb.append("（").append(s.message).append('）');

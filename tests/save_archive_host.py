@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -527,6 +528,59 @@ final class SaveArchiveHostTest {
             File dstLegacy = freshDir(root, "thumb-legacy");
             SaveArchive.Result lr = SaveArchive.importArchive(dstLegacy, new ByteArrayInputStream(legacyZip));
             check(lr.ok && lr.fileCount == 1, "legacy json-only archive imports cleanly");
+        }
+
+        // 14. Ep01 baseline and verified EAgent_2 saves coexist under their actual dataIds.
+        {
+            // Pin the baseline DataProfile.ID and EAgent_2 verification report ID independently of the registry.
+            String baselineId = "334a56418617e4da9ebbe2306c8d6ef4df784a737e8ff79c747be4b36a91d188";
+            String alternateId = "595510231ce39745ee5a28b5a46b183da8b98cb5b526da6396966e1db8ae5fb2";
+            String baselineSlot = "saves/ep01/" + baselineId + "/normal/save_01.json";
+            String baselineGlobal = "saves/ep01/" + baselineId + "/normal/global.json";
+            String alternateSlot = "saves/ep01/" + alternateId + "/normal/save_01.json";
+            byte[] baselineSave = saveJson(baselineId, 2, "baseline slot 1");
+            byte[] baselineProgress = globalJson(baselineId, 1);
+            byte[] alternateSave = saveJson(alternateId, 2, "EAgent_2 slot 1");
+            File dst = freshDir(root, "ep01-alternate-import");
+            writeFile(dst, baselineSlot, baselineSave);
+            writeFile(dst, baselineGlobal, baselineProgress);
+            writeFile(dst, alternateSlot, saveJson(alternateId, 2, "old EAgent_2 slot 1"));
+
+            byte[] alternateZip = makeZip(Arrays.asList(
+                    new ZipPair("manifest.json", buildManifest(new int[]{1},
+                            Collections.singletonMap(alternateSlot, alternateSave))),
+                    new ZipPair(alternateSlot, alternateSave)));
+            SaveArchive.Result ir = SaveArchive.importArchive(dst, new ByteArrayInputStream(alternateZip));
+            check(ir.ok && ir.chapters == 1 && ir.fileCount == 1,
+                    "actual EAgent_2 dataId accepted for alternate-only import: " + ir.message);
+            check(Arrays.equals(readFile(dst, alternateSlot), alternateSave), "alternate slot replaced");
+            check(Arrays.equals(readFile(dst, baselineSlot), baselineSave), "baseline slot untouched by alternate import");
+            check(Arrays.equals(readFile(dst, baselineGlobal), baselineProgress),
+                    "baseline global progress untouched by alternate import");
+            assertNoTempLeft(dst, "ep01-alternate-import");
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            SaveArchive.Result er = SaveArchive.exportAll(dst, out);
+            check(er.ok && er.chapterNumbers.equals(Collections.singletonList(1)) && er.fileCount == 3,
+                    "both dataId buckets exported as one chapter: " + er.message);
+            File restored = freshDir(root, "ep01-both-buckets");
+            SaveArchive.Result rr = SaveArchive.importArchive(restored, new ByteArrayInputStream(out.toByteArray()));
+            check(rr.ok && rr.chapters == 1 && rr.fileCount == 3, "both dataId buckets restored: " + rr.message);
+            check(Arrays.equals(readFile(restored, baselineSlot), baselineSave), "baseline slot round-trips");
+            check(Arrays.equals(readFile(restored, baselineGlobal), baselineProgress), "baseline progress round-trips");
+            check(Arrays.equals(readFile(restored, alternateSlot), alternateSave), "alternate slot round-trips");
+
+            // Same valid save and matching manifest checksum, but the manual save is in the wrong bucket.
+            byte[] mismatchedZip = makeZip(Arrays.asList(
+                    new ZipPair("manifest.json", buildManifest(new int[]{1},
+                            Collections.singletonMap(alternateSlot, baselineSave))),
+                    new ZipPair(alternateSlot, baselineSave)));
+            SaveArchive.Result mr = SaveArchive.importArchive(restored, new ByteArrayInputStream(mismatchedZip));
+            check(!mr.ok, "baseline manual save dataId rejected under EAgent_2 path");
+            check(Arrays.equals(readFile(restored, alternateSlot), alternateSave), "mismatch leaves alternate slot untouched");
+            check(Arrays.equals(readFile(restored, baselineSlot), baselineSave), "mismatch leaves baseline slot untouched");
+            check(Arrays.equals(readFile(restored, baselineGlobal), baselineProgress), "mismatch leaves baseline progress untouched");
+            assertNoTempLeft(restored, "ep01-both-buckets");
         }
 
         System.out.println("SaveArchiveHostTest PASS: " + checks + " checks");
