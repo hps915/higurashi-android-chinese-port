@@ -218,6 +218,116 @@ final class P24UiPreview {
         tap("菜单");
     }
 
+    private void installWithLayout(String extra,String text,int visible,String layoutJson,boolean adv) throws Exception {
+        long prior=(Long)get(activity,"engineSerial");
+        serial=Math.max(prior,serial)+1;
+        String escaped=text.replace("\\","\\\\").replace("\"","\\\"").replace("\n","\\n");
+        engine.base="{\"width\":"+logicalWidth+",\"file\":\"preview_fixture\",\"pc\":41,"
+                +"\"window\":1,\"input\":true,\"interface\":true,\"canSkip\":true,\"canSave\":true,"
+                +"\"adv\":"+adv+",\"text\":\""+escaped+"\",\"visible\":"+visible+","
+                +"\"layout\":"+layoutJson+",\"ui\":0"+extra;
+        Bridge.Screen frame=new Bridge.Screen(engine.base+"}",engine.title);
+        set(activity,"engineFrame",frame);
+        set(activity,"engineSerial",serial);
+        call(activity,"install",new Class<?>[]{Bridge.Screen.class,long.class},frame,serial);
+        call(activity,"refresh");
+    }
+
+    private void fontScaleAndDialogueBounds() throws Exception {
+        while (surface().style==Style.GAME_MENU) tap("继续");
+        final String advLayout="{\"x\":-170,\"y\":-300,\"w\":1150,\"h\":250,\"marginL\":60,\"marginT\":30,\"marginR\":50,\"marginB\":30,\"fontSize\":30,\"lineSpacing\":8}";
+        final String nvlLayout="{\"x\":-170,\"y\":-10,\"w\":1240,\"h\":720,\"marginL\":60,\"marginT\":30,\"marginR\":50,\"marginB\":30,\"fontSize\":34,\"lineSpacing\":8}";
+        final String longPage="圭一\n"
+                +"只要消掉烦恼，圭一君就一定能重回本来的生活。可以再跟大家很好，快乐地进行社团活动喽！\n"
+                +"然后这次要一起合作，打败小魅。没有什么哪边不哪边的啦！！村里奇怪的家伙想要我的命，\n"
+                +"然后我又被御社神大人之类的怪东西作祟！！！既有人类也有报应！！！这根本就是在欺负我！！！！";
+        ScenePainter painter=(ScenePainter)get(stage,"painter");
+        android.text.TextPaint bodyFont=(android.text.TextPaint)get(painter,"font");
+        float u=480f/768f;
+        float expectedBase=30f*u;
+
+        // 1. Default 100%, reclaimed bottom height, wide ADV box, 4:3 strip clearance, and ▼ clamp.
+        installWithLayout(",\"idle\":true",longPage,longPage.length(),advLayout,true);
+        Canvas c100=render("adv-font-100",null);
+        float maxH=(Float)get(painter,"maxHeight");
+        float textX=(Float)get(painter,"textX");
+        float textY=(Float)get(painter,"textY");
+        android.text.StaticLayout lay100=(android.text.StaticLayout)get(painter,"layout");
+        check(maxH>107f,"stale READING_BAR_TOP=449 clamp removed (maxH="+maxH+")");
+        check(Math.abs(bodyFont.getTextSize()-expectedBase)<0.01f,"no aggressive auto-shrink at 100%");
+        float stripLeft=entry("菜单").bounds.left;
+        check(textX+lay100.getWidth()<=stripLeft-13.5f,"dialogue box clears reading strip (right="+(textX+lay100.getWidth())+" strip="+stripLeft+")");
+        if (logicalWidth>800f) check(lay100.getWidth()>=730,"ADV 16:9 reclaims unused right width (w="+lay100.getWidth()+")");
+        else check(lay100.getWidth()<=525,"ADV 4:3 narrows to clear reading strip (w="+lay100.getWidth()+")");
+        Canvas.GlyphRun mark=c100.glyphs.stream().filter(g -> "▼".equals(g.text)).findFirst().orElse(null);
+        check(mark!=null,"idle page draws ▼ indicator");
+        float indicatorRight=(float)mark.bounds.getMaxX();
+        check(indicatorRight<=area().left+stripLeft*area().scale+0.5f,"▼ clears reading strip");
+
+        // 2. NVL 4:3 also clears reading strip.
+        installWithLayout("",longPage,longPage.length(),nvlLayout,false);
+        render("nvl-bounds",null);
+        android.text.StaticLayout layNvl=(android.text.StaticLayout)get(painter,"layout");
+        float nvlRight=(Float)get(painter,"textX")+layNvl.getWidth();
+        check(nvlRight<=stripLeft-13.5f,"NVL clears reading strip (right="+nvlRight+" strip="+stripLeft+")");
+
+        // 3. Cycle font scale via Config -> 画面与操作 -> 正文字号 and verify SharedPreferences persistence.
+        installWithLayout(",\"idle\":true",longPage,longPage.length(),advLayout,true);
+        tap("菜单");
+        tap("设置");
+        tap("画面与操作");
+        check("标准 100%　›".equals(entry("正文字号").detail),"default font scale label is 标准 100%");
+        tap("正文字号");
+        check("较大 115%　›".equals(entry("正文字号").detail) && activity.getPreferences(0).getInt("font_scale",-1)==115,"cycle to 115% and persist");
+        tap("正文字号");
+        check("大 130%　›".equals(entry("正文字号").detail) && activity.getPreferences(0).getInt("font_scale",-1)==130,"cycle to 130% and persist");
+        tap("返回");
+        tap("继续");
+
+        // 4. At 130%, font stays strictly 30*1.3*u and overflow auto-scrolls bottom lines into view.
+        Canvas c130=render("adv-font-130-overflow",null);
+        android.text.StaticLayout lay130=(android.text.StaticLayout)get(painter,"layout");
+        check(Math.abs(bodyFont.getTextSize()-expectedBase*1.3f)<0.01f,"130% font size never shrinks on overflow");
+        check(lay130.getHeight()>maxH,"long page overflows ADV height at 130% (h="+lay130.getHeight()+" maxH="+maxH+")");
+        float expectedScroll=lay130.getLineBottom(lay130.getLineForOffset(longPage.length()))-maxH;
+        Canvas.GlyphRun lastGlyph=null;
+        for (int i=c130.glyphs.size()-1;i>=0;--i) {
+            Canvas.GlyphRun g=c130.glyphs.get(i);
+            if (g.text.contains("欺负我")) { lastGlyph=g; break; }
+        }
+        check(expectedScroll>0 && lastGlyph!=null,"overflow scrolls up to reveal bottom line");
+        double lastBottomLogical=(lastGlyph.bounds.getMaxY()-area().top)/area().scale;
+        check(lastBottomLogical<=textY+maxH+4f,"bottom line sits inside visible ADV clip ("+lastBottomLogical+" vs "+(textY+maxH)+")");
+
+        // 5. Hiding reading buttons widens ADV right limit and re-wraps immediately.
+        installWithLayout(",\"hideButtons\":true,\"idle\":true",longPage,longPage.length(),advLayout,true);
+        render("adv-font-130-nobuttons",null);
+        android.text.StaticLayout layWide=(android.text.StaticLayout)get(painter,"layout");
+        check(layWide.getWidth()>lay130.getWidth(),"hiding reading strip widens ADV text area ("+layWide.getWidth()+" > "+lay130.getWidth()+")");
+        if (logicalWidth>800f) check(layWide.getWidth()>=775,"ADV 16:9 hidden strip uses symmetric margin (w="+layWide.getWidth()+")");
+
+        // 6. History scales with fontScale (130% taller than 100%).
+        org.json.JSONArray hRows=new org.json.JSONObject("{\"r\":[\""+longPage.replace("\n","\\n")+"\",\"第二条历史记录，用于确认字体放大后历史页不会重叠且能正常滚动。\"]}").optJSONArray("r");
+        org.json.JSONArray hVoices=new org.json.JSONObject("{\"v\":[true,false]}").optJSONArray("v");
+        Interface h100=new Interface(Style.HISTORY,true,"历史",null,null);
+        h100.buildHistory(hRows,hVoices,logicalWidth,100);
+        Interface h130=new Interface(Style.HISTORY,true,"历史",null,null);
+        h130.buildHistory(hRows,hVoices,logicalWidth,130);
+        check(h130.contentHeight>h100.contentHeight,"history contentHeight grows with fontScale ("+h130.contentHeight+" > "+h100.contentHeight+")");
+
+        // 7. Cycle back 130% -> 90% -> 100% cleanly.
+        installWithLayout(",\"idle\":true",longPage,longPage.length(),advLayout,true);
+        tap("菜单");
+        tap("设置");
+        tap("画面与操作");
+        tap("正文字号");
+        check("小 90%　›".equals(entry("正文字号").detail) && activity.getPreferences(0).getInt("font_scale",-1)==90,"cycle to 90% and persist");
+        tap("正文字号");
+        check("标准 100%　›".equals(entry("正文字号").detail) && activity.getPreferences(0).getInt("font_scale",-1)==100,"cycle back to 100%");
+        tap("返回");
+        tap("继续");
+    }
+
     private void settings() throws Exception {
         tap("设置");
         Canvas read=render("settings-reading",Style.CONFIG,"文字速度","60 %","快进未读","慢速快进","隐藏阅读按钮");
@@ -228,7 +338,7 @@ final class P24UiPreview {
         tap(plus);
         check(engine.op==28 && engine.value==65 && "65 %".equals(entry("文字速度").detail),"message speed applies in place");
         tap("画面与操作");
-        render("settings-display",Style.CONFIG,"文字模式","立绘风格","背景风格","对话窗不透明度","两指右键","自动时点击");
+        render("settings-display",Style.CONFIG,"文字模式","立绘风格","背景风格","对话窗不透明度","两指右键","自动时点击","正文字号","标准 100%　›");
         tap("音量与语音");
         Canvas audio=render("settings-audio",Style.CONFIG,"语音音量","音乐音量","音效音量","翻页截断语音","关闭","−","+");
         Bitmap thumb=art(audio,"config","thumbnormal").bitmap;
@@ -479,6 +589,7 @@ final class P24UiPreview {
             P24UiPreview preview=new P24UiPreview(atlas,title,output.resolve(ratios[i]),pixels[i],logic[i]);
             preview.titleReadingMenuAndSlots();
             preview.settings();
+            preview.fontScaleAndDialogueBounds();
             preview.hiddenButtonGestures();
             preview.tipsAndFallback();
             if (i==0) preview.productionTips(Paths.get(args[2]));

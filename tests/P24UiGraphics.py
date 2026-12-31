@@ -116,6 +116,7 @@ public class Paint {
     public void setStyle(Style value) { style=value; }
     public void setTextAlign(Align value) { align=value; }
     public void setShadowLayer(float radius,float dx,float dy,int value) { }
+    public void setAntiAlias(boolean value) { }
     public void setFilterBitmap(boolean value) { }
     public Xfermode setXfermode(Xfermode mode) {
         if (mode!=null) throw new UnsupportedOperationException("scene mask");
@@ -189,6 +190,8 @@ public final class StaticLayout extends Layout {
         return row;
     }
     public int getLineStart(int row) { return starts.get(row); }
+    public float getLineRight(int row) { return paint.measureText(lines.get(row)); }
+    public int getLineBaseline(int row) { return getLineTop(row)+(int)Math.ceil(-paint.ascent()); }
     public float getPrimaryHorizontal(int offset) {
         int row=getLineForOffset(offset);
         String line=lines.get(row);

@@ -55,6 +55,36 @@ public interface Cursor extends AutoCloseable {
         "public File files;\n"
         "public android.content.res.Resources getResources() { return new android.content.res.Resources(); }",
     )
+    shims["android/content/SharedPreferences"] = """package android.content;
+public interface SharedPreferences {
+    interface Editor {
+        Editor putInt(String key,int value);
+        void apply();
+    }
+    int getInt(String key,int defValue);
+    Editor edit();
+}"""
+    shims["android/content/LocalSharedPreferences"] = """package android.content;
+import java.util.HashMap;
+import java.util.Map;
+public class LocalSharedPreferences implements SharedPreferences {
+    private static final class LocalEditor implements SharedPreferences.Editor {
+        private final LocalSharedPreferences owner;
+        private final HashMap<String,Integer> ints=new HashMap<>();
+        LocalEditor(LocalSharedPreferences owner) { this.owner=owner; }
+        public SharedPreferences.Editor putInt(String key,int value) { ints.put(key,value); return this; }
+        public void apply() { owner.ints.putAll(ints); }
+    }
+    private final Map<String,Integer> ints=new HashMap<>();
+    public int getInt(String key,int defValue) { return ints.containsKey(key) ? ints.get(key) : defValue; }
+    public SharedPreferences.Editor edit() { return new LocalEditor(this); }
+}"""
+    shims["android/app/Activity"] = shims["android/app/Activity"].replace(
+        "public boolean isFinishing() { return false; }",
+        "private final android.content.SharedPreferences previewPrefs=new android.content.LocalSharedPreferences();\n"
+        "    public android.content.SharedPreferences getPreferences(int mode) { return previewPrefs; }\n"
+        "    public boolean isFinishing() { return false; }",
+    )
     shims["android/util/Log"] = """package android.util;
 public class Log {
     public static int i(String tag,String msg) { return 0; }

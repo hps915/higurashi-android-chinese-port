@@ -74,8 +74,10 @@ public final class MainActivity extends Activity {
     private static final int IVORY=0xfff4ead8, GOLD=0xffe2b787, DARK=0xff171519;
     private static final int ACCENT_CRIMSON=0xffe24a55, ACCENT_CRIMSON_DARK=0xffb82e3a, ACCENT_AMBER=0xffc9935b;
     private static final int STATUS_READY=0xff4ade80, STATUS_VERIFYING=0xfffbbf24, STATUS_ERROR=0xfff87171, STATUS_UNBOUND=0xff94a3b8;
-    private static final String APP_VERSION_LABEL="0.2.13-p213 (build 13)";
-    private static final String PREF_SELECTED_CHAPTER="selected_chapter", PREF_LEGACY_TREE="tree", PREF_LEGACY_MIGRATED="tree_migrated";
+    private static final String APP_VERSION_LABEL="0.2.14-p214 (build 14)";
+    private static final String PREF_SELECTED_CHAPTER="selected_chapter", PREF_LEGACY_TREE="tree", PREF_LEGACY_MIGRATED="tree_migrated", PREF_FONT_SCALE="font_scale";
+    private static final int[] FONT_SCALES={90, 100, 115, 130};
+    private static final String[] FONT_SCALE_LABELS={"小 90%","标准 100%","较大 115%","大 130%"};
     private static final int SELECT_TREE=42, EXPORT_SAVES=43, IMPORT_SAVES=44, HOST_ACCESSIBILITY_ACTION=0x01020001;
     private static final long VIDEO_TIMEOUT=10000;
     private static final long BG_CROSSFADE_MS=260;
@@ -130,7 +132,7 @@ public final class MainActivity extends Activity {
     private File root;
     private UiAtlas preparedAtlas;
     private final ChapterSlot[] chapterSlots=initChapterSlots();
-    private int selectedChapter=1;
+    private int selectedChapter=1, fontScale=100;
     private boolean archiveBusy, persistedScanStarted;
     private String launcherTransientNote;
     private FrameLayout launcherRoot, safeOverlay;
@@ -222,6 +224,7 @@ public final class MainActivity extends Activity {
         fullscreen(); thread.start(); worker=new Handler(thread.getLooper());
         SharedPreferences prefs=getPreferences(0);
         selectedChapter=clampChapter(prefs.getInt(PREF_SELECTED_CHAPTER,1));
+        fontScale=normalizeFontScale(prefs.getInt(PREF_FONT_SCALE,100));
         for (int ch=1;ch<=8;++ch) {
             String saved=prefs.getString(treePrefKey(ch),null);
             if (saved!=null && !saved.isEmpty()) chapterSlots[ch-1].uri=saved;
@@ -2038,6 +2041,24 @@ public final class MainActivity extends Activity {
         link(u,x,y+250,r,y+293,"继续",this::pop);
         return u;
     }
+    private static int normalizeFontScale(int value) {
+        for (int s : FONT_SCALES) if (s==value) return s;
+        return 100;
+    }
+    private static int fontScaleIndex(int value) {
+        for (int i=0;i<FONT_SCALES.length;++i) if (FONT_SCALES[i]==value) return i;
+        return 1;
+    }
+    private void cycleFontScale() {
+        int next=FONT_SCALES[(fontScaleIndex(fontScale)+1)%FONT_SCALES.length];
+        fontScale=next;
+        getPreferences(0).edit().putInt(PREF_FONT_SCALE,next).apply();
+        if (stage!=null) {
+            stage.painter.setFontScale(next);
+            stage.invalidateSurface();
+        }
+        refresh();
+    }
     private Interface configurationUi(float w) {
         Interface u=new Interface(Style.CONFIG,true,"设置",null,null);
         float x=Math.min(62,w*.08f), r=w-x;
@@ -2074,7 +2095,9 @@ public final class MainActivity extends Activity {
             option(u,x,y,r,y+40,"两指右键",right ? "游戏菜单" : "隐藏对话窗",
                     () -> command(RIGHT_CLICK_MENU,right ? 0 : 1)); y+=45;
             option(u,x,y,r,y+40,"自动时点击",autoClick ? "推进并保持自动" : "退出自动",
-                    () -> command(CLICK_DURING_AUTO,autoClick ? 0 : 1));
+                    () -> command(CLICK_DURING_AUTO,autoClick ? 0 : 1)); y+=45;
+            int fsIdx=fontScaleIndex(fontScale);
+            option(u,x,y,r,y+40,"正文字号",FONT_SCALE_LABELS[fsIdx]+"　›",this::cycleFontScale);
         } else {
             slider(u,x,y,r,"语音音量","voiceVolume",75,VOICE_VOLUME); y+=47;
             slider(u,x,y,r,"音乐音量","bgmVolume",50,BGM_VOLUME); y+=47;
@@ -2139,7 +2162,7 @@ public final class MainActivity extends Activity {
     }
     private Interface historyUi(float w) {
         Interface u=new Interface(Style.HISTORY,true,"历史",null,null);
-        u.buildHistory(historyRows,historyVoices,w); u.scroll(historyScroll); u.replaying=replaying;
+        u.buildHistory(historyRows,historyVoices,w,fontScale); u.scroll(historyScroll); u.replaying=replaying;
         link(u,w-149,18,w-37,59,"返回",this::closeHistory);
         return u;
     }
@@ -2695,6 +2718,7 @@ public final class MainActivity extends Activity {
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
             setContentDescription("游戏舞台");
             if (preparedAtlas!=null) { painter.setAtlas(preparedAtlas); atlas=preparedAtlas; }
+            painter.setFontScale(fontScale);
         }
         float refreshRate() { return getDisplay()==null ? 60f : Math.max(30f,getDisplay().getRefreshRate()); }
         void setCutouts(int l,int t,int r,int b) {
@@ -2722,7 +2746,7 @@ public final class MainActivity extends Activity {
             if (last==null || ui==null || area.scale<=0) { surface=null; return; }
             int readingKey=kind()==Kind.NORMAL && prompt==null ? readingControlsKey(last) : -1;
             boolean sameOwner=surface!=null && ui.revision()==composedRevision && prompt==composedPrompt
-                    && composedWidth==area.logicalWidth && readingKey==composedReading;
+                    && composedWidth==area.logicalWidth && readingKey==composedReading && composedFontScale==fontScale;
             if (!surfaceDirty && sameOwner && kind()==Kind.HISTORY && historyRows==composedHistory) {
                 if (surface.replaying!=replaying) drawPending=true;
                 surface.scroll(historyScroll); surface.replaying=replaying;
@@ -2736,6 +2760,7 @@ public final class MainActivity extends Activity {
             composedWidth=area.logicalWidth;
             composedReading=readingKey;
             composedHistory=historyRows;
+            composedFontScale=fontScale;
             surfaceDirty=false;
             drawPending=true;
         }
@@ -2743,7 +2768,7 @@ public final class MainActivity extends Activity {
         private Confirmation composedPrompt;
         private long composedRevision;
         private float composedWidth;
-        private int composedReading;
+        private int composedReading, composedFontScale=100;
         @Override protected void onDraw(Canvas canvas) {
             painter.draw(canvas,area,surface,pressed);
             if (kind()!=Kind.MOVIE && kind()!=Kind.HOST_MENU && !hostHit.isEmpty()) {

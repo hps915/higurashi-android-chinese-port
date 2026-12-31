@@ -29,11 +29,11 @@
 
 See the **[Releases page](https://github.com/hps915/higurashi-android-chinese-port/releases)** for published APKs.
 
-- **`v0.2.13` APK filename**: `Higurashi-Android-v0.2.13-arm64.apk`
+- **`v0.2.14` APK filename**: `Higurashi-Android-v0.2.14-arm64.apk`
 - **Requirements**: Android 8.0 (API 26) or newer, **64-bit (`arm64-v8a`)**
 - **Permissions**: **No sensitive or all-files storage permission required** (uses Android's system Storage Access Framework / SAF for read-only folder access only)
-- **Upgrading**: `v0.2.13` keeps the package name `org.higurashi.aplus.lab` and original signing certificate, and raises `versionCode` to `13`. To upgrade from `v0.2.11` or an earlier build with the same package and signature, export a save backup first, then install over the existing app. Do not uninstall or clear app data if you want to keep your saves and folder grants.
-- **Validation scope**: `v0.2.13` passed eight baseline imports, eight exact variant imports, the Ep07 main-story completion and save isolation on a Windows host. Ep07 retains a missing-voice warning. The APK passed offline signature verification; it has not been tested on an Android device.
+- **Upgrading**: `v0.2.14` keeps the package name `org.higurashi.aplus.lab` and original signing certificate, and raises `versionCode` to `14`. To upgrade from `v0.2.13` or an earlier build with the same package and signature, export a save backup first, then install over the existing app. Do not uninstall or clear app data if you want to keep your saves and folder grants.
+- **Validation scope**: `v0.2.14` adds an app-wide **Body Font Size** setting (default `100%`, presets `90% / 100% / 115% / 130%`, applied to both dialogue and backlog with auto-scroll on overflow) and fixes dialogue bottom clipping, unused right margin, `4:3` strip overlap, and `▼` indicator clamping. The APK and host previews passed offline verification; it has not been tested on an Android device.
 
 > 💾 **Storage Space Tip (Plan Ahead)**: The **extracted PC data for all 8 original chapters takes roughly 16–18 GB** (~1.3–2.7 GB per chapter). If you plan to extract archives directly on your phone, reserve **at least double that space (35 GB+)**.
 
@@ -96,7 +96,7 @@ All 8 chapters contain **tens of thousands of sprites, backgrounds, and CGs**. P
 ### Setup Steps
 
 1. **Install & Open the Launcher**  
-   Install `Higurashi-Android-v0.2.13-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
+   Install `Higurashi-Android-v0.2.14-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
 2. **Grant Access to the Exact Chapter Data Folder (Most Important!)**  
    - Tap **`选择数据目录` (Select Data Folder)** in the bottom-left corner to open Android's system folder picker.
    - Navigate inside your chapter folder and **select the `HigurashiEp0X_Data` folder itself** (`HigurashiEp01_Data` through `HigurashiEp08_Data`), then tap **"Use this folder / Allow"**.
@@ -120,7 +120,7 @@ All 8 chapters contain **tens of thousands of sprites, backgrounds, and CGs**. P
 | **Bottom-right quick bar** | `Auto` / `Skip` / `Log` / `Menu` (can be hidden in settings) |
 | **Top-right `≡` button** | Quick access to host menu, settings, and **`Runtime Diagnostics`** |
 
-- **Settings include**: `Text Speed`, `Auto Speed`, `Skip Unread`, `Slow Skip`, `ADV/NVL Mode`, `Sprite Style (Console / Remake / Original)`, `Background Style`, `Window Opacity`, `Cut Voice on Click`, `Lip Sync`, `Voice Matching Level (0–5)`, and audio preset selection.
+- **Settings include**: `Body Font Size (90% / 100% / 115% / 130%, default 100%)`, `Text Speed`, `Auto Speed`, `Skip Unread`, `Slow Skip`, `ADV/NVL Mode`, `Sprite Style (Console / Remake / Original)`, `Background Style`, `Window Opacity`, `Cut Voice on Click`, `Lip Sync`, `Voice Matching Level (0–5)`, and audio preset selection.
 
 ---
 
@@ -165,7 +165,7 @@ Check these 4 items:
 
 ## 📁 Documentation, Build & Changelog
 
-- **Changelog**: Full milestone history (`P1 → P2.13`) in [`CHANGELOG.md`](CHANGELOG.md) (Chinese).
+- **Changelog**: Full milestone history (`P1 → P2.14`) in [`CHANGELOG.md`](CHANGELOG.md) (Chinese).
 - **Offline Build & Test Guide**: Toolchain requirements, packaging, and signing instructions in [`docs/BUILD.md`](docs/BUILD.md) (Chinese).
 - **Archived Engineering Records**: Historical handoff notes, technical audits, and signed APK verification reports in [`docs/archive/`](docs/archive/) and [`reports/`](reports/).
 

@@ -61,7 +61,7 @@ final class ScenePainter {
     private static final String[] SAVE_PAGE_DOWN={"page0-down","page1-down","page2-down","page3-down","page4-down","page5-down","page6-down","page7-down","page8-down"};
     private static final int UI_IVORY=0xfff8efdc, UI_GOLD=0xffead69d, UI_DISABLED=0xffb2a8a2;
     private static final float HISTORY_TOP=65, HISTORY_BOTTOM=435;
-    static final float READING_BAR_TOP=449;
+    private static final float STRIP_TEXT_GAP=14, INDICATOR_STRIP_GAP=12;
 
     // Scene, UI and hit-testing share this fit (coordinates are not density-dependent).
     static final class StageArea {
@@ -226,9 +226,13 @@ final class ScenePainter {
             return null;
         }
         void buildHistory(JSONArray lines,JSONArray voices,float width) {
+            buildHistory(lines,voices,width,100);
+        }
+        void buildHistory(JSONArray lines,JSONArray voices,float width,int fontScale) {
             if (lines==null) return;
             TextPaint p=new TextPaint(Paint.ANTI_ALIAS_FLAG);
-            p.setTypeface(Typeface.SERIF); p.setTextSize(22); p.setColor(UI_IVORY);
+            float scale=Math.max(50,Math.min(200,fontScale))/100f;
+            p.setTypeface(Typeface.SERIF); p.setTextSize(22f*scale); p.setColor(UI_IVORY);
             int tw=Math.max(1,Math.round(width-148));
             for (int i=0;i<lines.length();++i) {
                 String line=lines.optString(i);
@@ -267,10 +271,17 @@ final class ScenePainter {
     private Bridge.Screen current, previous;
     private StaticLayout layout;
     private String page;
-    private float textX,textY,maxHeight;
-    private int textWidth, textHeight;
+    private float textX,textY,maxHeight,textStripLeft=Float.POSITIVE_INFINITY;
+    private int textWidth,textHeight,textFontScale=100,fontScale=100;
     private boolean adv;
     private JSONObject box;
+
+    void setFontScale(int value) {
+        int clamped=Math.max(50,Math.min(200,value));
+        if (fontScale==clamped) return;
+        fontScale=clamped;
+        layout=null;
+    }
 
     ScenePainter() {
         font.setColor(0xfffffbef);
@@ -338,8 +349,17 @@ final class ScenePainter {
         viewport.set(-snap.logicalWidth/2,-240,snap.logicalWidth/2,240);
         scene(c,current,false);
         c.restoreToCount(world);
-        dialogue(c,j,Math.round(snap.logicalWidth),480,false);
+        dialogue(c,j,Math.round(snap.logicalWidth),480,false,Float.POSITIVE_INFINITY);
         c.restoreToCount(outer);
+    }
+    private static float readingStripLeft(Interface ui) {
+        if (ui==null) return Float.POSITIVE_INFINITY;
+        float left=Float.POSITIVE_INFINITY;
+        for (int i=0;i<ui.entries.size();++i) {
+            Entry e=ui.entries.get(i);
+            if (e.decoration==Decoration.STRIP) left=Math.min(left,e.bounds.left);
+        }
+        return left;
     }
     void draw(Canvas c,StageArea area,Interface ui,Entry pressed) {
         c.drawColor(Color.BLACK);
@@ -366,7 +386,7 @@ final class ScenePainter {
             c.restoreToCount(pass);
         } else scene(c,current,hide);
         c.restoreToCount(world);
-        if (!hide) dialogue(c,j,Math.round(w),480,ui!=null && ui.style==Style.CHOICE);
+        if (!hide) dialogue(c,j,Math.round(w),480,ui!=null && ui.style==Style.CHOICE,readingStripLeft(ui));
         if (ui!=null) gameInterface(c,ui,w,pressed);
         if ((ui==null || !ui.blockingSurface()) && !hide && (j.optBoolean("forced") || j.optBoolean("skip") || j.optBoolean("auto"))) {
             String indicator=j.optBoolean("forced") ? "CTRL" : j.optBoolean("skip")
@@ -460,31 +480,30 @@ final class ScenePainter {
         return true;
     }
     private static final String[] BOX_KEYS={"x","y","w","h","marginL","marginT","marginR","marginB","fontSize","lineSpacing"};
-    private void typeset(String text,JSONObject l,int w,int h,boolean bottom) {
+    private void typeset(String text,JSONObject l,int w,int h,boolean bottom,float stripLeft) {
         textWidth=w; textHeight=h; page=text; adv=bottom; box=l;
+        textFontScale=fontScale; textStripLeft=stripLeft;
         float u=h/768f;
         boolean fallback=adv && l.optInt("h")>390; // v1 saves carried formats, not window geometry
         float bw=Math.min(w,Math.max(1,l.optInt("w",1150))*u), bh=Math.min(h,(fallback?220:Math.max(1,l.optInt("h",720)))*u);
         float left=Math.max(0,Math.min(w-bw,(w-bw)*.5f+(fallback?0:l.optInt("x"))*u));
         float top=(h-bh)*.5f-(fallback?-300:l.optInt("y"))*u;
-        textX=left+l.optInt("marginL",60)*u;
+        float marginL=l.optInt("marginL",60)*u, marginR=l.optInt("marginR",50)*u;
+        textX=left+marginL;
         textY=Math.max(0,top+l.optInt("marginT",30)*u);
-        int tw=Math.max(1,Math.round(left+bw-textX-l.optInt("marginR",50)*u));
+        // Reclaim unused right margin inside the full-width ADV panel, and always clear the right-side reading strip.
+        float rawRight=adv ? w-Math.max(marginR,marginL) : left+bw-marginR;
+        float rightLimit=Float.isFinite(stripLeft) ? Math.min(rawRight,stripLeft-STRIP_TEXT_GAP) : rawRight;
+        int tw=Math.max(1,Math.round(rightLimit-textX));
         maxHeight=Math.max(1,Math.min(h-6*u,top+bh-l.optInt("marginB",30)*u)-textY);
-        // Leave the slide-box band clear even for long ADV/NVL pages.
-        maxHeight=Math.min(maxHeight,Math.max(1,READING_BAR_TOP-1-textY));
-        float size=Math.min(46,Math.max(23,l.optInt("fontSize",32)))*u;
+        float baseSize=Math.min(46,Math.max(23,l.optInt("fontSize",32)));
         font.setShadowLayer(Math.max(1,u*2),0,u,Color.BLACK);
-        do {
-            font.setTextSize(size);
-            layout=StaticLayout.Builder.obtain(text,0,text.length(),font,tw).setIncludePad(false)
-                    .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(Math.max(0,l.optInt("lineSpacing",8)*u*.65f),1)
-                    .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE).build();
-            if (layout.getHeight()<=maxHeight || size<=23*u) break;
-            size=Math.max(23*u,size-2*u);
-        } while (true);
+        font.setTextSize(baseSize*(fontScale/100f)*u);
+        layout=StaticLayout.Builder.obtain(text,0,text.length(),font,tw).setIncludePad(false)
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(Math.max(0,l.optInt("lineSpacing",8)*u*.65f),1)
+                .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE).build();
     }
-    private void dialogue(Canvas c,JSONObject j,int w,int h,boolean keepEmptyWindow) {
+    private void dialogue(Canvas c,JSONObject j,int w,int h,boolean keepEmptyWindow,float stripLeft) {
         String full=j.optString("text"); float a=(float)j.optDouble("window",1);
         if (a<=0 || (full.isEmpty() && !keepEmptyWindow && current.skin==null)) return;
         boolean bottom=j.optBoolean("adv");
@@ -499,15 +518,16 @@ final class ScenePainter {
         if (full.isEmpty()) return;
         JSONObject l=j.optJSONObject("layout");
         if (l==null) return;
-        if (layout==null || !full.equals(page) || w!=textWidth || h!=textHeight || adv!=bottom || !sameBox(l,box))
-            typeset(full,l,w,h,bottom);
+        if (layout==null || !full.equals(page) || w!=textWidth || h!=textHeight || adv!=bottom
+                || fontScale!=textFontScale || Float.compare(stripLeft,textStripLeft)!=0 || !sameBox(l,box))
+            typeset(full,l,w,h,bottom,stripLeft);
         int count=j.optInt("visible");
         if (count==0 && j.optBoolean("typing")) return;
         int end=j.optBoolean("typing") ? FrameControls.prefix(full,count) : full.length();
         int row=layout.getLineForOffset(end);
         float scroll=Math.max(0,layout.getLineBottom(row)-maxHeight);
         int textPass=c.save();
-        c.clipRect(0,0,w,READING_BAR_TOP);
+        c.clipRect(0f,0f,(float)w,(float)h);
         c.save(); c.clipRect(0,textY-3,w,textY+maxHeight+2); c.translate(textX,textY-scroll);
         font.setAlpha(alpha(a));
         if (end==full.length()) layout.draw(c);
@@ -522,8 +542,9 @@ final class ScenePainter {
         c.restore();
         if (j.optBoolean("idle") && !j.optBoolean("auto") && !j.optBoolean("skip")) {
             int line=layout.getLineForOffset(full.length());
-            float x=Math.min(w-16,textX+layout.getLineRight(line)+5);
-            float y=Math.min(READING_BAR_TOP-3,textY-scroll+layout.getLineBaseline(line));
+            float maxX=Float.isFinite(stripLeft) ? stripLeft-INDICATOR_STRIP_GAP : w-16;
+            float x=Math.min(maxX,textX+layout.getLineRight(line)+5);
+            float y=Math.min(h-6,textY-scroll+layout.getLineBaseline(line));
             ink.reset(); ink.setAntiAlias(true); ink.setColor(0xffdbcdb1); ink.setAlpha(alpha(a)); ink.setTextSize(10);
             c.drawText("▼",x,y,ink);
         }

@@ -261,7 +261,7 @@ final class LauncherGeometryTest {
         check(AlertDialog.last != null, "diagnostic dialog did not open");
         check(AlertDialog.last.neutralLabel == null, "neutral button must be removed: " + AlertDialog.last.neutralLabel);
         check(!AlertDialog.last.message.contains("第四日样片"), "message still mentions 第四日样片");
-        check(AlertDialog.last.message.contains("0.2.13-p213 (build 13)"), "version label not bumped: " + AlertDialog.last.message);
+        check(AlertDialog.last.message.contains("0.2.14-p214 (build 14)"), "version label not bumped: " + AlertDialog.last.message);
 
         check(AlertDialog.last.message.contains("脚本版本不完全匹配，可能无法正常运行"), "diagnostics omitted script warning");
 
@@ -288,7 +288,7 @@ final class LauncherGeometryTest {
         set(surface, "drawer", 1f);
         set(surface, "drawerOpen", true);
         rec.drawnRects.clear();
-        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p213-drawer-20x9.png").toFile());
+        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p214-drawer-20x9.png").toFile());
         float pw = getFloat(surface, "panelWidthPx");
         boolean foundScrim = false;
         for (float[] r : rec.drawnRects) {
@@ -301,11 +301,11 @@ final class LauncherGeometryTest {
         set(surface, "drawerOpen", false);
         set(act, "selectedChapter", 1);
         View.width = 1280; View.height = 720;
-        renderPreview(surface, rec, 1280, 720, bgEp01, outDir.resolve("launcher-p213-ep01-16x9.png").toFile());
+        renderPreview(surface, rec, 1280, 720, bgEp01, outDir.resolve("launcher-p214-ep01-16x9.png").toFile());
         View.width = 2400; View.height = 1080;
-        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p213-ep01-20x9.png").toFile());
+        renderPreview(surface, rec, 2400, 1080, bgEp01, outDir.resolve("launcher-p214-ep01-20x9.png").toFile());
         set(act, "selectedChapter", 5);
-        renderPreview(surface, rec, 2400, 1080, bgEp05, outDir.resolve("launcher-p213-ep05-20x9.png").toFile());
+        renderPreview(surface, rec, 2400, 1080, bgEp05, outDir.resolve("launcher-p214-ep05-20x9.png").toFile());
 
         System.out.println("LAUNCHER_GEOMETRY_OK checks=" + checks);
     }
