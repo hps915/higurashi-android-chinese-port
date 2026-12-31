@@ -1,9 +1,44 @@
 #include "util.h"
 
 #include <cctype>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <vector>
 
 namespace mg {
+
+bool readFile(const std::string& path, std::string& out) {
+    namespace fs = std::filesystem;
+    std::ifstream f(fs::u8path(path), std::ios::binary | std::ios::ate);
+    if (!f) return false;
+    const std::streampos size = f.tellg();
+    if (size >= 0) {
+        out.resize(static_cast<size_t>(size));
+        f.seekg(0, std::ios::beg);
+        if (size > 0 && !f.read(out.data(), static_cast<std::streamsize>(size))) return false;
+        return true;
+    }
+    f.clear();
+    f.seekg(0, std::ios::beg);
+    out.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>());
+    return true;
+}
+
+bool writeFileAtomic(const std::string& path, const std::string& data) {
+    namespace fs = std::filesystem;
+    const std::string tmp = path + ".tmp";
+    {
+        std::ofstream f(fs::u8path(tmp), std::ios::binary | std::ios::trunc);
+        if (!f) return false;
+        f.write(data.data(), static_cast<std::streamsize>(data.size()));
+        f.close();
+        if (!f) return false;
+    }
+    std::error_code ec;
+    fs::rename(fs::u8path(tmp), fs::u8path(path), ec);
+    return !ec;
+}
 
 std::string fmt(const char* f, ...) {
     va_list ap;

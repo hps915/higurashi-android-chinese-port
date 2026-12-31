@@ -1,7 +1,6 @@
 // Minimal JSON value with parse/dump, for tips.json, saves and settings.
 #pragma once
 #include <map>
-#include <memory>
 #include <string>
 #include <vector>
 

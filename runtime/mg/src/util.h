@@ -3,7 +3,6 @@
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
-#include <set>
 #include <string>
 
 namespace mg {
@@ -16,6 +15,8 @@ std::string fmt(const char* f, ...);
 #define MG_ERROR(...) ::mg::logLine(2, ::mg::fmt(__VA_ARGS__))
 
 std::string lower(std::string s);
+bool readFile(const std::string& path, std::string& out);
+bool writeFileAtomic(const std::string& path, const std::string& data);
 
 // Easing curves used by MoveSprite (0 = linear; the rest approximate iTween's types).
 float ease(int type, float t);

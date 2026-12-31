@@ -33,7 +33,7 @@ BUILD = ROOT / 'build'
 WORKSPACE = ROOT.parent
 PACKAGE = 'org/higurashi/aplus/lab'
 MAIN = 'org.higurashi.aplus.lab.P24Bench'
-MG_SOURCES = 'script memory util scene text assets json game commands save mgfile log_stderr'.split()
+MG_SOURCES = 'script memory util scene text assets json chapter_profile game commands save mgfile log_stderr'.split()
 MINGW = 'C:/msys64/mingw64/bin'
 # 编译器用绝对路径调用：Windows 的 CreateProcess 按本进程的 PATH 查找可执行文件，改子进程环境变量并不生效。
 GXX = MINGW + '/g++.exe'

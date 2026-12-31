@@ -396,6 +396,9 @@ def run():
 class TreeData {
     TreeData(android.content.Context c, android.net.Uri u) { }
     ChapterRegistry.Entry profile() { return ChapterRegistry.forChapter(1); }
+    String scriptWarning() { return ""; }
+    String variantLabel() { return ""; }
+    String runtimeDataId() { return profile().dataId; }
     java.io.File prepare() { throw new AssertionError("unexpected SAF"); }
 }''')
         inputs = [host_bridge, tree]

@@ -1,8 +1,7 @@
 #include "assets.h"
 
 #include <filesystem>
-#include <sys/stat.h>
-
+#include <set>
 #include <sstream>
 
 #include "util.h"

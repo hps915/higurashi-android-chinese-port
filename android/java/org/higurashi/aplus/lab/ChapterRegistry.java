@@ -79,10 +79,6 @@ final class ChapterRegistry {
         Map<String, String> pinnedScripts() {
             return chapter == 1 ? DataProfile.scripts() : null;
         }
-
-        String saveRoot() {
-            return "saves/ep0" + chapter + "/" + dataId;
-        }
     }
 
     private static Map<String, String> aux(String... kv) {
@@ -208,15 +204,6 @@ final class ChapterRegistry {
         String key = dirName.toLowerCase(Locale.ROOT);
         for (Entry entry : ENTRIES) {
             if (entry.dataDir.toLowerCase(Locale.ROOT).equals(key)) return entry;
-        }
-        return null;
-    }
-
-    static Entry forDataId(String dataId) {
-        if (dataId == null) return null;
-        for (Entry entry : ENTRIES) {
-            if (entry.dataId.equals(dataId)
-                    || entry.eagent2DataId.equals(dataId)) return entry;
         }
         return null;
     }

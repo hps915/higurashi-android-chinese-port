@@ -38,9 +38,6 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
 import java.io.File;
@@ -71,10 +68,8 @@ public final class MainActivity extends Activity {
             RIGHT_CLICK_MENU=24, CLICK_DURING_AUTO=25, CHAPTER_JUMP=26,
             CUT_VOICE=27, MESSAGE_SPEED=28, AUTO_SPEED=29, AUTO_ADV_SPEED=30, OPACITY=31,
             VOICE_VOLUME=32, BGM_VOLUME=33, SE_VOLUME=34, SKIP_UNREAD=35, HIDE_BUTTONS=36, SLOW_SKIP=37;
-    private static final int IVORY=0xfff4ead8, GOLD=0xffe2b787, DARK=0xff171519;
-    private static final int ACCENT_CRIMSON=0xffe24a55, ACCENT_CRIMSON_DARK=0xffb82e3a, ACCENT_AMBER=0xffc9935b;
-    private static final int STATUS_READY=0xff4ade80, STATUS_VERIFYING=0xfffbbf24, STATUS_ERROR=0xfff87171, STATUS_UNBOUND=0xff94a3b8;
-    private static final String APP_VERSION_LABEL="0.2.14-p214 (build 14)";
+    private static final int IVORY=0xfff4ead8;
+    private static final String APP_VERSION_LABEL="0.2.15-p215 (build 15)";
     private static final String PREF_SELECTED_CHAPTER="selected_chapter", PREF_LEGACY_TREE="tree", PREF_LEGACY_MIGRATED="tree_migrated", PREF_FONT_SCALE="font_scale";
     private static final int[] FONT_SCALES={90, 100, 115, 130};
     private static final String[] FONT_SCALE_LABELS={"小 90%","标准 100%","较大 115%","大 130%"};
@@ -135,19 +130,12 @@ public final class MainActivity extends Activity {
     private int selectedChapter=1, fontScale=100;
     private boolean archiveBusy, persistedScanStarted;
     private String launcherTransientNote;
-    private FrameLayout launcherRoot, safeOverlay;
+    private FrameLayout launcherRoot;
     private LauncherSurface launcherSurface;
-    private View pickerScrim;
-    private ScrollView pickerCard;
-    private LinearLayout pickerGrid;
     private ImageView bgPrev, bgCurr;
-    private PetalOverlay petalOverlay;
     private ValueAnimator bgAnimator;
     private int displayedBgChapter=-1;
     private boolean displayedBgFallback;
-    private TextView pickerBtnText, heroArcBadge, heroTitle, heroSub, heroStatusText;
-    private TextView startButton, pickButton, importButton, exportButton, diagButton;
-    private View pickerStatusDot, heroStatusDot;
     private AlertDialog launcherDialog;
     private boolean running, busy, ticking, tickPosted, destroyed;
     private long paintedSerial, lastTick, lastNotice;
@@ -179,23 +167,6 @@ public final class MainActivity extends Activity {
     private int movieCompletions;
 
     private int dp(int n) { return Math.round(n*getResources().getDisplayMetrics().density); }
-    private TextView label(String text,int sp,int color) {
-        TextView t=new TextView(this);
-        t.setText(text); t.setTextSize(sp); t.setTextColor(color); t.setGravity(Gravity.CENTER);
-        return t;
-    }
-    private GradientDrawable roundedBox(int fill,int radiusDp,int strokeColor,int strokeDp) {
-        GradientDrawable d=new GradientDrawable();
-        d.setColor(fill); d.setCornerRadius(dp(radiusDp));
-        if (strokeDp>0 && strokeColor!=0) d.setStroke(dp(strokeDp),strokeColor);
-        return d;
-    }
-    private GradientDrawable pillDot(int color) {
-        GradientDrawable d=new GradientDrawable();
-        d.setShape(GradientDrawable.OVAL);
-        d.setColor(color);
-        return d;
-    }
     private void applyEdgeToEdge() {
         if (Build.VERSION.SDK_INT>=28) {
             WindowManager.LayoutParams lp=getWindow().getAttributes();
@@ -234,14 +205,10 @@ public final class MainActivity extends Activity {
     }
     private void releaseLauncher() {
         if (bgAnimator!=null) { bgAnimator.cancel(); bgAnimator=null; }
-        if (petalOverlay!=null) { petalOverlay.setRunning(false); petalOverlay=null; }
         if (launcherSurface!=null) { launcherSurface.cancelAnimations(); }
         if (launcherDialog!=null) { launcherDialog.setOnDismissListener(null); launcherDialog.dismiss(); launcherDialog=null; }
-        launcherRoot=null; safeOverlay=null; launcherSurface=null; pickerScrim=null; pickerCard=null; pickerGrid=null;
+        launcherRoot=null; launcherSurface=null;
         bgPrev=null; bgCurr=null;
-        pickerBtnText=null; heroArcBadge=null; heroTitle=null; heroSub=null; heroStatusText=null;
-        startButton=null; pickButton=null; importButton=null; exportButton=null; diagButton=null;
-        pickerStatusDot=null; heroStatusDot=null;
         displayedBgChapter=-1; displayedBgFallback=false;
     }
     private void showLauncherDialog(AlertDialog dialog) {
@@ -262,7 +229,6 @@ public final class MainActivity extends Activity {
         locateMovieEnd(false);
         if (hostDialog!=null) { hostDialog.setOnDismissListener(null); hostDialog.dismiss(); hostDialog=null; }
         if (bgAnimator!=null) { bgAnimator.cancel(); bgAnimator=null; }
-        if (petalOverlay!=null) petalOverlay.setRunning(false);
         ++generation; running=busy=ticking=false; paintedSerial=0;
         ui=null; script=null; prompt=null; last=null; stage=null; stageFrame=null;
         awaitingTitle=false;
@@ -274,120 +240,6 @@ public final class MainActivity extends Activity {
             bridge=null; engineFrame=null; engineHold=0;
             if (old!=null) old.dispose();
         });
-    }
-    private static final class PetalOverlay extends View {
-        private static final int COUNT=16;
-        private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF oval=new RectF();
-        private final float[] x=new float[COUNT], y=new float[COUNT];
-        private final float[] vx=new float[COUNT], vy=new float[COUNT];
-        private final float[] size=new float[COUNT], angle=new float[COUNT];
-        private final float[] spin=new float[COUNT], phase=new float[COUNT];
-        private final int[] color=new int[COUNT];
-        private boolean initialized, attached, shouldRun, posted;
-        private long lastMs;
-        private final Runnable frame=() -> {
-            posted=false;
-            if (!shouldRun || !attached) return;
-            long now=SystemClock.uptimeMillis();
-            float dt=lastMs==0 ? 0.016f : Math.min(0.05f,Math.max(0f,(now-lastMs)/1000f));
-            lastMs=now;
-            advance(dt);
-            invalidate();
-            schedule();
-        };
-        PetalOverlay(android.content.Context context) {
-            super(context);
-            setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        }
-        void setRunning(boolean run) {
-            shouldRun=run;
-            if (!run) {
-                if (posted) { removeCallbacks(frame); posted=false; }
-                lastMs=0;
-            } else {
-                lastMs=0;
-                schedule();
-            }
-        }
-        private void schedule() {
-            if (!shouldRun || !attached || posted || getWidth()<=0 || getHeight()<=0) return;
-            posted=true;
-            postOnAnimation(frame);
-        }
-        private void seed(int w,int h) {
-            initialized=true;
-            long s=0x48494755L;
-            for (int i=0;i<COUNT;++i) {
-                s=s*6364136223846793005L+1442695040888963407L;
-                float r1=((s>>>33)&0xffff)/65535f;
-                s=s*6364136223846793005L+1442695040888963407L;
-                float r2=((s>>>33)&0xffff)/65535f;
-                s=s*6364136223846793005L+1442695040888963407L;
-                float r3=((s>>>33)&0xffff)/65535f;
-                x[i]=r1*w; y[i]=r2*h;
-                vx[i]=-(8f+r3*14f); vy[i]=14f+r1*16f;
-                size[i]=3.5f+r2*5.5f;
-                angle[i]=r3*360f;
-                spin[i]=(r1>0.5f ? 1f : -1f)*(18f+r2*32f);
-                phase[i]=r3*6.283f;
-                int alpha=Math.round(34+r2*48);
-                color[i]=(alpha<<24) | ((i%3==0) ? 0xfff0de : 0xf7dce0);
-            }
-        }
-        private void advance(float dt) {
-            int w=getWidth(), h=getHeight();
-            if (w<=0 || h<=0) return;
-            float density=getResources().getDisplayMetrics().density;
-            for (int i=0;i<COUNT;++i) {
-                phase[i]+=dt*(0.7f+(i%3)*0.2f);
-                x[i]+=(vx[i]+(float)Math.sin(phase[i])*10f)*density*dt;
-                y[i]+=vy[i]*density*dt;
-                angle[i]+=spin[i]*dt;
-                if (y[i]>h+24f*density || x[i]<-24f*density) {
-                    y[i]=-12f*density-(i*7f)%40f;
-                    x[i]=(0.22f+((i*37)%100)/100f*0.92f)*w;
-                }
-            }
-        }
-        @Override protected void onSizeChanged(int w,int h,int oldW,int oldH) {
-            if (w>0 && h>0 && !initialized) seed(w,h);
-            schedule();
-        }
-        @Override protected void onAttachedToWindow() {
-            super.onAttachedToWindow();
-            attached=true;
-            schedule();
-        }
-        @Override protected void onDetachedFromWindow() {
-            attached=false;
-            if (posted) { removeCallbacks(frame); posted=false; }
-            super.onDetachedFromWindow();
-        }
-        @Override protected void onDraw(Canvas canvas) {
-            if (!initialized) return;
-            float density=getResources().getDisplayMetrics().density;
-            for (int i=0;i<COUNT;++i) {
-                float r=size[i]*density;
-                paint.setColor(color[i]);
-                oval.set(-r,-r*0.52f,r,r*0.52f);
-                canvas.save();
-                canvas.translate(x[i],y[i]);
-                canvas.rotate(angle[i]);
-                canvas.drawOval(oval,paint);
-                canvas.restore();
-            }
-        }
-    }
-    private TextView frostedPillButton(String text,float textSizeSp,Runnable click) {
-        TextView b=new TextView(this);
-        b.setText(text); b.setTextSize(textSizeSp); b.setTextColor(0xfff2ece6); b.setGravity(Gravity.CENTER);
-        b.setSingleLine(true);
-        b.setPadding(dp(13),dp(8),dp(13),dp(8));
-        b.setMinHeight(dp(40));
-        b.setBackground(roundedBox(0xb3141c2b,10,0x48ffffff,1));
-        b.setOnClickListener(v -> click.run());
-        return b;
     }
     private void home(String note) {
         clearSession();
@@ -417,7 +269,6 @@ public final class MainActivity extends Activity {
         setContentView(launcherRoot);
         fullscreen();
         launcherRoot.requestApplyInsets();
-        if (active && petalOverlay!=null) petalOverlay.setRunning(true);
     }
 
     private final class LauncherSurface extends View {
@@ -876,14 +727,6 @@ public final class MainActivity extends Activity {
         displayedBgChapter=chapter;
         displayedBgFallback=fallback[0];
     }
-    private int statusColor(ChapterStatus st) {
-        switch (st) {
-            case READY: return STATUS_READY;
-            case VERIFYING: return STATUS_VERIFYING;
-            case ERROR: return STATUS_ERROR;
-            default: return STATUS_UNBOUND;
-        }
-    }
     private String shortStatusText(ChapterStatus st) {
         switch (st) {
             case READY: return "已就绪";
@@ -902,8 +745,6 @@ public final class MainActivity extends Activity {
         }
     }
     private void updateLauncherUi() { if (launcherSurface!=null) launcherSurface.invalidate(); }
-    private void rebuildPickerGrid() { if (launcherSurface!=null) launcherSurface.invalidate(); }
-    private void togglePicker() { if (launcherSurface!=null) setPickerVisible(!launcherSurface.drawerOpen); }
     private void setPickerVisible(boolean visible) { if (launcherSurface!=null) launcherSurface.startDrawer(visible); }
     private void selectChapter(int chapter) { int next=clampChapter(chapter); selectedChapter=next; launcherTransientNote=null; getPreferences(0).edit().putInt(PREF_SELECTED_CHAPTER,next).apply(); setPickerVisible(false); applyChapterBackground(next,true); updateLauncherUi(); }
     private void startSelectedChapter() {
@@ -2228,14 +2069,6 @@ public final class MainActivity extends Activity {
         link(u,w*.25f,y,w*.75f,y+52,"返回标题",() -> answer(Action.CLOSE_EXTRAS));
         return u;
     }
-    private static String fragmentBadgeLabel(int badge) {
-        switch (badge) {
-            case 1: return "已阅";
-            case 2: return "破损";
-            case 3: return "可修复";
-            default: return "未阅";
-        }
-    }
     private Interface fragmentsUi(float w) {
         ScriptRequest request=script;
         JSONArray list=request.fragments;
@@ -2572,7 +2405,6 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onPause() {
         active=false; forceAllowed=false;
-        if (petalOverlay!=null) petalOverlay.setRunning(false);
         if (bgAnimator!=null) { bgAnimator.cancel(); bgAnimator=null; }
         if (launcherSurface!=null) launcherSurface.cancelAnimations();
         Bridge b=bridge; if (b!=null) b.foreground(false);
@@ -2589,7 +2421,6 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume(); fullscreen(); active=true; resetClock();
-        if (!running && petalOverlay!=null) petalOverlay.setRunning(true);
         final int id=generation;
         worker.post(() -> {
             Bridge b=bridge;

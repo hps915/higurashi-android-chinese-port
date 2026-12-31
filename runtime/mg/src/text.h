@@ -38,10 +38,12 @@ public:
     void add(const std::string& nameJp, const std::string& textJp, const std::string& nameEn,
              const std::string& textEn, int mode, bool english, int speed, double now);
     void clear();
+    void appendPadding(const std::string& pad);
     void registerVoice(const HistoryVoice& voice) { nextVoices_.push_back(voice); }
     void restore(const std::string& j, const std::string& e, int mode) {
         jp = j; en = e; mode_ = mode; setTypeStartForRestore(true);
     }
+    const std::string& strippedEn() const { return strippedEn_; }
     bool typing(double now) const { return now < typeEnd_; }
     void finishTyping() { typeEnd_ = 0; }
     void retimeTyping(bool english, int speed, double now);
@@ -55,6 +57,8 @@ private:
     void pushHistory();
     int mode_ = LineNormal;
     int typedFrom_[2] = {0, 0}; // glyphs already shown before the current line [jp, en]
+    int glyphCounts_[2] = {0, 0}; // cached glyphs in [jp, en]
+    std::string strippedEn_;
     double typeStart_ = 0, typeEnd_ = 0;
     std::string pendingJp_, pendingEn_;
     HistoryVoiceBatch nextVoices_;

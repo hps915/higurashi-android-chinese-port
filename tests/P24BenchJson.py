@@ -670,6 +670,14 @@ public class TreeData {
 
     public File prepare() throws IOException { throw new IOException("bench: 不应调用 SAF prepare"); }
 
+    ChapterRegistry.Entry profile() { return ChapterRegistry.forChapter(1); }
+
+    String scriptWarning() { return ""; }
+
+    String variantLabel() { return ""; }
+
+    String runtimeDataId() { return profile().dataId; }
+
     public File uiAtlasCacheDirectory() {
         if (!cacheDirectory.isDirectory()) cacheDirectory.mkdirs();
         return cacheDirectory;

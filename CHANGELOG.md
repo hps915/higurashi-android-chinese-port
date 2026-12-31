@@ -4,6 +4,24 @@
 
 ---
 
+## `v0.2.15`（P2.15）
+
+- **Java 死代码清理与渐变复用**：
+  - 清理 `MainActivity.java` 遗留的 P2.6–P2.8 旧启动器死壳层（`PetalOverlay`、16 个未实例化视图字段、`frostedPillButton`、`roundedBox`、`pillDot`、`label`、`statusColor`、`rebuildPickerGrid`、`togglePicker`、`fragmentBadgeLabel` 及未使用常量与导入，净减 169 行）。
+  - 清理 `ScenePainter.java`（未使用 `ColorFilter hot`、`titleLink`）、`Bridge.java`（只写未读的 `frameConfig`）与 `ChapterRegistry.java`（`saveRoot()`、`forDataId()`）的死代码。
+  - 在 `ScenePainter.previewHighlight()` 复用 `LinearGradient`，消除章节预览与解题篇标题高亮按压时的逐帧 Shader 分配。
+- **C++ 核心精简与热路径优化**（不改动存档格式与 JNI ABI）：
+  - 移除 `runtime/mg/src/memory.cpp` 对 `<regex>` 的唯一依赖，替换为零分配 `std::string_view` 严格解析器。
+  - 将 `TextBox` 的 `glyphLength()` 改为单遍计数，缓存 `jp`/`en` 字形数与去标签 `strippedEn()`（经 `appendPadding()` 同步 `SetDrawingPointOfMessage` 填充），消除 `bridge.cpp` 每帧重复 `stripTags()`。
+  - 提取 `util.{h,cpp}` 的 `readFile()` / `writeFileAtomic()` 统一 `game.cpp` / `memory.cpp` / `save.cpp` 文件读写；合并 `setSkipping` / `setForceSkipping` 为 `setSkipFlag()`；提取 `selectArcArray()` 复用 `loadTips` / `loadChapterJump`；简化 `unlockedChapterBlock()` 等价分支并消除 `highest + 1` 溢出隐患；去除 `resolveWait()` 无用返回值、`extLen` 多余拷贝、无用 `#include` 与 `class Log;` 前置声明。
+- **测试桩与工具/文档卫生**：
+  - 修复 `return_title_host.py`、`force_hold_host.py`、`P24BenchJson.py` 缺失的 `TreeData` 桩方法（`variantLabel()`、`scriptWarning()`、`runtimeDataId()` 及 `profile()`），移除 `p25_bench.py` 的临时热补；补齐 `P24UiBridge.java` 的 6 参构造并移除 3 个宿主脚本的重复字符串替换补丁；为 `frame_bench.py` 补回 `chapter_profile`。
+  - 移除已失效且使用旧签名密钥的 `tools/android_build.py`；修正 `README.md` / `README.en.md` 中 Python 单元测试计数（`47` → `48`）及工作区根目录 `README.md` 版本与归档链接。
+- **发布身份**：版本 `0.2.15-p215`、`versionCode=15`，沿用包名与原签名证书，可直接覆盖升级 `v0.2.14` 及更早同证书版本；APK 不含游戏数据。
+- **验证范围**：见 `reports/P215-signed.md`；未做 Android 真机验证。
+
+---
+
 ## `v0.2.14`（P2.14）
 
 - **正文字号调节（默认 100%）**：在「设置 → 画面与操作」新增 `正文字号` 选项，支持 `小 90%` / `标准 100%` / `较大 115%` / `大 130%` 四档循环切换，同步作用于正文对话框与历史记录页；采用应用级 `SharedPreferences` 持久化，切换章节自动保留，不改动存档格式与 C++/JNI。

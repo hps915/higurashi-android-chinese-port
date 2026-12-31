@@ -6,7 +6,6 @@
 // "statement index" (pc) plus file name is what saves and the call stack store.
 #pragma once
 #include <map>
-#include <memory>
 #include <string>
 #include <vector>
 

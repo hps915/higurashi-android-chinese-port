@@ -1,16 +1,63 @@
 #include "memory.h"
+#include "util.h"
 
 #include <cctype>
 #include <climits>
-#include <filesystem>
-#include <fstream>
-#include <regex>
-#include <sstream>
-
-namespace fs = std::filesystem;
+#include <string_view>
 
 namespace mg {
 namespace {
+
+bool isAsciiAlpha(char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+}
+
+bool isIdentChar(char c) {
+    return isAsciiAlpha(c) || (c >= '0' && c <= '9') || c == '_';
+}
+
+bool isDayFlag(std::string_view name, char prefix) {
+    if (name.size() < 5 || name.front() != prefix || name.substr(name.size() - 3) != "Day")
+        return false;
+    for (size_t i = 1; i + 3 < name.size(); ++i)
+        if (!isAsciiAlpha(name[i])) return false;
+    return true;
+}
+
+void skipWs(std::string_view s, size_t& i) {
+    while (i < s.size() && std::isspace(static_cast<unsigned char>(s[i]))) ++i;
+}
+
+bool matchFlagTableEntry(std::string_view line, std::string_view& idOut, std::string_view& nameOut) {
+    size_t i = 0;
+    skipWs(line, i);
+    if (line.substr(i, 4) != "{id:") return false;
+    i += 4;
+    skipWs(line, i);
+    const size_t idStart = i;
+    while (i < line.size() && line[i] >= '0' && line[i] <= '9') ++i;
+    if (i == idStart) return false;
+    idOut = line.substr(idStart, i - idStart);
+    if (i >= line.size() || line[i] != ',') return false;
+    ++i;
+    skipWs(line, i);
+    if (line.substr(i, 5) != "name:") return false;
+    i += 5;
+    skipWs(line, i);
+    if (i >= line.size() || line[i] != '"') return false;
+    ++i;
+    const size_t nameStart = i;
+    while (i < line.size() && isIdentChar(line[i])) ++i;
+    if (i == nameStart || i >= line.size() || line[i] != '"') return false;
+    nameOut = line.substr(nameStart, i - nameStart);
+    ++i;
+    skipWs(line, i);
+    if (i >= line.size() || line[i] != '}') return false;
+    ++i;
+    if (i < line.size() && line[i] == ',') ++i;
+    skipWs(line, i);
+    return i == line.size();
+}
 
 void applyGlobalDefaults(const std::map<std::string, int>& ids, std::map<int, int>& global) {
     const std::pair<const char*, int> defaults[] = {
@@ -25,15 +72,6 @@ void applyGlobalDefaults(const std::map<std::string, int>& ids, std::map<int, in
         auto it = ids.find(d.first);
         if (it != ids.end()) global[it->second] = d.second;
     }
-}
-
-bool readTextFile(const std::string& path, std::string& out) {
-    std::ifstream f(fs::u8path(path), std::ios::binary);
-    if (!f) return false;
-    std::ostringstream ss;
-    ss << f.rdbuf();
-    out = ss.str();
-    return true;
 }
 
 } // namespace
@@ -75,7 +113,6 @@ Flags::Flags() {
 bool Flags::parseFlagTableText(const std::string& text,
                                std::vector<std::pair<std::string, int>>& out,
                                std::string& error) {
-    static const std::regex kEntry(R"RX(^\s*\{id:\s*(\d+),\s*name:\s*"([A-Za-z0-9_]+)"\s*\},?\s*$)RX");
     out.clear();
     error.clear();
     size_t pos = 0;
@@ -89,24 +126,22 @@ bool Flags::parseFlagTableText(const std::string& text,
     while (pos <= text.size()) {
         size_t end = text.find('\n', pos);
         if (end == std::string::npos) end = text.size();
-        std::string line = text.substr(pos, end - pos);
-        if (!line.empty() && line.back() == '\r') line.pop_back();
+        std::string_view line(text.data() + pos, end - pos);
+        if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
         ++lineNo;
 
         size_t first = 0;
-        while (first < line.size() && std::isspace(static_cast<unsigned char>(line[first]))) ++first;
+        skipWs(line, first);
         size_t last = line.size();
         while (last > first && std::isspace(static_cast<unsigned char>(line[last - 1]))) --last;
-        const std::string trimmed = line.substr(first, last - first);
+        const std::string_view trimmed = line.substr(first, last - first);
         if (!trimmed.empty() && trimmed != "[" && trimmed != "]") {
-            std::smatch match;
-            if (!std::regex_match(line, match, kEntry)) {
+            std::string_view idStr, name;
+            if (!matchFlagTableEntry(line, idStr, name)) {
                 error = "invalid flag table line " + std::to_string(lineNo);
                 out.clear();
                 return false;
             }
-            const std::string idStr = match[1].str();
-            const std::string name = match[2].str();
             long long parsed = 0;
             for (char c : idStr) {
                 parsed = parsed * 10 + (c - '0');
@@ -116,7 +151,7 @@ bool Flags::parseFlagTableText(const std::string& text,
                     return false;
                 }
             }
-            out.emplace_back(name, static_cast<int>(parsed));
+            out.emplace_back(std::string(name), static_cast<int>(parsed));
         }
         if (end == text.size()) break;
         pos = end + 1;
@@ -130,11 +165,11 @@ bool Flags::parseFlagTableText(const std::string& text,
 
 bool Flags::loadFlagTables(const std::string& localPath, const std::string& globalPath, std::string& error) {
     std::string localText, globalText;
-    if (localPath.empty() || !readTextFile(localPath, localText)) {
+    if (localPath.empty() || !readFile(localPath, localText)) {
         error = "cannot read localflags: " + localPath;
         return false;
     }
-    if (globalPath.empty() || !readTextFile(globalPath, globalText)) {
+    if (globalPath.empty() || !readFile(globalPath, globalText)) {
         error = "cannot read globalflags: " + globalPath;
         return false;
     }
@@ -160,8 +195,7 @@ int Flags::id(const std::string& name) {
     if (it != ids_.end()) return it->second;
     // Other chapters name their day counters after the arc (LWatanagashiDay, GTatarigoroshiDay...);
     // the engine keeps them at the same slots as Onikakushi's.
-    static const std::regex localDay("^L[A-Za-z]+Day$"), globalDay("^G[A-Za-z]+Day$");
-    int v = std::regex_match(name, localDay) ? 30 : std::regex_match(name, globalDay) ? 3 : nextId_++;
+    int v = isDayFlag(name, 'L') ? 30 : isDayFlag(name, 'G') ? 3 : nextId_++;
     ids_[name] = v;
     return v;
 }

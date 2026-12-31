@@ -120,7 +120,7 @@ static void testNameOnContinuation() {
     CHECK_EQ(t.en, std::string("<size=+4>Keiichi\n</size>\"Fine.\""));
     // SetDrawingPointOfMessage pads the window directly; that is not a page that has begun.
     t.clear();
-    t.jp = t.en = "\n";
+    t.appendPadding("\n");
     t.add("Rena", "\"Hi.\"", "Rena", "\"Hi.\"", mg::LineWaitForInput, true, kInstant, 3);
     CHECK_EQ(t.en, std::string("\n<size=+4>Rena\n</size>\"Hi.\""));
     // A restored page has begun too.

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.higurashi.aplus.lab" android:versionCode="14" android:versionName="0.2.14-p214">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.higurashi.aplus.lab" android:versionCode="15" android:versionName="0.2.15-p215">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <application android:label="寒蝉鸣泣之时" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:extractNativeLibs="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:debuggable="true">
         <activity android:name=".MainActivity" android:screenOrientation="sensorLandscape" android:configChanges="screenSize|orientation|keyboardHidden" android:exported="true">

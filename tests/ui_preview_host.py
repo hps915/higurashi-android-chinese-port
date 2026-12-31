@@ -119,13 +119,7 @@ public class Log {
                 raise SystemExit(f"{argv[0]} exited {result.returncode}. Full log: {out / 'run.log'}")
 
         stub_sources = helpers["write_shims"](generated, shims)
-        bridge_src = (TESTS / "P24UiBridge.java").read_text(encoding="utf8")
-        bridge_src = bridge_src.replace(
-            "Bridge(Context c,TreeData tree,File root,int checkpoint) { throw new AssertionError(\"unexpected startup\"); }",
-            "Bridge(Context c,TreeData tree,File root,int checkpoint) { throw new AssertionError(\"unexpected startup\"); }\n"
-            "    Bridge(Context c,TreeData tree,File root,int checkpoint,int chapter,String dataId) { throw new AssertionError(\"unexpected startup\"); }",
-        )
-        bridge = helpers["write"](generated, PACKAGE + "/Bridge", bridge_src)
+        bridge = helpers["write"](generated, PACKAGE + "/Bridge", (TESTS / "P24UiBridge.java").read_text(encoding="utf8"))
         javac = ("javac", "-J-Duser.language=en", "--release", "8", "-Xlint:-options", "-encoding", "UTF-8")
         command(*javac, "-cp", sdk, "-d", platform, *stub_sources)
         command(*javac, "-cp", sdk, "-d", classes, bridge,

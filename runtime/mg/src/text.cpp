@@ -49,18 +49,39 @@ std::string stripTags(const std::string& s) {
     return out;
 }
 
-// Like visibleLength(), without the line breaks: the renderer lays out no glyph for those, so
-// this is the number of glyphs in `s`.
+// Single-pass count of visible glyphs in `s` (tags and line breaks excluded).
 static int glyphLength(const std::string& s) {
-    int n = visibleLength(s);
+    int n = 0;
+    for (size_t i = 0; i < s.size();) {
+        if (s[i] == '<') {
+            size_t e = s.find('>', i);
+            if (e != std::string::npos) { i = e + 1; continue; }
+        }
+        const char ch = s[i++];
+        while (i < s.size() && isContinuationByte((unsigned char)s[i])) i++;
+        if (!isLineBreak(ch)) n++;
+    }
+    return n;
+}
+
+static void appendStripped(const std::string& s, std::string& out) {
     for (size_t i = 0; i < s.size(); i++) {
         if (s[i] == '<') {
             size_t e = s.find('>', i);
             if (e != std::string::npos) { i = e; continue; }
         }
-        if (isLineBreak(s[i])) n--;
+        out += s[i];
     }
-    return n;
+}
+
+static size_t skipLeadingTags(const std::string& s) {
+    size_t i = 0;
+    while (i < s.size() && s[i] == '<') {
+        size_t e = s.find('>', i);
+        if (e == std::string::npos) break;
+        i = e + 1;
+    }
+    return i;
 }
 
 static std::string applyNameFormat(const std::string& format, const std::string& name) {
@@ -95,18 +116,25 @@ static bool isBlankPage(const std::string& s) {
     return true;
 }
 
-// Whether the line `added` needs a space between it and the page `shown` so far, both without
-// tags. The space belongs between two Latin words only: Chinese or Japanese on either side of
+// Whether the line `addedRaw` needs a space between it and the stripped page `shown` so far.
+// The space belongs between two Latin words only: Chinese or Japanese on either side of
 // the joint never gets one, and a space the script supplies itself is not doubled.
-static bool needsSpace(const std::string& shown, const std::string& added) {
-    if (shown.empty() || added.empty()) return false;
+static bool needsSpace(const std::string& shown, const std::string& addedRaw) {
+    if (shown.empty() || addedRaw.empty()) return false;
     char last = shown.back();
     if (last != '.' && last != ',' && last != '!' && last != '?' && last != '"') return false;
-    size_t a = shown.size() - 1, b = 0;
-    while (a > 0 && shown[a] == '"') a--;                                  // closing quotes
-    while (b < added.size() && (added[b] == '"' || added[b] == '\'')) b++; // opening quotes
-    if (b >= added.size()) return false;
-    unsigned char before = (unsigned char)shown[a], after = (unsigned char)added[b];
+    size_t a = shown.size() - 1, b = skipLeadingTags(addedRaw);
+    while (a > 0 && shown[a] == '"') a--; // closing quotes
+    while (b < addedRaw.size()) {
+        if (addedRaw[b] == '<') {
+            size_t e = addedRaw.find('>', b);
+            if (e != std::string::npos) { b = e + 1; continue; }
+        }
+        if (addedRaw[b] == '"' || addedRaw[b] == '\'') b++; // opening quotes
+        else break;
+    }
+    if (b >= addedRaw.size()) return false;
+    unsigned char before = (unsigned char)shown[a], after = (unsigned char)addedRaw[b];
     return before < 0x80 && after >= 0x21 && after <= 0x7E;
 }
 
@@ -124,11 +152,16 @@ void TextBox::add(const std::string& nameJp, const std::string& textJp, const st
     bool pageStart = isBlankPage(jp) && isBlankPage(en);
     std::string addJp = (pageStart ? applyNameFormat(nameFormat, nameJp) : std::string()) + bodyJp;
     std::string addEn = (pageStart ? applyNameFormat(nameFormat, nameEn) : std::string()) + bodyEn;
-    if (needsSpace(stripTags(en), stripTags(bodyEn))) addEn = " " + addEn;
-    typedFrom_[0] = glyphLength(jp);
-    typedFrom_[1] = glyphLength(en);
+    if (needsSpace(strippedEn_, bodyEn)) addEn = " " + addEn;
+    typedFrom_[0] = glyphCounts_[0];
+    typedFrom_[1] = glyphCounts_[1];
+    const int addJpGlyphs = glyphLength(addJp);
+    const int addEnGlyphs = glyphLength(addEn);
     jp += addJp;
     en += addEn;
+    glyphCounts_[0] += addJpGlyphs;
+    glyphCounts_[1] += addEnGlyphs;
+    appendStripped(addEn, strippedEn_);
 
     // History, as TextHistory.RegisterLine keeps it. A line opening with a line break closes
     // the entry before it and brings no line break of its own; one that is a line break alone
@@ -147,7 +180,7 @@ void TextBox::add(const std::string& nameJp, const std::string& textJp, const st
     if (mode == LineNormal) pushHistory();
     mode_ = mode;
 
-    int chars = glyphLength(english ? addEn : addJp);
+    int chars = english ? addEnGlyphs : addJpGlyphs;
     typeStart_ = now;
     typeEnd_ = now + chars * glyphTime(english, speed);
 }
@@ -155,7 +188,7 @@ void TextBox::add(const std::string& nameJp, const std::string& textJp, const st
 void TextBox::retimeTyping(bool english, int speed, double now) {
     if (!typing(now)) return;
     const double progress = (now - typeStart_) / (typeEnd_ - typeStart_);
-    const int glyphs = glyphLength(english ? en : jp) - typedFrom_[english ? 1 : 0];
+    const int glyphs = glyphCounts_[english ? 1 : 0] - typedFrom_[english ? 1 : 0];
     const double duration = glyphs * glyphTime(english, speed);
     typeStart_ = now - progress * duration;
     typeEnd_ = typeStart_ + duration;
@@ -174,12 +207,24 @@ void TextBox::clear() {
     if (!pendingJp_.empty() || !pendingEn_.empty()) pushHistory();
     jp.clear();
     en.clear();
+    strippedEn_.clear();
+    glyphCounts_[0] = glyphCounts_[1] = 0;
     typedFrom_[0] = typedFrom_[1] = 0;
     typeEnd_ = 0;
 }
 
+void TextBox::appendPadding(const std::string& pad) {
+    if (pad.empty()) return;
+    const int glyphs = glyphLength(pad);
+    jp += pad;
+    en += pad;
+    glyphCounts_[0] += glyphs;
+    glyphCounts_[1] += glyphs;
+    appendStripped(pad, strippedEn_);
+}
+
 int TextBox::visibleChars(bool english, double now) const {
-    int total = glyphLength(english ? en : jp);
+    int total = glyphCounts_[english ? 1 : 0];
     if (now >= typeEnd_ || typeEnd_ <= typeStart_) return total;
     int from = typedFrom_[english ? 1 : 0];
     double f = (now - typeStart_) / (typeEnd_ - typeStart_);
@@ -187,8 +232,11 @@ int TextBox::visibleChars(bool english, double now) const {
 }
 
 void TextBox::setTypeStartForRestore(bool) {
-    typedFrom_[0] = glyphLength(jp);
-    typedFrom_[1] = glyphLength(en);
+    glyphCounts_[0] = glyphLength(jp);
+    glyphCounts_[1] = glyphLength(en);
+    strippedEn_ = stripTags(en);
+    typedFrom_[0] = glyphCounts_[0];
+    typedFrom_[1] = glyphCounts_[1];
     typeEnd_ = 0;
 }
 

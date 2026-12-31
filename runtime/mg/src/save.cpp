@@ -6,7 +6,6 @@ namespace fs = std::filesystem;
 #include <ctime>
 #include <fstream>
 #include <limits>
-#include <sstream>
 
 #include "game.h"
 #include "util.h"
@@ -284,11 +283,7 @@ bool Game::writeSave(const std::string& slot, Json j, const std::string& descrip
     std::error_code ec;
     fs::create_directories(fs::u8path(saveDir), ec);
     std::string path = saveDir + "/save_" + slot + ".json";
-    std::ofstream f(fs::u8path(path + ".tmp"), std::ios::binary | std::ios::trunc);
-    f << j.dump();
-    f.close();
-    if (f) fs::rename(fs::u8path(path + ".tmp"), fs::u8path(path), ec);
-    if (!f || ec) {
+    if (!writeFileAtomic(path, j.dump())) {
         MG_ERROR("Could not write %s", path.c_str());
         return false;
     }
@@ -350,12 +345,10 @@ SaveInfo Game::saveInfo(const std::string& slot) {
     SaveInfo info;
     info.slot = slot;
     if (saveDir.empty() || slot.empty()) return info;
-    std::ifstream f(fs::u8path(saveDir + "/save_" + slot + ".json"), std::ios::binary);
-    if (!f) return info;
-    std::stringstream ss;
-    ss << f.rdbuf();
+    std::string raw;
+    if (!readFile(saveDir + "/save_" + slot + ".json", raw)) return info;
     std::string error;
-    Json j = Json::parse(ss.str(), &error);
+    Json j = Json::parse(raw, &error);
     if (!error.empty() || !validSave(j)) return info;
     info.exists = true;
     const double time = j["time"].num();
@@ -367,12 +360,10 @@ SaveInfo Game::saveInfo(const std::string& slot) {
 
 bool Game::load(const std::string& slot) {
     if (saveDir.empty() || slot.empty()) return false;
-    std::ifstream f(fs::u8path(saveDir + "/save_" + slot + ".json"), std::ios::binary);
-    if (!f) return false;
-    std::stringstream ss;
-    ss << f.rdbuf();
+    std::string raw;
+    if (!readFile(saveDir + "/save_" + slot + ".json", raw)) return false;
     std::string err;
-    Json j = Json::parse(ss.str(), &err);
+    Json j = Json::parse(raw, &err);
     std::string file = j["file"].str("");
     if (!err.empty() || !validSave(j)) {
         MG_ERROR("Save %s is unreadable or from another game (%s)", slot.c_str(), err.c_str());

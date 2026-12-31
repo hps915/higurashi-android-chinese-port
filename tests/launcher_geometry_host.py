@@ -187,19 +187,14 @@ public class Log {
 
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
-    out = Path(tempfile.mkdtemp(prefix="p214-launcher-geo-", dir=build))
+    out = Path(tempfile.mkdtemp(prefix="p215-launcher-geo-", dir=build))
     bg1 = prepare_bg_png(ROOT / "android/res/drawable-nodpi/bg_ep01.webp", out / "bg_ep01.png")
     bg5 = prepare_bg_png(ROOT / "android/res/drawable-nodpi/bg_ep05.webp", out / "bg_ep05.png")
     sdk = ROOT / "local/android-tools/downloads/platform-35_r02/extracted/android-35/android.jar"
     prod = ROOT / "android/java" / PACKAGE
     classes, platform, generated = out / "classes", out / "shims", out / "shim-source"
     stub_sources = helpers["write_shims"](generated, shims)
-    bridge_src = (TESTS / "P24UiBridge.java").read_text(encoding="utf8").replace(
-        "Bridge(Context c,TreeData tree,File root,int checkpoint) { throw new AssertionError(\"unexpected startup\"); }",
-        "Bridge(Context c,TreeData tree,File root,int checkpoint) { throw new AssertionError(\"unexpected startup\"); }\n"
-        "    Bridge(Context c,TreeData tree,File root,int checkpoint,int chapter,String dataId) { throw new AssertionError(\"unexpected startup\"); }",
-    )
-    bridge = helpers["write"](generated, PACKAGE + "/Bridge", bridge_src)
+    bridge = helpers["write"](generated, PACKAGE + "/Bridge", (TESTS / "P24UiBridge.java").read_text(encoding="utf8"))
     javac = ("javac", "-J-Duser.language=en", "--release", "8", "-Xlint:-options", "-encoding", "UTF-8")
 
     def cmd(*argv):

@@ -29,7 +29,9 @@ final class ScenePainter {
     private final Paint crackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private LinearGradient headingGradient, settingGradient, pillGradient, pillActiveGradient;
     private float headingRight, settingLeft, settingRight, pillHeight;
-    private LinearGradient promptGradient;
+    private LinearGradient promptGradient, previewGradient;
+    private float previewLeft, previewRight;
+    private int previewColorLeft, previewColorRight;
     private final LabelKey labelProbe = new LabelKey();
     private final TitleKey titleProbe = new TitleKey();
     private final NineSliceKey nineSliceProbe = new NineSliceKey();
@@ -48,7 +50,6 @@ final class ScenePainter {
     private int nineSliceBytes, nineSliceScaleKey;
     private float nineSliceScale = 1f;
     private final HashMap<String, HashMap<String, Bitmap>> sprites = new HashMap<>();
-    private final ColorFilter hot = tint(290,235,205);
     private UiAtlas atlas;
     private static final int LABEL_CACHE_CAP=384, TIP_TITLE_CACHE_CAP=64;
     private static final int NINE_SLICE_MAX_ENTRIES=24, NINE_SLICE_MAX_BYTES=2*1024*1024, NINE_SLICE_MAX_ENTRY_BYTES=512*1024;
@@ -551,10 +552,6 @@ final class ScenePainter {
         c.restoreToCount(textPass);
     }
 
-    void titleLink(Interface ui,float center,float top,float bottom,String label,Runnable action) {
-        ui.entry(center-95.625f,top,center+95.625f,bottom,label,null,null,Decoration.LINK,false,action);
-    }
-
     private void gameInterface(Canvas c,Interface ui,float w,Entry pressed) {
         if (ui.style!=null) switch (ui.style) {
             case TITLE:
@@ -909,8 +906,14 @@ final class ScenePainter {
         } else drawPill(c,r,e.label,active,fg);
     }
     private void previewHighlight(Canvas c,RectF r,int left,int right) {
+        if (previewGradient==null || previewLeft!=r.left || previewRight!=r.right
+                || previewColorLeft!=left || previewColorRight!=right) {
+            previewLeft=r.left; previewRight=r.right;
+            previewColorLeft=left; previewColorRight=right;
+            previewGradient=new LinearGradient(r.left,0,r.right,0,left,right,Shader.TileMode.CLAMP);
+        }
         uiInk.setColor(Color.WHITE);
-        uiInk.setShader(new LinearGradient(r.left,0,r.right,0,left,right,Shader.TileMode.CLAMP));
+        uiInk.setShader(previewGradient);
         c.drawRect(r.left,r.top+4,r.right,r.bottom-4,uiInk);
         uiInk.setShader(null);
     }

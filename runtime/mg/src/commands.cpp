@@ -1,13 +1,25 @@
 // Script commands. Parameter orders follow the engine's signatures (see docs/higurashi-engine.md).
 // Times are milliseconds; a trailing bool "wait" makes the script block until animations end.
 #include <cstdlib>
-#include <sstream>
 
 #include "game.h"
 #include "util.h"
 
 namespace mg {
 namespace {
+
+void loadWindowLayout(WindowLayout& w, Game& g, const std::vector<Expr>& a) {
+    auto i = [&](size_t k) { return k < a.size() ? g.evalInt(a[k]) : 0; };
+    w.nameFormat = a.empty() ? std::string() : g.evalStr(a[0]);
+    w.x = i(1); w.y = i(2); w.w = i(3); w.h = i(4);
+    w.marginL = i(5); w.marginT = i(6); w.marginR = i(7); w.marginB = i(8);
+    w.fontId = i(9); w.charSpacing = i(10); w.lineSpacing = i(11); w.fontSize = i(12);
+}
+
+void fadeOutBgm(Game& g, int slot, double ms, bool wait) {
+    g.stopSlot(slot, ms);
+    if (wait) g.waitTime(ms);
+}
 
 struct A {
     Game& g;
@@ -132,7 +144,7 @@ const std::map<std::string, Handler>& buildTable() {
     t["SetDrawingPointOfMessage"] = CMD(
         std::string pad(std::max(0, a.i(1)), '\n');
         for (int k = 0; k < a.i(0); k++) pad += "\xE3\x80\x80"; // U+3000 ideographic space
-        if (!pad.empty()) { g.text.jp += pad; g.text.en += pad; });
+        if (!pad.empty()) g.text.appendPadding(pad));
     t["SetSpeedOfMessage"] = CMD(
         g.speedOverride = a.b(0) ? (int)std::clamp<long long>(50LL * a.i(1) / 100, 0, 100) : -1);
     t["SetNameFormat"] = CMD(g.adv_.nameFormat = a.s(0));
@@ -154,16 +166,9 @@ const std::map<std::string, Handler>& buildTable() {
     t["SetWindowMargins"] = CMD(
         WindowLayout& w = g.advMode() ? g.adv_ : g.nvl_;
         w.marginL = a.i(0); w.marginT = a.i(1); w.marginR = a.i(2); w.marginB = a.i(3));
-    auto layoutLoad = [](WindowLayout& w, A& a) {
-        w.nameFormat = a.s(0);
-        w.x = a.i(1); w.y = a.i(2); w.w = a.i(3); w.h = a.i(4);
-        w.marginL = a.i(5); w.marginT = a.i(6); w.marginR = a.i(7); w.marginB = a.i(8);
-        w.fontId = a.i(9); w.charSpacing = a.i(10); w.lineSpacing = a.i(11); w.fontSize = a.i(12);
-    };
-    static auto sLayoutLoad = layoutLoad;
-    t["ModADVModeSettingLoad"] = CMD(sLayoutLoad(g.adv_, a));
-    t["ModNVLModeSettingLoad"] = CMD(sLayoutLoad(g.nvl_, a));
-    t["ModNVLADVModeSettingLoad"] = CMD(sLayoutLoad(g.nvlInAdv_, a));
+    t["ModADVModeSettingLoad"] = CMD(loadWindowLayout(g.adv_, g, a.a));
+    t["ModNVLModeSettingLoad"] = CMD(loadWindowLayout(g.nvl_, g, a.a));
+    t["ModNVLADVModeSettingLoad"] = CMD(loadWindowLayout(g.nvlInAdv_, g, a.a));
     t["ModRyukishiModeSettingLoad"] = CMD();
     t["SetScreenAspect"] = CMD(
         float v = (float)std::atof(a.s(0).c_str());
@@ -204,18 +209,13 @@ const std::map<std::string, Handler>& buildTable() {
     t["PlayBGM"] = CMD(g.requestBgm(a.i(0), a.s(1), a.i(2), a.i(3)));
     t["ModPlayBGM"] = CMD(g.requestBgm(a.i(0), a.s(1), a.i(2), a.i(3), a.i(4)));
     t["StopBGM"] = CMD(int s = a.i(0); if (s >= 0 && s < kBgmCount) { g.forgetBgm(s); g.stopSlot(s); });
-    auto fadeOut = [](Game& g, int slot, double ms, bool wait) {
-        g.stopSlot(slot, ms);
-        if (wait) g.waitTime(ms);
-    };
-    static auto sFadeOut = fadeOut;
     t["FadeOutBGM"] = CMD(
         int s = a.i(0);
-        if (s >= 0 && s < kBgmCount) { g.forgetBgm(s); sFadeOut(g, s, a.ms(1), a.b(2)); }
+        if (s >= 0 && s < kBgmCount) { g.forgetBgm(s); fadeOutBgm(g, s, a.ms(1), a.b(2)); }
         else g.warnOnce("FadeOutBGM:" + std::to_string(s), fmt("FadeOutBGM slot %d out of range (ignored)", s)));
     t["ModFadeOutBGM"] = CMD(
         int s = a.i(0);
-        if (s >= 0 && s < kBgmCount && g.forgetBgm(s,a.i(3))) sFadeOut(g,s,a.ms(1),a.b(2)));
+        if (s >= 0 && s < kBgmCount && g.forgetBgm(s,a.i(3))) fadeOutBgm(g,s,a.ms(1),a.b(2)));
     t["FadeOutMultiBGM"] = CMD(
         for (int c = std::max(0, a.i(0)); c <= a.i(1) && c < kBgmCount; c++) {
             g.forgetBgm(c); g.stopSlot(c, a.ms(2));

@@ -300,7 +300,8 @@ private:
     void loadChapterJump(const std::string& path);
     void loadFragments(const std::string& path);
     void loadGlobals();
-    bool resolveWait();
+    void resolveWait();
+    void setSkipFlag(bool& flag, bool on);
     bool needsSceneTick() const {
         return !waitingForClick() || text.typing(now_) || skipping() || auto_ || scene.busy(now_) ||
             scene.shake.active;

@@ -720,7 +720,7 @@ final class Bridge {
         pause(true);
         for (Slot slot : slots) release(slot);
         trimImages();
-        lastScreen = null; lastFrame = null; frameConfig = null;
+        lastScreen = null; lastFrame = null;
         configKeys = EMPTY_KEYS; configValues = EMPTY_VALUES;
         visible.clear(); missingImages.clear(); warmRejected.clear();
         if (pointer != 0) {
@@ -749,8 +749,7 @@ final class Bridge {
     // Written only on the game looper; the diagnosis panel may read while it is busy.
     private volatile long syncImages, syncImageNanos, maxSyncImageNanos, warmedImages, deferredImages;
     private byte[] lastFrame;
-    // Only the game looper replaces this configuration. Screen consumers read its values.
-    private JSONObject frameConfig;
+    // Only the game looper updates these configuration arrays. Screen consumers read values.
     private String[] configKeys = EMPTY_KEYS;
     private Object[] configValues = EMPTY_VALUES;
     private Screen lastScreen;
@@ -1013,7 +1012,6 @@ final class Bridge {
         JSONObject j = new JSONObject(text(lastFrame));
         JSONObject updatedConfig = (JSONObject) j.remove("_config");
         if (updatedConfig != null) {
-            frameConfig = updatedConfig;
             ArrayList<String> keys = new ArrayList<>();
             ArrayList<Object> values = new ArrayList<>();
             for (Iterator<String> it = updatedConfig.keys(); it.hasNext();) {

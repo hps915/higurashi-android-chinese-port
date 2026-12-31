@@ -1,4 +1,4 @@
-"""P2.14 packaging contract: identity, output isolation and whitelist gates, exercised without building."""
+"""P2.15 packaging contract: identity, output isolation and whitelist gates, exercised without building."""
 import contextlib
 import importlib.util
 import io
@@ -17,8 +17,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 PACKAGE = 'org.higurashi.aplus.lab'
-VERSION_CODE = '14'
-VERSION_NAME = '0.2.14-p214'
+VERSION_CODE = '15'
+VERSION_NAME = '0.2.15-p215'
 APP_LABEL = '寒蝉鸣泣之时'
 APP_ICON = '@mipmap/ic_launcher'
 # Public digest of the original lab certificate (reports/P23-signed.md); not key material.
@@ -88,7 +88,7 @@ def fake_elf(align=16384, exports=JNI_METHODS, machine=183, *, symbol_override=N
 
 
 class ManifestIdentityTests(unittest.TestCase):
-    def test_p214_identity_keeps_package_sdk_and_adds_no_permission(self):
+    def test_p215_identity_keeps_package_sdk_and_adds_no_permission(self):
         root = manifest_root()
         self.assertEqual(root.get('package'), PACKAGE)
         self.assertEqual(root.get(ANDROID + 'versionCode'), VERSION_CODE)
@@ -108,11 +108,11 @@ class ManifestIdentityTests(unittest.TestCase):
 
 
 class OutputRoutingTests(unittest.TestCase):
-    def test_sample_publishes_only_p214_artifacts(self):
-        self.assertEqual(sample.OUT, ROOT / 'build/p214')
+    def test_sample_publishes_only_p215_artifacts(self):
+        self.assertEqual(sample.OUT, ROOT / 'build/p215')
         text = tool_text('sample')
-        self.assertRegex(text, r"work\s*/\s*'P214-signed\.md'")
-        self.assertRegex(text, r"ROOT\s*/\s*'reports/P214-signed\.md'")
+        self.assertRegex(text, r"work\s*/\s*'P215-signed\.md'")
+        self.assertRegex(text, r"ROOT\s*/\s*'reports/P215-signed\.md'")
         self.assertEqual(sample.KEY, ROOT / 'local/sample-signing/higu-lab.jks')  # path only; never opened here
         self.assertIn('ChapterRegistry', sample.JAVA_CLASSES)
         self.assertIn('SaveArchive', sample.JAVA_CLASSES)
@@ -120,9 +120,9 @@ class OutputRoutingTests(unittest.TestCase):
         self.assertIn("'compile'", text)
         self.assertNotRegex(text, HISTORICAL_APK_ROUTE)
 
-    def test_verify_apk_defaults_to_p214_with_the_original_certificate(self):
-        self.assertEqual(verify_apk.DEFAULT_APK, ROOT / 'build/p214/higu-debug.apk')
-        self.assertEqual(verify_apk.REPORT, ROOT / 'reports/P214-signed.md')
+    def test_verify_apk_defaults_to_p215_with_the_original_certificate(self):
+        self.assertEqual(verify_apk.DEFAULT_APK, ROOT / 'build/p215/higu-debug.apk')
+        self.assertEqual(verify_apk.REPORT, ROOT / 'reports/P215-signed.md')
         self.assertEqual(verify_apk.CERT_SHA256, CERT_SHA256)
         self.assertNotRegex(tool_text('verify_apk'), HISTORICAL_APK_ROUTE)
 
@@ -237,9 +237,9 @@ class VerifyApkBehaviourTests(unittest.TestCase):
     def verify(self, apk=None):
         return verify_apk.verify((apk or self.apk).resolve(), self.root / 'check_apk_layout.py')
 
-    def test_p214_apk_passes_every_gate_and_renders_the_p214_report(self):
+    def test_p215_apk_passes_every_gate_and_renders_the_p215_report(self):
         report = self.verify()
-        self.assertTrue(report.startswith('# P2.14 签后 APK 离线验收\n'), report[:80])
+        self.assertTrue(report.startswith('# P2.15 签后 APK 离线验收\n'), report[:80])
         self.assertIn(f"versionCode='{VERSION_CODE}' versionName='{VERSION_NAME}'", report)
         self.assertIn('`higu-debug.apk`，', report)
         self.assertIn('\nArchive: higu-debug.apk\n', report)
@@ -380,20 +380,20 @@ class VerifyApkBehaviourTests(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, 'Unexpected DEX class definition'):
                     self.verify()
         self.dump = self.dex_dump(classes + ['Bridge$1', 'MainActivity$Click', 'UiAtlasData$ImageSink'])
-        self.assertTrue(self.verify().startswith('# P2.14 签后 APK 离线验收'))
+        self.assertTrue(self.verify().startswith('# P2.15 签后 APK 离线验收'))
 
-    def test_dex_dump_uses_a_cleaned_p214_temporary_directory(self):
+    def test_dex_dump_uses_a_cleaned_p215_temporary_directory(self):
         self.verify()
         dexdump = [c for c in self.calls if 'dexdump.exe' in tool_names(c)]
         self.assertEqual(len(dexdump), 1)
-        self.assertIn('p214-dex-', str(dexdump[0][-1]))
-        self.assertEqual(list((self.root / 'build').glob('p214-dex-*')), [])
+        self.assertIn('p215-dex-', str(dexdump[0][-1]))
+        self.assertEqual(list((self.root / 'build').glob('p215-dex-*')), [])
 
     def run_main(self, argv, report):
         """Execute the tool's real __main__ block with verify() stubbed and sys.argv replaced."""
         source = tool_text('verify_apk')
         block = source[source.index("if __name__ == '__main__':"):]
-        stub = lambda apk, checker: '# P2.14 签后 APK 离线验收\n'
+        stub = lambda apk, checker: '# P2.15 签后 APK 离线验收\n'
         with mock.patch.object(verify_apk, 'REPORT', report), mock.patch.object(sys, 'argv', ['verify_apk.py', *argv]), \
                 mock.patch.object(verify_apk, 'verify', stub):
             namespace = dict(vars(verify_apk))
@@ -404,9 +404,9 @@ class VerifyApkBehaviourTests(unittest.TestCase):
         return out.getvalue()
 
     def test_check_only_prints_without_writing_and_the_default_writes_the_report(self):
-        report = self.root / 'reports' / 'P214-signed.md'
+        report = self.root / 'reports' / 'P215-signed.md'
         out = self.run_main(['--apk', str(self.apk), '--check-only'], report)
-        self.assertEqual(out, '# P2.14 签后 APK 离线验收\n')
+        self.assertEqual(out, '# P2.15 签后 APK 离线验收\n')
         self.assertFalse(report.exists())
         out = self.run_main(['--apk', str(self.apk)], report)
         self.assertEqual(report.read_text(encoding='utf8'), out)
@@ -425,7 +425,7 @@ class SampleOrchestrationTests(unittest.TestCase):
         self.key = self.root / 'keys' / 'not-a-real-key.jks'  # placeholder file; nothing reads it
         self.key.write_bytes(b'placeholder')
         self.calls = []
-        patcher = mock.patch.multiple(sample, ROOT=self.root, OUT=self.root / 'build/p214',
+        patcher = mock.patch.multiple(sample, ROOT=self.root, OUT=self.root / 'build/p215',
                                       ANDROID=self.root / 'local/android.jar', KEY=self.key,
                                       BT=self.root / 'local/bt', NDK=self.root / 'local/ndk', run=self.fake_run)
         patcher.start()
@@ -445,7 +445,7 @@ class SampleOrchestrationTests(unittest.TestCase):
         elif 'apksigner.jar' in names:
             Path(args[args.index('--out') + 1]).write_bytes(b'fake signed apk')
         elif 'verify_apk.py' in names:
-            stdout.write(b'# P2.14 signed report\n')
+            stdout.write(b'# P2.15 signed report\n')
         elif names[0] == 'javac':
             pass
         else:
@@ -457,13 +457,13 @@ class SampleOrchestrationTests(unittest.TestCase):
             sample.main()
         return out.getvalue()
 
-    def test_publishes_p214_apk_and_report_after_verification(self):
+    def test_publishes_p215_apk_and_report_after_verification(self):
         printed = self.run_main()
-        self.assertEqual(Path(printed.strip()), self.root / 'build/p214/higu-debug.apk')
-        self.assertEqual((self.root / 'build/p214/higu-debug.apk').read_bytes(), b'fake signed apk')
-        self.assertEqual((self.root / 'reports/P214-signed.md').read_bytes(), b'# P2.14 signed report\n')
-        self.assertEqual(sorted(p.name for p in (self.root / 'reports').iterdir()), ['P214-signed.md'])
-        self.assertEqual(sorted(p.name for p in (self.root / 'build').iterdir()), ['generated', 'p214'])
+        self.assertEqual(Path(printed.strip()), self.root / 'build/p215/higu-debug.apk')
+        self.assertEqual((self.root / 'build/p215/higu-debug.apk').read_bytes(), b'fake signed apk')
+        self.assertEqual((self.root / 'reports/P215-signed.md').read_bytes(), b'# P2.15 signed report\n')
+        self.assertEqual(sorted(p.name for p in (self.root / 'reports').iterdir()), ['P215-signed.md'])
+        self.assertEqual(sorted(p.name for p in (self.root / 'build').iterdir()), ['generated', 'p215'])
         verify = [i for i, c in enumerate(self.calls) if 'verify_apk.py' in tool_names(c)]
         sign = [i for i, c in enumerate(self.calls) if 'apksigner.jar' in tool_names(c)]
         self.assertEqual(len(verify), 1)
@@ -509,7 +509,7 @@ class SampleOrchestrationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'verification failed'):
                 self.run_main()
         self.assertEqual(sorted(p.name for p in (self.root / 'reports').iterdir()), [])
-        self.assertFalse((self.root / 'build/p214/higu-debug.apk').exists())
+        self.assertFalse((self.root / 'build/p215/higu-debug.apk').exists())
 
     def test_missing_original_key_stops_before_signing(self):
         self.key.unlink()

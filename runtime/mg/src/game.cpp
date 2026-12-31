@@ -6,7 +6,7 @@ namespace fs = std::filesystem;
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
-#include <sstream>
+#include <set>
 
 #include "mgfile.h"
 #include "util.h"
@@ -38,29 +38,6 @@ int Value::asInt() const {
     return 0;
 }
 
-static bool readFile(const std::string& path, std::string& out) {
-    std::ifstream f(fs::u8path(path), std::ios::binary);
-    if (!f) return false;
-    std::stringstream ss;
-    ss << f.rdbuf();
-    out = ss.str();
-    return true;
-}
-
-static bool writeFile(const std::string& path, const std::string& data) {
-    std::string tmp = path + ".tmp";
-    {
-        std::ofstream f(fs::u8path(tmp), std::ios::binary | std::ios::trunc);
-        if (!f) return false;
-        f << data;
-        f.close();
-        if (!f) return false;
-    }
-    std::error_code ec;
-    fs::rename(fs::u8path(tmp), fs::u8path(path), ec);
-    return !ec;
-}
-
 static std::string parentDir(const std::string& p) {
     std::string s = p;
     while (s.size() > 1 && s.back() == '/') s.pop_back();
@@ -90,14 +67,14 @@ bool Game::start(std::string& error) {
     std::string summary;
     for (auto& [dir, ext] : sources) {
         int loaded = 0;
-        std::string extLen = ext;
+        const std::string_view extView = ext;
         for (auto& f : assets.listFiles(dir)) {
-            if (f.size() <= extLen.size() || lower(f.substr(f.size() - extLen.size())) != ext) continue;
+            if (f.size() <= extView.size() || lower(f.substr(f.size() - extView.size())) != extView) continue;
             std::string src;
             if (!readFile(assets.find(std::string(dir) + "/" + f), src)) continue;
-            std::string name = lower(f.substr(0, f.size() - extLen.size()));
+            std::string name = lower(f.substr(0, f.size() - extView.size()));
             try {
-                scripts_[name] = extLen == ".mg" ? loadMg(name, src) : compileScript(name, src);
+                scripts_[name] = extView == ".mg" ? loadMg(name, src) : compileScript(name, src);
                 loaded++;
             } catch (const ParseError& e) {
                 errors.push_back(fmt("%s/%s: line %d: %s", dir, f.c_str(), e.line, e.message.c_str()));
@@ -199,6 +176,16 @@ bool Game::enter(std::string& error) {
     return true;
 }
 
+static const Json* selectArcArray(const Json& root, Flags& flags) {
+    if (root.type() == Json::Array) return &root;
+    if (root.type() == Json::Object) {
+        const std::string arcKey = flags.known("LConsoleArc") ? std::to_string(flags.getLocal("LConsoleArc")) : "0";
+        if (root.has(arcKey)) return &root[arcKey];
+        if (root.has("0")) return &root["0"];
+    }
+    return nullptr;
+}
+
 void Game::loadTips(const std::string& path) {
     tips.clear();
     std::string src;
@@ -206,8 +193,8 @@ void Game::loadTips(const std::string& path) {
     std::string err;
     Json j = Json::parse(src, &err);
     if (!err.empty()) { MG_WARN("tips: %s", err.c_str()); return; }
-    auto appendList = [&](const Json& list) {
-        for (const auto& t : list.items()) {
+    if (const Json* list = selectArcArray(j, flags)) {
+        for (const auto& t : list->items()) {
             Tip tip;
             tip.id = t["Id"].integer();
             tip.script = lower(t["Script"].str(""));
@@ -216,13 +203,6 @@ void Game::loadTips(const std::string& path) {
             tip.unlockChapter = t["UnlockChapter"].integer();
             tips.push_back(tip);
         }
-    };
-    const std::string arcKey = flags.known("LConsoleArc") ? std::to_string(flags.getLocal("LConsoleArc")) : "0";
-    if (j.type() == Json::Array) {
-        appendList(j);
-    } else if (j.type() == Json::Object) {
-        if (j.has(arcKey)) appendList(j[arcKey]);
-        else if (j.has("0")) appendList(j["0"]);
     }
     MG_INFO("Loaded %zu tips from %s", tips.size(), path.c_str());
 }
@@ -233,8 +213,8 @@ void Game::loadChapterJump(const std::string& path) {
     std::string err;
     Json j = Json::parse(src, &err);
     if (!err.empty()) { MG_WARN("chapterjump.json: %s", err.c_str()); return; }
-    auto appendList = [&](const Json& list) {
-        for (const auto& item : list.items()) {
+    if (const Json* list = selectArcArray(j, flags)) {
+        for (const auto& item : list->items()) {
             ChapterBlock block;
             block.blockName = item["BlockName"].str("");
             block.chapterNumber = item["ChapterNumber"].integer();
@@ -243,13 +223,6 @@ void Game::loadChapterJump(const std::string& path) {
             if (!block.blockName.empty() && block.chapterNumber > 0)
                 chapterBlocks.push_back(std::move(block));
         }
-    };
-    const std::string arcKey = flags.known("LConsoleArc") ? std::to_string(flags.getLocal("LConsoleArc")) : "0";
-    if (j.type() == Json::Array) {
-        appendList(j);
-    } else if (j.type() == Json::Object) {
-        if (j.has(arcKey)) appendList(j[arcKey]);
-        else if (j.has("0")) appendList(j["0"]);
     }
     MG_INFO("Loaded %zu chapter jump entries", chapterBlocks.size());
 }
@@ -383,7 +356,7 @@ bool Game::saveGlobals() {
     }
     j.set("profile", dataId_);
     j.set("read", std::move(read));
-    if (!writeFile(saveDir + "/global.json", j.dump())) {
+    if (!writeFileAtomic(saveDir + "/global.json", j.dump())) {
         saveDirReady_ = false;
         saveDirCreated_.clear();
         return false;
@@ -405,10 +378,10 @@ bool Game::canStartSkipping() const {
         wait_ != Wait::Ui && wait_ != Wait::Ended;
 }
 
-void Game::setSkipping(bool on) {
+void Game::setSkipFlag(bool& flag, bool on) {
     const bool wasSkipping = skipping();
-    skipping_ = on && canStartSkipping();
-    if (!wasSkipping && skipping_) {
+    flag = on && canStartSkipping();
+    if (!wasSkipping && flag) {
         pendingVoiceCut_.reset();
         setAuto(false);
         const int lastSlot = profile_.voiceSlotProtection && voiceOwnsAliasSlot_ ? kVoiceAliasSlot : kSeBase - 1;
@@ -416,16 +389,8 @@ void Game::setSkipping(bool on) {
     }
 }
 
-void Game::setForceSkipping(bool on) {
-    const bool wasSkipping = skipping();
-    forceSkip_ = on && canStartSkipping();
-    if (!wasSkipping && forceSkip_) {
-        pendingVoiceCut_.reset();
-        setAuto(false);
-        const int lastSlot = profile_.voiceSlotProtection && voiceOwnsAliasSlot_ ? kVoiceAliasSlot : kSeBase - 1;
-        for (int slot = kVoiceBase; slot <= lastSlot; ++slot) stopSlot(slot);
-    }
-}
+void Game::setSkipping(bool on) { setSkipFlag(skipping_, on); }
+void Game::setForceSkipping(bool on) { setSkipFlag(forceSkip_, on); }
 
 void Game::setAuto(bool on) {
     auto_ = on && inputEnabled && !historyReplayOpen_ && wait_ != Wait::Ui && wait_ != Wait::Ended;
@@ -497,7 +462,7 @@ void Game::update(double dtMs) {
     }
 }
 
-bool Game::resolveWait() {
+void Game::resolveWait() {
     switch (wait_) {
     case Wait::Time: if (now_ >= waitUntil_) wait_ = Wait::None; break;
     case Wait::Typing: if (!text.typing(now_)) wait_ = Wait::None; break;
@@ -519,7 +484,6 @@ bool Game::resolveWait() {
         break;
     default: break;
     }
-    return wait_ == Wait::None;
 }
 
 void Game::click() {
@@ -733,9 +697,7 @@ const ChapterBlock* Game::unlockedChapterBlock(int number) {
     if (highest <= 0) return nullptr;
     for (const auto& block : chapterBlocks) {
         if (block.chapterNumber != number) continue;
-        const bool unlocked = profile_.hasChapterJumpJson
-            ? (flags.getGlobal("GFlag_GameClear") != 0 || highest + 1 >= block.chapterNumber)
-            : (block.chapterNumber - 1 <= highest || flags.getGlobal("GFlag_GameClear") != 0);
+        const bool unlocked = flags.getGlobal("GFlag_GameClear") != 0 || block.chapterNumber - 1 <= highest;
         if (!unlocked) return nullptr;
         return hasBlock("flow", block.blockName) ? &block : nullptr;
     }

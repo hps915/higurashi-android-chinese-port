@@ -78,10 +78,6 @@ def frame_bench_mod():
 def stubs(audio_prepare_ms):
     fb = frame_bench_mod()
     merged = fb.stubs()
-    key = PACKAGE + '/TreeData'
-    merged[key] = merged[key].replace('public class TreeData {',
-        'public class TreeData {' + chr(10) +
-        '    ChapterRegistry.Entry profile() { return ChapterRegistry.forChapter(1); }', 1)
     if audio_prepare_ms > 0:
         mp = merged['android/media/MediaPlayer']
         old = 'lane.post(() -> {\n                if (released || state != State.PREPARING) return;'

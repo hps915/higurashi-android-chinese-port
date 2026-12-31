@@ -414,7 +414,7 @@ struct Host {
         out.set("lipSync",g.lipSyncEnabled());
         out.set("ended",g.ended());
         out.set("idle",g.waitingForClick() && !g.text.typing(g.now()));
-        out.set("text",stripTags(g.text.en));
+        out.set("text",g.text.strippedEn());
         out.set("visible",g.text.visibleChars(true,g.now()));
         const double now = g.now();
         const double window = g.scene.windowAlpha.at(now);

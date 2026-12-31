@@ -6,8 +6,6 @@
 
 namespace mg {
 
-class Log;
-
 class Flags {
 public:
     Flags();

@@ -16,6 +16,7 @@ final class Bridge {
     boolean closeMouth;
     Bridge(Bitmap title) { this.title=title; }
     Bridge(Context c,TreeData tree,File root,int checkpoint) { throw new AssertionError("unexpected startup"); }
+    Bridge(Context c,TreeData tree,File root,int checkpoint,int chapter,String dataId) { throw new AssertionError("unexpected startup"); }
     String imageDiagnostics() { return ""; }
     static final class Screen {
         final JSONObject json;
