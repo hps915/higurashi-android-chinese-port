@@ -4,11 +4,9 @@
 """
 import argparse
 from pathlib import Path
-import shutil
 import hashlib
 import json
 import subprocess
-import sys
 import warnings
 from zipfile import ZipFile, ZIP_DEFLATED
 
