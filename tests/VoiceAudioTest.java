@@ -672,7 +672,8 @@ final class VoiceAudioTest {
         NativeProbe.warm = true;
         Object previous = step(22, 0);
         java.util.concurrent.Future<?> task = (java.util.concurrent.Future<?>) tasks.get("content://test/warm.png");
-        check(task != null && await(task::isDone, 1000) && ContentResolver.warmOpens == 2 &&
+        int expectedOpens = android.os.Build.VERSION.SDK_INT >= 28 ? 1 : 2;
+        check(task != null && await(task::isDone, 1000) && ContentResolver.warmOpens == expectedOpens &&
                 ContentResolver.warmThread != Thread.currentThread(), "预热须在独立线程验证尺寸并完成解码");
         check(((Object[]) previous.getClass().getDeclaredField("bitmaps").get(previous)).length == 0,
                 "预热结果不能提前进入旧画面");
@@ -680,10 +681,11 @@ final class VoiceAudioTest {
         NativeProbe.useWarm = true;
         Object current = step(1, 0);
         Object[] bitmaps = (Object[]) current.getClass().getDeclaredField("bitmaps").get(current);
-        check(bitmaps.length == 1 && bitmaps[0] != null && ContentResolver.warmOpens == 2 && tasks.isEmpty(),
+        check(bitmaps.length == 1 && bitmaps[0] != null && ContentResolver.warmOpens == expectedOpens && tasks.isEmpty(),
                 "显示已预热的 URI 时不得重新读盘");
 
         fresh();
+        expectedOpens = android.os.Build.VERSION.SDK_INT >= 28 ? 1 : 2;
         tasks = (java.util.Map<?,?>) field.get(bridge);
         NativeProbe.warm = true;
         step(22, 0);
@@ -694,7 +696,7 @@ final class VoiceAudioTest {
         check(tasks.isEmpty(), "已完成的预热应移交给有容量上限的后台图像缓存");
         NativeProbe.useWarm = true;
         step(1, 0);
-        check(ContentResolver.warmOpens == 2 && ContentResolver.warmThread != Thread.currentThread(),
+        check(ContentResolver.warmOpens == expectedOpens && ContentResolver.warmThread != Thread.currentThread(),
                 "已完成的预热在换场后仍可从缓存取用，无须同步重新解码");
     }
 }

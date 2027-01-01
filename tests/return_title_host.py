@@ -217,11 +217,14 @@ final class Bridge implements AutoCloseable {
     Bridge(Context c,TreeData tree,File root,int checkpoint) { throw new AssertionError("unexpected Android startup"); }
     Bridge(Context c,TreeData tree,File root,int checkpoint,int chapter,String dataId) { throw new AssertionError("unexpected Android startup"); }
     String imageDiagnostics() { return ""; }
+    void trimImages() { }
+    void setDisplayHeight(int px) { }
     static final class Screen {
         final JSONObject json;
         final boolean deferred=false;
         final Bitmap skin=null,mask=null,titleArt=null,menuSkin=null;
         final Bitmap[] bitmaps=new Bitmap[0],previous=new Bitmap[0],masks=new Bitmap[0];
+        final int[] bitmapW=new int[0],bitmapH=new int[0],prevW=new int[0],prevH=new int[0];
         Screen(JSONObject json) { this.json=json; }
     }
     Screen step(int op,int value) throws Exception {
@@ -408,6 +411,7 @@ class TreeData {
 final class UiAtlas {
     static UiAtlas chineseEp08(UiAtlas own,UiAtlas donor) { return own; }
     static UiAtlas load(TreeData t) { throw new AssertionError("unexpected atlas preparation"); }
+    static boolean verifyCache(TreeData t) { throw new AssertionError("unexpected atlas verification"); }
     android.graphics.Bitmap get(String group,String name) { throw new AssertionError("unexpected atlas lookup"); }
 }'''))
         command('javac', '-J-Dfile.encoding=UTF-8', '--release', '8', '-encoding', 'UTF-8', '-cp', sdk, '-d', classes, *inputs,

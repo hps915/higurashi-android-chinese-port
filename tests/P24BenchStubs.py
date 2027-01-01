@@ -518,8 +518,6 @@ public class Resources {
     public static class Theme { }
     public int getIdentifier(String name,String type,String pkg) { return 0; }
     public android.graphics.drawable.Drawable getDrawable(int id,Theme theme) { return null; }
-    public int getIdentifier(String name,String type,String pkg) { return 0; }
-    public android.graphics.drawable.Drawable getDrawable(int id,Theme theme) { return null; }
     public android.util.DisplayMetrics getDisplayMetrics() { return new android.util.DisplayMetrics(); }
     public float getDimension(int id) { return 0; }
     public int getDimensionPixelSize(int id) { return 0; }
@@ -626,6 +624,7 @@ public class Activity extends Context {
     protected void onResume() { }
     protected void onPause() { }
     protected void onStop() { }
+    public void onTrimMemory(int level) { }
     protected void onDestroy() { }
     public void runOnUiThread(Runnable job) { new android.os.Handler(android.os.Looper.getMainLooper()).post(job); }
     public android.view.Window getWindow() { return new android.view.Window(); }
@@ -1266,7 +1265,7 @@ public final class BitmapFactory {
         try {
             InputStream buffered = in.markSupported() ? in : new BufferedInputStream(in, 1 << 16);
             int width, height;
-            if (bench.Hooks.realDecode) {
+            if (bench.Hooks.realDecode && !(opts != null && opts.inJustDecodeBounds)) {
                 BufferedImage image = ImageIO.read(buffered);
                 if (image == null) { failures++; return null; }
                 width = image.getWidth();
@@ -1608,7 +1607,7 @@ STUBS['android/animation/Animator'] = r'''package android.animation;
 public class Animator {
     public interface AnimatorListener { void onAnimationStart(Animator a); void onAnimationEnd(Animator a); void onAnimationCancel(Animator a); void onAnimationRepeat(Animator a); }
     public void addListener(AnimatorListener listener) { }
-    public void setDuration(long duration) { }
+    public Animator setDuration(long duration) { return this; }
     public void cancel() { }
     public void start() { }
 }'''
@@ -1625,11 +1624,16 @@ public class ValueAnimator extends Animator {
     private float value;
     public static ValueAnimator ofFloat(float... values) { ValueAnimator a=new ValueAnimator(); a.value=values.length==0?0:values[values.length-1]; return a; }
     public Object getAnimatedValue() { return value; }
-    public void setInterpolator(android.view.animation.DecelerateInterpolator i) { }
+    public ValueAnimator setDuration(long duration) { return this; }
+    public void setInterpolator(android.animation.TimeInterpolator i) { }
     public void addUpdateListener(AnimatorUpdateListener l) { }
 }'''
+STUBS['android/animation/TimeInterpolator'] = r'''package android.animation;
+public interface TimeInterpolator { float getInterpolation(float input); }'''
 STUBS['android/view/animation/DecelerateInterpolator'] = r'''package android.view.animation;
-public class DecelerateInterpolator { }'''
+public class DecelerateInterpolator implements android.animation.TimeInterpolator {
+    public float getInterpolation(float input) { return input; }
+}'''
 
 STUBS['android/graphics/Canvas'] = r'''package android.graphics;
 

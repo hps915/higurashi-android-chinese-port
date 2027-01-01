@@ -63,17 +63,17 @@ python -I -B -X utf8 tools/sample.py
 ```
 
 构建并通过签后离线检查后，输出：
-- 已签名 APK：`build/p215/higu-debug.apk`（对外交付文件名：`Higurashi-Android-v0.2.15-arm64.apk`）
-- 签后离线验收报告：`reports/P215-signed.md`
+- 已签名 APK：`build/p216/higu-debug.apk`（对外交付文件名：`Higurashi-Android-v0.2.16-arm64.apk`）
+- 签后离线验收报告：`reports/P216-signed.md`
 
-`v0.2.15` 的升级身份为 `org.higurashi.aplus.lab` / `versionCode=15` / `versionName=0.2.15-p215`。覆盖安装同系列旧版必须沿用原发布证书（SHA-256：`bc5f39298e023e2e7b8ab9ab65cfbfbbc1b1ea848b6e35e3590d7a4ff0570edc`）。交付时只复制或重命名已签名并校验的 APK，不修改文件字节。APK 不包含游戏数据或整合包；这些数据仅用于独立的运行时验证。
+`v0.2.16` 的升级身份为 `org.higurashi.aplus.lab` / `versionCode=16` / `versionName=0.2.16-p216`。覆盖安装同系列旧版必须沿用原发布证书（SHA-256：`bc5f39298e023e2e7b8ab9ab65cfbfbbc1b1ea848b6e35e3590d7a4ff0570edc`）。交付时只复制或重命名已签名并校验的 APK，不修改文件字节。APK 不包含游戏数据或整合包；这些数据仅用于独立的运行时验证。
 
 ### 4. 独立离线校验已生成的 APK
 
 检查清单包含：包名/版本/权限、16 KiB zipalign 与 ARM64 ELF LOAD 对齐、JNI 动态导出符号、DEX 类白名单、APK 条目白名单、原发布证书、v2/v3 签名与全包 ZIP CRC：
 
 ```powershell
-python -I -B -X utf8 tools/verify_apk.py --apk build/p215/higu-debug.apk --check-only
+python -I -B -X utf8 tools/verify_apk.py --apk build/p216/higu-debug.apk --check-only
 ```
 
 离线验签不安装 APK，不能替代 Android 真机上的安装、覆盖升级、目录授权和存读档回归。

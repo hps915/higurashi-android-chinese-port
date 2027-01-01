@@ -4,6 +4,29 @@
 
 ---
 
+## `v0.2.16`（P2.16）
+
+- **启动器并发隔离与内存优化**（`MainActivity.java` / `UiAtlas.java` / `TreeData.java`）：
+  - 新增低优先级 `HiguScan` 后台线程负责章节目录扫描与校验，避免启动页切换章节与主运行线程 `HiguRuntime` 抢占 CPU；`HiguRuntime` 提升至 `MAX_PRIORITY - 1`。
+  - 新增 `UiAtlas.verifyCache()`（按章节分锁）与 `chapterBgResCache` 资源 ID 缓存，仅对当前选中章节（及 Ep08 所需解题篇供体）即时解码图集，并在进入游戏时释放其它章节图集位图；缓存 `LauncherSurface.computeLayout()` 布局计算。
+  - 优化 `TreeData.resolve()` 路径分段，消除 `String.split("/")` 正则与数组分配。
+- **C++ 核心与 JNI 帧序列化极限优化**（`runtime/mg/src/` / `android/jni/bridge.cpp`）：
+  - `commandTable()` 与 `Flags::ids_` 改为 `std::unordered_map`（配合 `std::string_view` 与 `tryGetLocal()`），`mgfile.cpp` 编译跳转解析改为连续 `vector` + `lower_bound`，`assets.cpp` 去 `<sstream>` 并复用查找缓冲，`game.cpp` 缓存当前脚本/已读集合并将 `saveGlobals()` 改为流式 JSON 拼接。
+  - `json.{h,cpp}` 增加零分配整数写入与批量分段转义；`runScript()` 单批步进上限提至 `512`。
+  - `bridge.cpp` 预读逻辑支持只读穿透 `if (GetGlobalFlag(GADVMode/GLanguage/GCensor/GHideCG))` 前向分支，解决切镜/立绘预热盲区；强制快进期间在 `Host::Audio::send` 跳过一次性非循环 SE/Voice IPC 抖动（保留 BGM 与循环环境音）。
+- **图像解码与 `LruCache` 调度极限优化**（`Bridge.java` / `ScenePainter.java` / `MainActivity.java`）：
+  - API 28+ 启用 `ImageDecoder`（`ALLOCATOR_SOFTWARE`）单次打开解码（API 26–27 保留 `BitmapFactory` 双通回退）；超屏高横版背景/CG 按 `displayHeight` 等比降采样；`MAX_TEXTURE_DIM=4096` 兜底 `Ep03–Ep08` 超高演职表；`WARM_BYTES` 提至 `28 MiB`（覆盖 `Ep06 fight6.png` `2560×2716`）。
+  - 对纯色图 `white/black/red/alphaimage.png` 做像素校验后无损折叠为 `1×1`（原各 `7.91 MiB`），通过 `origDims` 与 `ScenePainter.layer()` 保持原始绘制边界与锚点不变。
+  - 新增 `demandPin` 固定强快进帧依赖直至提交 `visible`，彻底消除 `onik_000 pc=365` 的 `LruCache` 驱逐抖动与 10 秒假死；新增 `speculativeEvicted` 冷却表与 3/4 缓存预算统计。
+- **验证与模拟器实测**：
+  - 宿主机 11 项回归全部通过（`unittest 48/48`、`host.py`、`media_host.py 27/27 (196/196)`、`storage_host.py`、`launcher_geometry_host.py 519`、`ui_preview_host.py 1864`、`save_archive_host.py 100`、`return_title_host.py 466`、`force_hold_host.py 134`、`ui_atlas_all_host.py` 八章冷热图集、`verify_apk.py`）。同步修复 `VoiceAudioTest.java` 在 `fresh()` 翻转 `SDK_INT` 后未重算 `expectedOpens` 的测试缺陷。
+  - Android 15（API 35）x86_64 模拟器经 `libndk_translation` 直接实测原版 `arm64-v8a` APK（**非真机**）：18 秒三指强制快进（`onik_000 → onik_001`）`MediaProvider` 底层打开 `597 → 21` 次、快进保留画面 `729 → 11` 帧、同步解码平均/峰值 `93.9/841.5 → 30.5/80.7 ms`、总渲染帧数 `306 → 957`、Janky frames `3.27% → 0.84%`、`99th 36 → 26 ms`、最大 `drawIntervalMs 10067.63 → 1250.25 ms`；正常对话 `legacy jank 0.00%`（`99th = 19 ms`）。启动/SAF/OP 视频/快进/对话/历史/菜单/设置/字号 130%/跨版本存读档/后台恢复/返回标题均正常。
+  - **Android 15 提示**：向 `/sdcard/Download/HigurashiEp0X_Data` 拷入大量小文件后，`ModernMediaScanner` 可能占用 `MediaProvider` 锁导致 SAF 挂起，建议先放 `.nomedia`。
+- **发布身份**：版本 `0.2.16-p216`、`versionCode=16`，沿用包名 `org.higurashi.aplus.lab` 与原签名证书（`bc5f3929...`），`0` 权限、16 KiB 对齐、`debuggable="true"`，可直接覆盖升级 `v0.2.15` 及更早同证书版本；APK 不含游戏数据。
+- **验证范围**：见 `reports/P216-signed.md`；已完成宿主机与 Android 15 模拟器实测，**未做 ARM64 真机验证**。
+
+---
+
 ## `v0.2.15`（P2.15）
 
 - **Java 死代码清理与渐变复用**：

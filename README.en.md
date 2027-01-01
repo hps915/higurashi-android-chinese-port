@@ -29,11 +29,11 @@
 
 See the **[Releases page](https://github.com/hps915/higurashi-android-chinese-port/releases)** for published APKs.
 
-- **`v0.2.15` APK filename**: `Higurashi-Android-v0.2.15-arm64.apk`
+- **`v0.2.16` APK filename**: `Higurashi-Android-v0.2.16-arm64.apk`
 - **Requirements**: Android 8.0 (API 26) or newer, **64-bit (`arm64-v8a`)**
 - **Permissions**: **No sensitive or all-files storage permission required** (uses Android's system Storage Access Framework / SAF for read-only folder access only)
-- **Upgrading**: `v0.2.15` keeps the package name `org.higurashi.aplus.lab` and original signing certificate, and raises `versionCode` to `15`. To upgrade from `v0.2.14` or an earlier build with the same package and signature, export a save backup first, then install over the existing app. Do not uninstall or clear app data if you want to keep your saves and folder grants.
-- **Validation scope**: `v0.2.15` is a low-risk cleanup and hot-path optimization release (removes legacy launcher dead code, drops C++ `<regex>`, caches stripped `TextBox` text and glyph counts with single-pass counting, reuses the `previewHighlight` gradient, deduplicates C++ file I/O and skip helpers, repairs 4 drifted host test stubs, and removes obsolete `tools/android_build.py`). No feature changes, save format changes, or JNI ABI changes. The APK and host regressions passed offline verification; it has not been tested on an Android device.
+- **Upgrading**: `v0.2.16` keeps the package name `org.higurashi.aplus.lab` and original signing certificate, and raises `versionCode` to `16`. To upgrade from `v0.2.15` or an earlier build with the same package and signature, export a save backup first, then install over the existing app. Do not uninstall or clear app data if you want to keep your saves and folder grants.
+- **Validation scope**: `v0.2.16` focuses on extreme performance and smoothness optimizations (dedicated low-priority `HiguScan` thread & on-demand `UiAtlas` decoding, C++ `unordered_map`/streaming JSON serialization/`GADVMode` look-ahead prefetch/one-shot SE IPC suppression during force-skip, API 28+ single-open `ImageDecoder` & `1×1` uniform image collapse, oversized image downscaling with `4096` max dimension, and `demandPin` eliminating force-skip `LruCache` thrashing and 10s freeze). All 11 host regression suites passed, and the original `arm64-v8a` APK was tested on a local Android 15 x86_64 emulator via `libndk_translation`; **not yet tested on a physical ARM64 device** (minor hitches may still appear during heavy scene transitions).
 
 > 💾 **Storage Space Tip (Plan Ahead)**: The **extracted PC data for all 8 original chapters takes roughly 16–18 GB** (~1.3–2.7 GB per chapter). If you plan to extract archives directly on your phone, reserve **at least double that space (35 GB+)**.
 
@@ -96,7 +96,7 @@ All 8 chapters contain **tens of thousands of sprites, backgrounds, and CGs**. P
 ### Setup Steps
 
 1. **Install & Open the Launcher**  
-   Install `Higurashi-Android-v0.2.15-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
+   Install `Higurashi-Android-v0.2.16-arm64.apk`, open it, and tap **`≡ 01 · 鬼隐篇 ▾`** in the top-left corner to open the chapter drawer and pick any episode.
 2. **Grant Access to the Exact Chapter Data Folder (Most Important!)**  
    - Tap **`选择数据目录` (Select Data Folder)** in the bottom-left corner to open Android's system folder picker.
    - Navigate inside your chapter folder and **select the `HigurashiEp0X_Data` folder itself** (`HigurashiEp01_Data` through `HigurashiEp08_Data`), then tap **"Use this folder / Allow"**.

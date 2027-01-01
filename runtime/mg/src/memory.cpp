@@ -59,7 +59,7 @@ bool matchFlagTableEntry(std::string_view line, std::string_view& idOut, std::st
     return i == line.size();
 }
 
-void applyGlobalDefaults(const std::map<std::string, int>& ids, std::map<int, int>& global) {
+void applyGlobalDefaults(const std::unordered_map<std::string, int>& ids, std::map<int, int>& global) {
     const std::pair<const char*, int> defaults[] = {
         {"GMessageSpeed", 60}, {"GAutoSpeed", 50}, {"GAutoAdvSpeed", 50}, {"GWindowOpacity", 50},
         {"GUsePrompts", 1}, {"GVoiceVolume", 75}, {"GBGMVolume", 50},

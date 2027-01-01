@@ -1,8 +1,9 @@
 #include "mgfile.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
-#include <map>
+#include <string_view>
 
 #include "util.h"
 
@@ -166,7 +167,7 @@ namespace {
 
 class Reader {
 public:
-    Reader(const std::string& file, const std::string& b, size_t begin, size_t end)
+    Reader(std::string_view file, const std::string& b, size_t begin, size_t end)
         : file_(file), b_(b), p_(begin), base_(begin), end_(end) {}
 
     const Opcodes* table = nullptr;
@@ -176,7 +177,7 @@ public:
     void seekData(size_t off) { p_ = base_ + off; }
 
     [[noreturn]] void fail(const std::string& m) const {
-        throw ParseError{file_, 0, fmt("compiled script: %s at byte %zu", m.c_str(), offset())};
+        throw ParseError{std::string(file_), 0, fmt("compiled script: %s at byte %zu", m.c_str(), offset())};
     }
     void need(size_t n) const { if (n > end_ - p_) fail("unexpected end of data"); }
     int16_t i16() { need(2); int16_t v; std::memcpy(&v, &b_[p_], 2); p_ += 2; return v; }
@@ -199,7 +200,7 @@ public:
     }
 
 private:
-    std::string file_;
+    std::string_view file_;
     const std::string& b_;
     size_t p_, base_, end_;
 };
@@ -288,13 +289,14 @@ ScriptFile loadMg(const std::string& name, const std::string& b, const Opcodes& 
     r.table = &ops;
     int line = -1;
     bool marked = false;
-    // Instruction index at each byte offset where one starts; jumps are byte offsets.
-    std::map<int, int> at;
+    // Instruction index at each byte offset where one starts; jumps are byte offsets (monotonically increasing).
+    std::vector<std::pair<int, int>> at;
+    at.reserve(dataLen / 8 + 16);
     std::vector<std::pair<int, int>> fixups; // (instruction index, byte target)
     while (!r.atEnd()) {
         int off = (int)r.offset();
         int cmd = r.i16();
-        at.emplace(off, (int)f.code.size());
+        at.emplace_back(off, (int)f.code.size());
         if (cmd == 1) { line = r.i32(); marked = true; continue; }
         Instr in;
         in.line = line;
@@ -335,8 +337,9 @@ ScriptFile loadMg(const std::string& name, const std::string& b, const Opcodes& 
     // A target may point at a LineNum (no instruction): use the next instruction after it.
     auto resolve = [&](int byteOff) -> int {
         if (byteOff == dataLen) return (int)f.code.size();
-        auto it = at.find(byteOff);
-        if (it == at.end()) r.fail(fmt("invalid target %d", byteOff));
+        auto it = std::lower_bound(at.begin(), at.end(), byteOff,
+                                   [](const std::pair<int, int>& entry, int value) { return entry.first < value; });
+        if (it == at.end() || it->first != byteOff) r.fail(fmt("invalid target %d", byteOff));
         return it->second;
     };
     for (int off : lines) resolve(off);

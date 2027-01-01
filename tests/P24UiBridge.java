@@ -18,16 +18,20 @@ final class Bridge {
     Bridge(Context c,TreeData tree,File root,int checkpoint) { throw new AssertionError("unexpected startup"); }
     Bridge(Context c,TreeData tree,File root,int checkpoint,int chapter,String dataId) { throw new AssertionError("unexpected startup"); }
     String imageDiagnostics() { return ""; }
+    void trimImages() { }
+    void setDisplayHeight(int px) { }
     static final class Screen {
         final JSONObject json;
         final boolean deferred=false;
         final Bitmap skin=null, mask=null, titleArt, menuSkin=null;
         final Bitmap[] bitmaps, previous, masks;
+        final int[] bitmapW, bitmapH, prevW, prevH;
         Screen(String text,Bitmap title) throws org.json.JSONException {
             json=new JSONObject(text);
             titleArt=title;
             int count=json.optJSONArray("layers")==null ? 0 : json.optJSONArray("layers").length();
             bitmaps=new Bitmap[count]; previous=new Bitmap[count]; masks=new Bitmap[count];
+            bitmapW=new int[count]; bitmapH=new int[count]; prevW=new int[count]; prevH=new int[count];
             if (count>0) bitmaps[0]=title;
         }
     }

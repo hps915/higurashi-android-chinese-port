@@ -187,7 +187,7 @@ public class Log {
 
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
-    out = Path(tempfile.mkdtemp(prefix="p215-launcher-geo-", dir=build))
+    out = Path(tempfile.mkdtemp(prefix="p216-launcher-geo-", dir=build))
     bg1 = prepare_bg_png(ROOT / "android/res/drawable-nodpi/bg_ep01.webp", out / "bg_ep01.png")
     bg5 = prepare_bg_png(ROOT / "android/res/drawable-nodpi/bg_ep05.webp", out / "bg_ep05.png")
     sdk = ROOT / "local/android-tools/downloads/platform-35_r02/extracted/android-35/android.jar"

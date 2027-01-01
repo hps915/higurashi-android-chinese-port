@@ -14,6 +14,8 @@
 #include <random>
 #include <set>
 #include <string>
+#include <string_view>
+#include <unordered_map>
 #include <vector>
 
 #include "assets.h"
@@ -348,6 +350,9 @@ private:
     UiRequest ui_;
     uint64_t uiRequestId_ = 0;
     std::map<std::string, std::set<int>> read_;
+    const ScriptFile* curScript_ = nullptr;
+    std::string curReadFile_;
+    std::set<int>* curReadSet_ = nullptr;
     bool readDirty_ = false, forceSkip_ = false;
     bool skipping_ = false;
     uint64_t nextLayerGeneration_ = 0;
@@ -390,6 +395,6 @@ private:
 
 // Command table (commands.cpp).
 using Handler = Value (*)(Game&, const std::vector<Expr>&);
-const std::map<std::string, Handler>& commandTable();
+const std::unordered_map<std::string_view, Handler>& commandTable();
 
 } // namespace mg

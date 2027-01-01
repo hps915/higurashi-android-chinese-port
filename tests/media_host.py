@@ -854,9 +854,65 @@ public class IntentFilter {
 'android/graphics/Bitmap': '''package android.graphics;
 
 public class Bitmap {
+    public enum Config { ARGB_8888 }
+    private final int w, h;
+    public Bitmap() { this(60, 80); }
+    public Bitmap(int w, int h) { this.w = w; this.h = h; }
+    public static Bitmap createBitmap(int w, int h, Config cfg) { return new Bitmap(w, h); }
+    public int getWidth() { return w; }
+    public int getHeight() { return h; }
+    public Config getConfig() { return Config.ARGB_8888; }
+    public int getPixel(int x, int y) { return 0; }
+    public void getPixels(int[] pixels, int offset, int stride, int x, int y, int width, int height) { }
+    public void setPixel(int x, int y, int color) { }
     public int getAllocationByteCount() { return 1; }
     public void prepareToDraw() { }
     public void recycle() { }
+}
+''',
+'android/graphics/ImageDecoder': '''package android.graphics;
+
+import android.content.ContentResolver;
+import android.net.Uri;
+import java.io.IOException;
+import java.io.InputStream;
+
+public final class ImageDecoder {
+    public static final int ALLOCATOR_SOFTWARE = 1;
+    public static final class Source {
+        final ContentResolver cr;
+        final Uri uri;
+        Source(ContentResolver cr, Uri uri) { this.cr = cr; this.uri = uri; }
+    }
+    public static final class ImageInfo {
+        final int w, h;
+        ImageInfo(int w, int h) { this.w = w; this.h = h; }
+        public android.util.Size getSize() { return new android.util.Size(w, h); }
+    }
+    public interface OnHeaderDecodedListener {
+        void onHeaderDecoded(ImageDecoder decoder, ImageInfo info, Source source);
+    }
+    private int targetW = 60, targetH = 80;
+    public static Source createSource(ContentResolver cr, Uri uri) { return new Source(cr, uri); }
+    public static Bitmap decodeBitmap(Source src, OnHeaderDecodedListener listener) throws IOException {
+        try (InputStream in = src.cr.openInputStream(src.uri)) {
+            if (in == null || in.read() != 1) return null;
+        }
+        ImageDecoder decoder = new ImageDecoder();
+        if (listener != null) listener.onHeaderDecoded(decoder, new ImageInfo(60, 80), src);
+        return new Bitmap(decoder.targetW, decoder.targetH);
+    }
+    public void setTargetSize(int w, int h) { targetW = w; targetH = h; }
+    public void setAllocator(int allocator) { }
+}
+''',
+'android/util/Size': '''package android.util;
+
+public final class Size {
+    private final int w, h;
+    public Size(int w, int h) { this.w = w; this.h = h; }
+    public int getWidth() { return w; }
+    public int getHeight() { return h; }
 }
 ''',
 'android/graphics/BitmapFactory': '''package android.graphics;
@@ -914,11 +970,15 @@ public class LruCache<K, V> {
     public final V remove(K key) { V previous = map.remove(key); if (previous != null) size -= safeSizeOf(key, previous); return previous; }
     public final void evictAll() { trimToSize(-1); }
     protected int sizeOf(K key, V value) { return 1; }
+    protected void entryRemoved(boolean evicted, K key, V oldValue, V newValue) { }
     public void trimToSize(int limit) {
         while (size > limit && !map.isEmpty()) {
             Map.Entry<K, V> eldest = map.entrySet().iterator().next();
-            map.remove(eldest.getKey());
-            size -= safeSizeOf(eldest.getKey(), eldest.getValue());
+            K k = eldest.getKey();
+            V v = eldest.getValue();
+            map.remove(k);
+            size -= safeSizeOf(k, v);
+            entryRemoved(true, k, v, null);
         }
     }
     private int safeSizeOf(K key, V value) { return Math.max(0, sizeOf(key, value)); }

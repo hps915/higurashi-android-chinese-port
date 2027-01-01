@@ -2,11 +2,26 @@
 
 #include <filesystem>
 #include <set>
-#include <sstream>
+#include <string_view>
 
 #include "util.h"
 
 namespace mg {
+namespace {
+
+template <typename Fn>
+void forEachSegment(std::string_view input, char delim, Fn&& fn) {
+    size_t start = 0;
+    while (start <= input.size()) {
+        size_t pos = input.find(delim, start);
+        if (pos == std::string_view::npos) pos = input.size();
+        if (pos > start) fn(input.substr(start, pos - start));
+        if (pos == input.size()) break;
+        start = pos + 1;
+    }
+}
+
+} // namespace
 
 Assets::Assets(std::string root) : root_(std::move(root)) {
     while (root_.size() > 1 && root_.back() == '/') root_.pop_back();
@@ -35,17 +50,17 @@ std::string Assets::find(const std::string& relative) {
     if (hit != found_.end()) return hit->second;
 
     std::string path = root_;
-    std::stringstream ss(key);
-    std::string part;
-    std::vector<std::string> parts;
-    while (std::getline(ss, part, '/')) if (!part.empty()) parts.push_back(part);
+    std::vector<std::string_view> parts;
+    forEachSegment(key, '/', [&](std::string_view part) { parts.push_back(part); });
+    std::string partKey;
     for (size_t i = 0; i < parts.size(); i++) {
         Dir& d = dir(path);
-        auto it = d.entries.find(parts[i]);
+        partKey.assign(parts[i]);
+        auto it = d.entries.find(partKey);
         if (it == d.entries.end()) { found_[key] = ""; return ""; }
         bool last = i + 1 == parts.size();
-        if (!last && !d.dirs.count(parts[i])) { found_[key] = ""; return ""; }
-        if (last && d.dirs.count(parts[i])) { found_[key] = ""; return ""; }
+        if (!last && !d.dirs.count(partKey)) { found_[key] = ""; return ""; }
+        if (last && d.dirs.count(partKey)) { found_[key] = ""; return ""; }
         path += "/" + it->second;
     }
     found_[key] = path;
@@ -56,15 +71,18 @@ std::vector<std::string> Assets::listFiles(const std::string& relativeDir) {
     std::string path = root_;
     if (!relativeDir.empty()) {
         // Resolve the directory case-insensitively.
-        std::stringstream ss(lower(relativeDir));
-        std::string part;
-        while (std::getline(ss, part, '/')) {
-            if (part.empty()) continue;
+        const std::string key = lower(relativeDir);
+        bool missingDir = false;
+        std::string partKey;
+        forEachSegment(key, '/', [&](std::string_view part) {
+            if (missingDir) return;
             Dir& d = dir(path);
-            auto it = d.entries.find(part);
-            if (it == d.entries.end() || !d.dirs.count(part)) return {};
+            partKey.assign(part);
+            auto it = d.entries.find(partKey);
+            if (it == d.entries.end() || !d.dirs.count(partKey)) { missingDir = true; return; }
             path += "/" + it->second;
-        }
+        });
+        if (missingDir) return {};
     }
     std::vector<std::string> out;
     Dir& d = dir(path);
@@ -92,9 +110,9 @@ const std::vector<std::string>& Assets::imageFolders() const {
     if (artsets.empty()) {
         if (artset == 1) folders = {"CGAlt", "CG"};
     } else if (artset >= 0 && artset < (int)artsets.size()) {
-        std::stringstream ss(activeFolders);
-        std::string folder;
-        while (std::getline(ss, folder, ':')) if (!folder.empty()) folders.push_back(folder);
+        forEachSegment(activeFolders, ':', [&](std::string_view folder) {
+            folders.emplace_back(folder);
+        });
         if (backgroundSet == 0) {
             auto skip = [](const std::string& f) { return lower(f) == "ogbackgrounds"; };
             folders.erase(std::remove_if(folders.begin(), folders.end(), skip), folders.end());
@@ -134,16 +152,29 @@ std::string Assets::lookupImage(const std::string& name, bool japanese, std::str
     const bool lipsync = !exact && artset != 0 && isSpriteOrPortrait(target);
     const std::string stem = target.substr(0, target.size() ? target.size() - 1 : 0);
     const std::vector<std::string>& cascade = imageFolders();
+    std::string candidate;
+    candidate.reserve(target.size() + 24);
     for (int round = 0; round < (japanese ? 2 : 1); round++) {
         // Japanese: every folder is searched for "<name>_j.png" before any "<name>.png".
-        const std::string ext = round == 0 && japanese ? "_j.png" : ".png";
+        const std::string_view ext = round == 0 && japanese ? "_j.png" : ".png";
         for (auto& f : cascade) {
-            const std::string dir = lower(f) + "/";
-            auto found = [&](const std::string& file) { return lookup(dir + file + ext); };
-            std::string p = found(target);
+            const std::string dir = lower(f);
+            auto tryFile = [&](std::string_view file) {
+                candidate.clear();
+                candidate.append(dir).push_back('/');
+                candidate.append(file).append(ext);
+                return lookup(candidate);
+            };
+            std::string p = tryFile(target);
             if (p.empty() && lipsync)
                 for (char digit = '0'; digit <= '2' && p.empty(); digit++)
-                    if (digit != target.back()) p = found(stem + digit);
+                    if (digit != target.back()) {
+                        candidate.clear();
+                        candidate.append(dir).push_back('/');
+                        candidate.append(stem).push_back(digit);
+                        candidate.append(ext);
+                        p = lookup(candidate);
+                    }
             if (!p.empty()) {
                 if (folder) *folder = f;
                 return p;
@@ -156,14 +187,19 @@ std::string Assets::lookupImage(const std::string& name, bool japanese, std::str
 
 std::string Assets::findAudio(const std::string& folders, const std::string& name) {
     if (isSeeking && isSeeking()) return "";
-    std::stringstream ss(folders);
-    std::string folder;
-    while (std::getline(ss, folder, ':')) {
-        if (folder.empty()) continue;
-        std::string rel = folder + "/" + name + ".ogg";
+    std::string rel;
+    rel.reserve(folders.size() + name.size() + 6);
+    std::string found;
+    bool hit = false;
+    forEachSegment(folders, ':', [&](std::string_view folder) {
+        if (hit) return;
+        rel.clear();
+        rel.append(folder).push_back('/');
+        rel.append(name).append(".ogg");
         std::string p = media ? media(rel) : find(rel);
-        if (!p.empty()) return p;
-    }
+        if (!p.empty()) { found = std::move(p); hit = true; }
+    });
+    if (hit) return found;
     missing.insert("audio:" + lower(folders + "/" + name));
     return "";
 }

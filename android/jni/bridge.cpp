@@ -1,6 +1,8 @@
 #include <jni.h>
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstdio>
 #include <iterator>
 #include <list>
 #include <stdexcept>
@@ -62,6 +64,52 @@ public:
     }
 };
 
+// Zero-DOM JSON emitter writing directly into a reusable std::string.
+struct JsonWriter {
+    std::string& buf;
+    explicit JsonWriter(std::string& out) : buf(out) {}
+    void comma() {
+        if (!buf.empty()) {
+            const char back = buf.back();
+            if (back != '{' && back != '[' && back != ':') buf.push_back(',');
+        }
+    }
+    void objBegin() { comma(); buf.push_back('{'); }
+    void objEnd() { buf.push_back('}'); }
+    void arrBegin() { comma(); buf.push_back('['); }
+    void arrEnd() { buf.push_back(']'); }
+    void key(std::string_view k) {
+        comma();
+        buf.push_back('"');
+        buf.append(k);
+        buf.append("\":");
+    }
+    void rawVal(std::string_view v) { buf.append(v); }
+    void val(bool b) { buf.append(b ? "true" : "false"); }
+    void val(int n) { appendJsonInt(buf, n); }
+    void val(long long n) { appendJsonInt(buf, n); }
+    void val(double d) {
+        if (std::isfinite(d) && std::floor(d) == d && std::fabs(d) < 1e15) {
+            appendJsonInt(buf, static_cast<long long>(d));
+        } else {
+            char b[32];
+            const int n = std::snprintf(b, sizeof b, "%.9g", d);
+            if (n > 0) buf.append(b, static_cast<size_t>(n));
+            else buf.append("0");
+        }
+    }
+    void val(std::string_view s) { appendJsonString(buf, s); }
+    void item(bool b) { comma(); val(b); }
+    void item(int n) { comma(); val(n); }
+    void item(double d) { comma(); val(d); }
+    void item(std::string_view s) { comma(); val(s); }
+    void field(std::string_view k, bool b) { key(k); val(b); }
+    void field(std::string_view k, int n) { key(k); val(n); }
+    void field(std::string_view k, double d) { key(k); val(d); }
+    void field(std::string_view k, std::string_view s) { key(k); val(s); }
+    void fieldRaw(std::string_view k, std::string_view v) { key(k); rawVal(v); }
+};
+
 // This object and all of its callbacks run on one host thread.
 struct Host {
     JNIEnv* env;
@@ -69,12 +117,14 @@ struct Host {
     jmethodID resolve, sound, active, pending, voiceLevel;
     bool seeking = false;
     bool historyMode = false;
-    LruMap<std::string> mediaCache{8192};
+    LruMap<std::string> mediaCache{16384};
     LruMap<LayerImage> imageCache{2048};
     int imageArt = -1, imageBackground = -1;
     bool imageJapanese = false, imageArtRegistered = false;
     std::string imageFolders;
-    std::string lastRender;
+    std::string lastRender, renderBuf;
+    std::vector<std::string> warmBuf;
+    std::string stripBuf;
     enum ConfigType { Integer, Toggle, ActiveMode, Percent, PresetIndex };
     struct ConfigField { const char* json; const char* flag; ConfigType type; };
     static constexpr ConfigField configFields[] = {
@@ -100,24 +150,23 @@ struct Host {
             configIds[i] = game->flags.id(configFields[i].flag);
     }
 
-    Json configJson(const ConfigValues& values) const {
-        Json config = Json::object();
+    void writeConfigMembers(JsonWriter& w, const ConfigValues& values) const {
         for (size_t i = 0; i < values.size(); ++i) {
             const auto& field = configFields[i];
             const int value = values[i];
             switch (field.type) {
-            case Integer: config.set(field.json, value); break;
-            case Toggle: config.set(field.json, value != 0); break;
-            case ActiveMode: config.set(field.json, value == 1); break;
-            case Percent: config.set(field.json, std::clamp(value, 0, 100)); break;
-            case PresetIndex: config.set(field.json,
+            case Integer: w.field(field.json, value); break;
+            case Toggle: w.field(field.json, value != 0); break;
+            case ActiveMode: w.field(field.json, value == 1); break;
+            case Percent: w.field(field.json, std::clamp(value, 0, 100)); break;
+            case PresetIndex: w.field(field.json,
                 value > 0 && static_cast<size_t>(value) <= game->audioSets.size() ? value - 1 : -1); break;
             }
         }
-        Json presets = Json::array();
-        for (const auto& preset : game->audioSets) presets.push(stripTags(preset.name));
-        config.set("presets", std::move(presets));
-        return config;
+        w.key("presets");
+        w.arrBegin();
+        for (const auto& preset : game->audioSets) w.item(stripTags(preset.name));
+        w.arrEnd();
     }
     // A settled page can only change through mouth frames or a command.
     struct SettledPage {
@@ -189,6 +238,9 @@ struct Host {
         explicit Audio(Host& host) : h(host) {}
         void send(int kind, int slot, const std::string& path, float vol, bool loop) {
             if (h.seeking || slot < 0 || slot >= kSlotCount) return;
+            // Skip transient one-shot SE/Voice IPC churn during 3-finger force-skip; BGM/looping ambient stay synced.
+            if (!loop && slot >= kVoiceBase && (kind == 0 || kind == 3 || kind == 4) && h.game && h.game->forceSkipping())
+                return;
             auto arg = bytes(h.env,path);
             if (!arg) { h.check(); return; }
             h.env->CallVoidMethod(h.peer, h.sound, kind, slot, arg, vol, (jboolean)loop);
@@ -253,7 +305,10 @@ struct Host {
     // Null is reserved for an unchanged Android render. Legacy callers always receive JSON.
     jbyteArray frame(int op, int value, bool compact) {
         auto& g = *game;
-        Json out = Json::object();
+        renderBuf.clear();
+        if (renderBuf.capacity() < 4096) renderBuf.reserve(4096);
+        JsonWriter w(renderBuf);
+        w.objBegin();
         const bool passive = compact && (op == 0 || op == 22 || op == 23);
         if (!passive) {
             lastRender.clear();
@@ -267,60 +322,58 @@ struct Host {
         case 0: if (g.needsTick()) g.update(std::clamp(value,0,100)); break;
         case 1: g.click(); break;
         case 2: g.uiDone(value); break;
-        case 3: out.set("saved",g.saveManual(value)); break;
+        case 3: w.field("saved",g.saveManual(value)); break;
         case 4: {
             const bool loaded = g.loadManual(value);
             if (loaded) historyMode = false;
-            out.set("loaded",loaded);
+            w.field("loaded",loaded);
             break;
         }
         case 5: g.flags.setGlobal("GCensor",std::clamp(value,0,5)); g.saveGlobals(); break;
         case 6: g.flags.setGlobal("GADVMode",value ? 1 : 0); g.syncTextMode(); g.saveGlobals(); break;
         case 7: g.flags.setGlobal("GArtStyle",std::clamp(value,0,2)); g.saveGlobals(); break;
         case 8: {
-            Json history = Json::array();
-            Json voices = Json::array();
-            for (const auto& h : g.text.history) {
-                history.push(h.en);
-                voices.push(!h.voices.empty());
-            }
-            out.set("history",std::move(history));
-            out.set("historyVoice",std::move(voices));
+            w.key("history"); w.arrBegin();
+            for (const auto& h : g.text.history) w.item(h.en);
+            w.arrEnd();
+            w.key("historyVoice"); w.arrBegin();
+            for (const auto& h : g.text.history) w.item(!h.voices.empty());
+            w.arrEnd();
             break;
         }
         case 9: g.setSkipping(value != 0); break;
-        case 10: g.clearSkipping(); if (g.globalsDirty() || g.readDirty()) g.saveGlobals(); return bytes(env,out.dump()); // lifecycle, no frame or SAF reads
+        case 10: g.clearSkipping(); if (g.globalsDirty() || g.readDirty()) g.saveGlobals(); return bytes(env, "{}"); // lifecycle, no frame or SAF reads
         case 11: if (g.selectAudioSet(value)) g.saveGlobals(); break;
         case 12: g.setForceSkipping(value != 0); break;
         case 13: g.setAuto(value != 0); break;
         case 14: g.flags.setGlobal("GBackgroundSet",value ? 1 : 0); g.saveGlobals(); break;
         // Operation 15 is handled by the Java audio host.
-        case 16: out.set("saves",g.manualSaves()); break;
+        case 16: w.fieldRaw("saves",g.manualSaves().dump()); break;
         case 17: {
             const bool replayed = value >= 0 && g.startHistoricalReplay(static_cast<size_t>(value));
             if (replayed) historyMode = true;
-            out.set("replayed",replayed);
+            w.field("replayed",replayed);
             break;
         }
         case 18: {
             const bool returned = g.requestTitleReturn();
             if (returned) historyMode = false;
-            out.set("returned",returned);
+            w.field("returned",returned);
             break;
         }
         case 19: g.setLipSync(value != 0); g.saveGlobals(); break;
         case 20: g.stopHistoricalReplay(); historyMode = false; break;
-        case 21: out.set("openedExtras",g.openExtras()); break;
+        case 21: w.field("openedExtras",g.openExtras()); break;
         case 22: break; // refresh player samples and the frame without advancing game time
         case 23: // Only the history slots are polled.
             if (historyMode) g.pollHistoricalReplay();
             break;
         case 24: if (value == 0 || value == 1) g.setRightClickMenu(value != 0); break;
         case 25: if (value == 0 || value == 1) g.setClickDuringAuto(value != 0); break;
-        case 26: out.set("jumped",g.jumpChapter(value)); break;
+        case 26: w.field("jumped",g.jumpChapter(value)); break;
         case 27: case 28: case 29: case 30: case 31: case 32:
         case 33: case 34: case 35: case 36: case 37:
-            out.set("optionSet",g.setReaderOption(op,value));
+            w.field("optionSet",g.setReaderOption(op,value));
             break;
         default: throw std::runtime_error("invalid input");
         }
@@ -349,84 +402,85 @@ struct Host {
             if (!configChanged && lastSettled && *settled == *lastSettled) return nullptr;
         }
         lastSettled = std::move(settled);
-        out.set("ui",(int)g.ui().kind);
-        out.set("uiArg",g.ui().arg);
-        out.set("uiRequestId",static_cast<double>(g.uiRequestId()));
-        out.set("canOpenExtras",g.canOpenExtras());
-        out.set("canViewExtrasTips",g.canViewExtrasTips());
-        out.set("canCastReview",g.canCastReview());
-        out.set("gameClear",g.flags.getGlobal("GFlag_GameClear") != 0);
-        out.set("highestChapter",g.flags.getGlobal("GHighestChapter"));
-        out.set("chapter", g.chapterProfile().chapter);
-        out.set("tips",g.visibleTips());
-        out.set("chapters",g.ui().kind == UiRequest::Extras ? g.visibleChapters() : Json::array());
-        if (g.ui().kind == UiRequest::Fragments) {
-            out.set("fragments", g.visibleFragments());
-            out.set("fragmentPage", g.fragmentPage());
+        const UiRequest& ui = g.ui();
+        w.field("ui",(int)ui.kind);
+        w.field("uiArg",ui.arg);
+        w.field("uiRequestId",static_cast<double>(g.uiRequestId()));
+        w.field("canOpenExtras",g.canOpenExtras());
+        w.field("canViewExtrasTips",g.canViewExtrasTips());
+        w.field("canCastReview",g.canCastReview());
+        w.field("gameClear",g.flags.getGlobal("GFlag_GameClear") != 0);
+        w.field("highestChapter",g.flags.getGlobal("GHighestChapter"));
+        w.field("chapter",g.chapterProfile().chapter);
+        if (ui.kind == UiRequest::Tips) w.fieldRaw("tips",g.visibleTips().dump());
+        else w.fieldRaw("tips","[]");
+        if (ui.kind == UiRequest::Extras) w.fieldRaw("chapters",g.visibleChapters().dump());
+        else w.fieldRaw("chapters","[]");
+        if (ui.kind == UiRequest::Fragments) {
+            w.fieldRaw("fragments",g.visibleFragments().dump());
+            w.field("fragmentPage",g.fragmentPage());
         }
         if (g.messageColor.enabled) {
-            Json mc = Json::array();
-            mc.push(g.messageColor.r);
-            mc.push(g.messageColor.g);
-            mc.push(g.messageColor.b);
-            out.set("messageColor", std::move(mc));
+            w.key("messageColor"); w.arrBegin();
+            w.item(g.messageColor.r); w.item(g.messageColor.g); w.item(g.messageColor.b);
+            w.arrEnd();
         }
-        if (!g.windowBg.empty()) out.set("windowBg", g.windowBg);
+        if (!g.windowBg.empty()) w.field("windowBg",g.windowBg);
         if (g.activeFragment.active) {
-            Json af = Json::object();
-            af.set("cubemap", g.activeFragment.cubemap);
-            af.set("name", g.activeFragment.name);
-            af.set("fadeMs", g.activeFragment.fadeMs);
-            out.set("activeFragment", std::move(af));
+            w.key("activeFragment"); w.objBegin();
+            w.field("cubemap",g.activeFragment.cubemap);
+            w.field("name",g.activeFragment.name);
+            w.field("fadeMs",g.activeFragment.fadeMs);
+            w.objEnd();
         }
-        Json choices = Json::array();
+        w.key("choices"); w.arrBegin();
         const bool localizeEp08Opening = g.chapterProfile().chapter == 8 && g.current().file == "&opening";
-        for (auto& s : g.ui().choices) {
+        for (const auto& s : ui.choices) {
             std::string label = stripTags(s);
             if (localizeEp08Opening) {
                 if (label == "Enable opening") label = u8"启用播放";
                 else if (label == "Disable opening") label = u8"禁用播放";
             }
-            choices.push(std::move(label));
+            w.item(label);
         }
-        out.set("choices",choices);
-        if (g.ui().kind == UiRequest::Movie && !g.ui().choices.empty()) {
-            out.set("movie",media("movies/" + g.ui().choices.front() + ".mp4"));
+        w.arrEnd();
+        if (ui.kind == UiRequest::Movie && !ui.choices.empty()) {
+            w.field("movie",media("movies/" + ui.choices.front() + ".mp4"));
         }
-        out.set("file",g.current().file);
-        out.set("pc",g.current().pc);
-        out.set("callDepth",static_cast<int>(g.stack().size()));
-        out.set("adv",g.displayAdv());
-        out.set("auto",g.autoMode());
-        out.set("tick",tick);
-        out.set("lipOnlyTick",lipOnly);
-        out.set("historyTick",historyMode && tick);
-        out.set("input",g.inputEnabled);
-        out.set("interface",g.interfaceEnabled);
-        out.set("canSave",g.canSaveAtClick());
-        out.set("canSkip",g.skipEnabled);
-        out.set("wait",(int)g.waitState());
-        out.set("timedMotion",g.waitingForTimedMotion());
-        out.set("page",page);
-        out.set("typing",g.text.typing(g.now()));
-        out.set("skip",g.normalSkipping());
-        out.set("forced",g.forceSkipping());
-        out.set("lipSync",g.lipSyncEnabled());
-        out.set("ended",g.ended());
-        out.set("idle",g.waitingForClick() && !g.text.typing(g.now()));
-        out.set("text",g.text.strippedEn());
-        out.set("visible",g.text.visibleChars(true,g.now()));
         const double now = g.now();
+        w.field("file",g.current().file);
+        w.field("pc",g.current().pc);
+        w.field("callDepth",static_cast<int>(g.stack().size()));
+        w.field("adv",g.displayAdv());
+        w.field("auto",g.autoMode());
+        w.field("tick",tick);
+        w.field("lipOnlyTick",lipOnly);
+        w.field("historyTick",historyMode && tick);
+        w.field("input",g.inputEnabled);
+        w.field("interface",g.interfaceEnabled);
+        w.field("canSave",g.canSaveAtClick());
+        w.field("canSkip",g.skipEnabled);
+        w.field("wait",(int)g.waitState());
+        w.field("timedMotion",g.waitingForTimedMotion());
+        w.field("page",page);
+        w.field("typing",g.text.typing(now));
+        w.field("skip",g.normalSkipping());
+        w.field("forced",g.forceSkipping());
+        w.field("lipSync",g.lipSyncEnabled());
+        w.field("ended",g.ended());
+        w.field("idle",g.waitingForClick() && !g.text.typing(now));
+        w.field("text",g.text.strippedEn());
+        w.field("visible",g.text.visibleChars(true,now));
         const double window = g.scene.windowAlpha.at(now);
-        out.set("window",window);
-        out.set("guiX",static_cast<double>(g.guiOffset()));
+        w.field("window",window);
+        w.field("guiX",static_cast<double>(g.guiOffset()));
         const WindowLayout& layout = g.windowLayout();
-        Json box = Json::object();
-        box.set("x",layout.x + (int)g.guiOffset()); box.set("y",layout.y); box.set("w",layout.w); box.set("h",layout.h);
-        box.set("marginL",layout.marginL); box.set("marginT",layout.marginT);
-        box.set("marginR",layout.marginR); box.set("marginB",layout.marginB);
-        box.set("fontSize",layout.fontSize); box.set("lineSpacing",layout.lineSpacing);
-        out.set("layout",box);
+        w.key("layout"); w.objBegin();
+        w.field("x",layout.x + (int)g.guiOffset()); w.field("y",layout.y); w.field("w",layout.w); w.field("h",layout.h);
+        w.field("marginL",layout.marginL); w.field("marginT",layout.marginT);
+        w.field("marginR",layout.marginR); w.field("marginB",layout.marginB);
+        w.field("fontSize",layout.fontSize); w.field("lineSpacing",layout.lineSpacing);
+        w.objEnd();
         g.assets.artset = g.flags.getGlobal("GArtStyle");
         g.assets.backgroundSet = g.flags.getGlobal("GBackgroundSet");
         const bool jp = !g.english();
@@ -441,43 +495,61 @@ struct Host {
             imageBackground = g.assets.backgroundSet;
             imageJapanese = jp;
             imageArtRegistered = artRegistered;
-            imageFolders = folders;
+            imageFolders.assign(folders);
         }
-        // The fixed window texture can also skin the host's in-game panels.
-        auto menuSkin = media("cg/windo_filter.png");
-        if (!menuSkin.empty()) out.set("menuSkin",menuSkin);
-        if (g.ui().kind == UiRequest::Title) {
-            out.set("chapterTitle", std::string(g.chapterProfile().displayTitle));
+        // Only export menuSkin to legacy callers; Android does not read or render Screen.menuSkin.
+        if (!compact) {
+            auto menuSkin = media("cg/windo_filter.png");
+            if (!menuSkin.empty()) w.field("menuSkin",menuSkin);
+        }
+        if (ui.kind == UiRequest::Title) {
+            w.field("chapterTitle",g.chapterProfile().displayTitle);
             auto titleArt = media(std::string(g.chapterProfile().titleArt));
-            if (!titleArt.empty()) out.set("titleArt",titleArt);
+            if (!titleArt.empty()) w.field("titleArt",titleArt);
         }
-        if (!g.text.en.empty() || (g.ui().kind == UiRequest::Select && window > 0)) {
+        if (!g.text.en.empty() || (ui.kind == UiRequest::Select && window > 0)) {
             const char* skin = g.displayAdv() ? "windo_filter_adv" :
                 (g.advMode() || g.flags.getGlobal("GRyukishiMode")) ? "windo_filter_nvladv" : "windo_filter";
-            out.set("skin",image(skin).path);
+            w.field("skin",image(skin).path);
         }
         const auto& tr = g.scene.transition;
-        out.set("transitionSerial",tr.serial);
+        w.field("transitionSerial",tr.serial);
         if (tr.active) {
-            out.set("transitionProgress",(double)tr.progress.at(now));
-            if (!tr.mask.empty()) out.set("maskUri",image(tr.mask).path);
+            w.field("transitionProgress",(double)tr.progress.at(now));
+            if (!tr.mask.empty()) w.field("maskUri",image(tr.mask).path);
         }
         float shakeX = 0, shakeY = 0;
         g.scene.shakeOffset(now,shakeX,shakeY);
         const auto& fx = g.scene.film;
         if (fx.active) {
-            Json film = Json::array();
-            film.push(fx.type); film.push(fx.r); film.push(fx.g); film.push(fx.b);
-            film.push((double)fx.power.at(now)); out.set("film",std::move(film));
+            w.key("film"); w.arrBegin();
+            w.item(fx.type); w.item(fx.r); w.item(fx.g); w.item(fx.b);
+            w.item((double)fx.power.at(now));
+            w.arrEnd();
         }
-        out.set("width",(double)g.screenWidth());
-        Json layers = Json::array();
-        std::vector<std::string> warm;
+        w.field("width",(double)g.screenWidth());
+        static constexpr size_t kMaxWarm = 12;
+        warmBuf.clear();
         auto addWarm = [&](const std::string& path) {
-            if (warm.size() < 6 && !path.empty() && std::find(warm.begin(),warm.end(),path) == warm.end())
-                warm.push_back(path);
+            if (warmBuf.size() < kMaxWarm && !path.empty() &&
+                std::find(warmBuf.begin(),warmBuf.end(),path) == warmBuf.end())
+                warmBuf.push_back(path);
         };
         if (compact && g.current().file == "init") addWarm(media(std::string(g.chapterProfile().titleArt)));
+        std::array<int, kLayerCount> order{};
+        size_t orderCount = 0;
+        for (int i=0;i<kLayerCount;++i) if (g.scene.layers[i].active) order[orderCount++] = i;
+        std::stable_sort(order.begin(),order.begin()+orderCount,[&](int a,int b){
+            return g.scene.layers[a].priority < g.scene.layers[b].priority;
+        });
+        int faceLayerIndex = -1;
+        if (g.scene.face.active && !g.scene.face.tex.empty()) {
+            faceLayerIndex = (g.scene.bg.active && !g.scene.bg.tex.empty() ? 1 : 0);
+            for (size_t k=0;k<orderCount;++k)
+                if (!g.scene.layers[order[k]].tex.empty()) ++faceLayerIndex;
+            w.field("faceLayer",faceLayerIndex);
+        }
+        w.key("layers"); w.arrBegin();
         auto draw = [&](const Layer& l, bool bg, int index) {
             if (!l.active || l.tex.empty()) return;
             const bool character = index >= 0 && !l.lipPrefix.empty() && !l.expression.empty();
@@ -486,82 +558,175 @@ struct Host {
                 for (const auto& variant : l.lipImages.mouth)
                     if (variant.path != selected.path) addWarm(variant.path);
             }
-            Json item = Json::array();
-            item.push(selected.path); item.push((double)(l.x.at(now)+shakeX)); item.push((double)(l.y.at(now)+shakeY));
-            item.push((double)l.scale.at(now)); item.push((double)l.alpha.at(now));
-            item.push(l.centered || bg); item.push((double)l.angle.at(now)); item.push(selected.name);
-            item.push(l.priority);
-            bool fading = !l.prevTex.empty() && l.texFade.running(now);
-            item.push(fading ? image(l.prevTex).path : std::string());
-            item.push(fading ? (double)l.texFade.at(now) : 1.0);
-            bool masked = !l.mask.empty() && l.maskRange.running(now);
-            item.push(masked ? image(l.mask).path : std::string());
-            item.push(masked ? (double)l.maskRange.at(now) : 1.0);
-            item.push(!masked || l.maskFadeIn); item.push((double)l.maskFuzz);
-            item.push(l.filter); item.push(l.filterAlpha); item.push((double)l.originX); item.push((double)l.originY);
-            item.push(bg && lower(selected.folder)=="ogbackgrounds" && g.flags.getGlobal("GStretchBackgrounds")==1);
-            item.push(fading ? l.prevTex : std::string());
-            item.push(selected.fallbackPath); // 21: safe static URI if the preferred bitmap cannot decode
-            layers.push(std::move(item));
+            const bool fading = !l.prevTex.empty() && l.texFade.running(now);
+            const bool masked = !l.mask.empty() && l.maskRange.running(now);
+            w.arrBegin();
+            w.item(selected.path);
+            w.item((double)(l.x.at(now)+shakeX));
+            w.item((double)(l.y.at(now)+shakeY));
+            w.item((double)l.scale.at(now));
+            w.item((double)l.alpha.at(now));
+            w.item(l.centered || bg);
+            w.item((double)l.angle.at(now));
+            w.item(selected.name);
+            w.item(l.priority);
+            w.item(fading ? image(l.prevTex).path : std::string());
+            w.item(fading ? (double)l.texFade.at(now) : 1.0);
+            w.item(masked ? image(l.mask).path : std::string());
+            w.item(masked ? (double)l.maskRange.at(now) : 1.0);
+            w.item(!masked || l.maskFadeIn);
+            w.item((double)l.maskFuzz);
+            w.item(l.filter);
+            w.item(l.filterAlpha);
+            w.item((double)l.originX);
+            w.item((double)l.originY);
+            w.item(bg && lower(selected.folder)=="ogbackgrounds" && g.flags.getGlobal("GStretchBackgrounds")==1);
+            w.item(fading ? l.prevTex : std::string());
+            w.item(selected.fallbackPath); // 21: safe static URI if the preferred bitmap cannot decode
+            w.arrEnd();
         };
         draw(g.scene.bg,true,-1);
-        std::array<int, kLayerCount> order{};
-        size_t orderCount = 0;
-        for (int i=0;i<kLayerCount;++i) if (g.scene.layers[i].active) order[orderCount++] = i;
-        std::stable_sort(order.begin(),order.begin()+orderCount,[&](int a,int b){
-            return g.scene.layers[a].priority < g.scene.layers[b].priority;
-        });
         for (size_t k=0;k<orderCount;++k) draw(g.scene.layers[order[k]],false,order[k]);
-        if (g.scene.face.active && !g.scene.face.tex.empty())
-            out.set("faceLayer",static_cast<int>(layers.size()));
         draw(g.scene.face,false,-1);
-        out.set("layers",std::move(layers));
-        // Only inspect the next straight-line block. Never evaluate script expressions for prefetch.
-        if (compact && tick == false && g.waitingForClick() && g.ui().kind == UiRequest::None) {
+        w.arrEnd();
+        // Straight-line look-ahead prefetch for both normal reading and skip/force-skip.
+        // Never mutate script state or call arbitrary script functions; only follow known
+        // read-only global flag guards (GADVMode/GLanguage/GCensor/GHideCG) forward.
+        if (compact && ((tick == false && g.waitingForClick()) || g.skipping()) && ui.kind == UiRequest::None) {
             const auto& next = g.current();
             auto script = g.scripts().find(next.file);
             if (script != g.scripts().end() && next.pc >= 0) {
+                auto evalSafeFlag = [&](const Expr& e, int& outVal) -> bool {
+                    if (e.kind == Expr::Int) { outVal = e.ival; return true; }
+                    if (e.kind == Expr::Call && e.name == "GetGlobalFlag" && e.args.size() == 1 &&
+                        (e.args[0].kind == Expr::Var || e.args[0].kind == Expr::Str)) {
+                        const std::string& fname = e.args[0].name;
+                        if (fname == "GADVMode" || fname == "GLanguage" || fname == "GCensor" || fname == "GHideCG") {
+                            outVal = g.flags.peekGlobal(fname);
+                            return true;
+                        }
+                    }
+                    return false;
+                };
+                auto evalSafeCond = [&](const Expr& cond, bool& outTrue) -> bool {
+                    int v = 0;
+                    if (evalSafeFlag(cond, v)) { outTrue = (v == 1); return true; }
+                    if (cond.kind == Expr::Math && cond.args.size() == 2) {
+                        int a = 0, b = 0;
+                        if (!evalSafeFlag(cond.args[0], a) || !evalSafeFlag(cond.args[1], b)) return false;
+                        switch (cond.op) {
+                        case MathOp::Eq: outTrue = (a == b); return true;
+                        case MathOp::Ne: outTrue = (a != b); return true;
+                        case MathOp::Le: outTrue = (a <= b); return true;
+                        case MathOp::Ge: outTrue = (a >= b); return true;
+                        case MathOp::Lt: outTrue = (a < b); return true;
+                        case MathOp::Gt: outTrue = (a > b); return true;
+                        default: return false;
+                        }
+                    }
+                    return false;
+                };
                 const auto& code = script->second.code;
-                const auto start = static_cast<size_t>(next.pc);
-                for (size_t i = start; i < code.size() && i - start < 18 && warm.size() < 6; ++i) {
+                size_t i = static_cast<size_t>(next.pc);
+                std::array<size_t, 8> skipTargets{};
+                size_t skipDepth = 0;
+                for (int steps = 0; i < code.size() && steps < 160 && warmBuf.size() < kMaxWarm; ++steps) {
                     const auto& ins = code[i];
-                    if (ins.kind != Instr::Call) break;
-                    const auto& cmd = ins.expr.name;
+                    if (ins.kind == Instr::Return) break;
+                    if (ins.kind == Instr::If) {
+                        bool takeTrue = false;
+                        if (ins.jump <= static_cast<int>(i) || static_cast<size_t>(ins.jump) > code.size() ||
+                            !evalSafeCond(ins.expr, takeTrue)) break;
+                        if (takeTrue) {
+                            const size_t elsePos = static_cast<size_t>(ins.jump);
+                            // Remember forward jump at end of then-branch to skip the else-branch cleanly.
+                            if (elsePos > i + 1 && elsePos <= code.size() &&
+                                code[elsePos - 1].kind == Instr::Jump &&
+                                code[elsePos - 1].jump > static_cast<int>(elsePos - 1) &&
+                                static_cast<size_t>(code[elsePos - 1].jump) <= code.size() &&
+                                skipDepth < skipTargets.size()) {
+                                skipTargets[skipDepth++] = static_cast<size_t>(code[elsePos - 1].jump);
+                            }
+                            ++i;
+                        } else {
+                            i = static_cast<size_t>(ins.jump);
+                        }
+                        continue;
+                    }
+                    if (ins.kind == Instr::Jump) {
+                        if (skipDepth > 0 && ins.jump > static_cast<int>(i) &&
+                            static_cast<size_t>(ins.jump) == skipTargets[skipDepth - 1]) {
+                            --skipDepth;
+                            i = static_cast<size_t>(ins.jump);
+                            continue;
+                        }
+                        break;
+                    }
+                    ++i;
+                    if (ins.kind != Instr::Call) continue;
+                    const std::string_view cmd = ins.expr.name;
                     const auto& args = ins.expr.args;
-                    auto literal = [&](size_t index) {
-                        if (index < args.size() && args[index].kind == Expr::Str)
-                            addWarm(image(args[index].name).path);
+                    auto literal = [&](size_t idx) {
+                        if (idx < args.size() && args[idx].kind == Expr::Str)
+                            addWarm(image(args[idx].name).path);
+                    };
+                    auto modChar = [&](size_t prefixIdx, size_t exprIdx) {
+                        if (prefixIdx < args.size() && exprIdx < args.size() &&
+                            args[prefixIdx].kind == Expr::Str && args[exprIdx].kind == Expr::Str) {
+                            stripBuf.assign(args[prefixIdx].name);
+                            stripBuf.append(args[exprIdx].name);
+                            addWarm(image(stripBuf).path);
+                            if (imageArt == 0 && g.lipSyncEnabled()) {
+                                for (char d = '0'; d <= '2' && warmBuf.size() < kMaxWarm; ++d) {
+                                    stripBuf.assign(args[prefixIdx].name);
+                                    stripBuf.push_back(d);
+                                    addWarm(image(stripBuf).path);
+                                }
+                            }
+                        }
                     };
                     if (cmd == "DrawScene" || cmd == "ChangeScene" || cmd == "DrawBG" ||
-                        cmd == "DrawBGWithMask" || cmd == "FadeSceneWithMask") literal(0);
+                        cmd == "DrawBGWithMask" || cmd == "FadeSceneWithMask" || cmd == "DrawFace") literal(0);
                     else if (cmd == "DrawSceneWithMask") { literal(0); literal(1); }
-                    else if (cmd == "DrawBustshot") literal(1);
-                    else if (cmd == "DrawBustshotWithFiltering") { literal(1); literal(2); }
-                    else if (cmd != "ClearMessage" && cmd != "Wait" && cmd != "WaitForInput") break;
+                    else if (cmd == "DrawBustshot" || cmd == "ChangeBustshot" || cmd == "MoveBustshot" ||
+                             cmd == "DrawSprite" || cmd == "FadeBustshotWithFiltering" ||
+                             cmd == "FadeSpriteWithFiltering") literal(1);
+                    else if (cmd == "DrawBustshotWithFiltering" || cmd == "DrawSpriteWithFiltering") {
+                        literal(1); literal(2);
+                    } else if (cmd == "ModDrawCharacter") modChar(2, 3);
+                    else if (cmd == "ModDrawCharacterWithFiltering") { modChar(2, 3); literal(4); }
+                    else if (cmd == "Select" || cmd == "TitleScreen" || cmd == "ShowTips" ||
+                             cmd == "ShowExtras" || cmd == "ShowChapterScreen" || cmd == "ShowChapterPreview" ||
+                             cmd == "FragmentListScreen" || cmd == "FragmentViewChapterScreen" ||
+                             cmd == "ModPlayMovie" || cmd == "CallScript" || cmd == "JumpScript" ||
+                             cmd == "CallSection" || cmd == "JumpSection" || cmd == "JumpScriptSection" ||
+                             cmd == "ModCallScriptSection") break;
                 }
             }
         }
-        if (!warm.empty()) {
-            Json candidates = Json::array();
-            for (const auto& path : warm) candidates.push(path);
-            out.set("warmImages",std::move(candidates));
+        if (!warmBuf.empty()) {
+            w.key("warmImages"); w.arrBegin();
+            for (const auto& path : warmBuf) w.item(path);
+            w.arrEnd();
         }
         if (!compact) {
-            const Json settings = configJson(config);
-            for (const auto& [name, value] : settings.members()) out.set(name, value);
-            return bytes(env, out.dump());
+            writeConfigMembers(w, config);
+            w.objEnd();
+            return bytes(env, renderBuf);
         }
+        w.objEnd();
         // Compare the dynamic frame independently of the optional configuration object.
-        auto rendered = out.dump();
         if (!configChanged) {
-            if (rendered == lastRender) return nullptr;
-            lastRender = std::move(rendered);
+            if (renderBuf == lastRender) return nullptr;
+            lastRender.swap(renderBuf);
             return bytes(env, lastRender);
         }
-        if (passive) lastRender = rendered;
-        rendered.pop_back();
-        rendered += ",\"_config\":" + configJson(config).dump() + "}";
-        auto packet = bytes(env, rendered);
+        if (passive) lastRender = renderBuf;
+        renderBuf.pop_back();
+        renderBuf.append(",\"_config\":{");
+        writeConfigMembers(w, config);
+        renderBuf.append("}}");
+        auto packet = bytes(env, renderBuf);
         if (packet) {
             lastConfig = config;
             lastPresetCount = presetCount;

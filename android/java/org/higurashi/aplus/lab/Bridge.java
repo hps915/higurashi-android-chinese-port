@@ -7,17 +7,20 @@ import android.content.IntentFilter;
 import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.ImageDecoder;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.net.Uri;
+import android.os.Build;
 import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.util.LruCache;
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -51,12 +54,18 @@ final class Bridge {
     private static final int VOICE_FIRST = 6, SHARED_VOICE_SE = 14, HISTORY_FIRST = 22, SLOT_COUNT = 24;
     private static final long PREPARE_MS = 4000, DECODE_MS = 4000, POSITION_SAMPLE_MS = 25;
     private static final Handler PLAYER = createPlayerHandler();
-    private static final ThreadPoolExecutor SOURCE_OPENS = workers("HiguMediaOpen", 2, SLOT_COUNT);
+    private static final ThreadPoolExecutor SOURCE_OPENS = workers("HiguMediaOpen", 2, SLOT_COUNT, Thread.NORM_PRIORITY);
     private static final ThreadPoolExecutor VOICE_DECODERS =
-            workers("HiguVoiceDecoder", 2, SHARED_VOICE_SE - VOICE_FIRST + 1);
-    private static final ThreadPoolExecutor CANCELLERS = workers("HiguMediaCancel", 4, SLOT_COUNT * 2);
-    private static final int WARM_IMAGES = 3, WARM_BYTES = 8 * 1024 * 1024;
-    private static final ThreadPoolExecutor IMAGE_WARMER = workers("HiguImageWarmup", 1, 4);
+            workers("HiguVoiceDecoder", 2, SHARED_VOICE_SE - VOICE_FIRST + 1, Thread.NORM_PRIORITY - 2);
+    private static final ThreadPoolExecutor CANCELLERS = workers("HiguMediaCancel", 4, SLOT_COUNT * 2, Thread.NORM_PRIORITY - 1);
+    private static final int WARM_IMAGES = 12, WARM_SPECULATIVE = 6, WARM_BYTES = 28 * 1024 * 1024;
+    private static final int DECODE_BUFFER_BYTES = 64 * 1024;
+    private static final int MAX_TEXTURE_DIM = 4096;
+    private static final ThreadPoolExecutor IMAGE_WARMER = workers(
+            "HiguImageWarmup",
+            Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2)),
+            32,
+            Thread.NORM_PRIORITY);
 
     private enum State { IDLE, PREPARING, READY, STARTED, PAUSED }
 
@@ -77,11 +86,12 @@ final class Bridge {
         return new Handler(thread.getLooper());
     }
 
-    private static ThreadPoolExecutor workers(String name, int count, int capacity) {
+    private static ThreadPoolExecutor workers(String name, int count, int capacity, int priority) {
         ThreadPoolExecutor pool = new ThreadPoolExecutor(count, count, 20, TimeUnit.SECONDS,
                 new ArrayBlockingQueue<>(capacity), runnable -> {
                     Thread thread = new Thread(runnable, name);
                     thread.setDaemon(true);
+                    thread.setPriority(priority);
                     return thread;
                 });
         pool.allowCoreThreadTimeOut(true);
@@ -728,24 +738,52 @@ final class Bridge {
         }
     }
 
-    private static final int IMAGE_CACHE_BYTES = 40 * 1024 * 1024;
-    private static final int MISSING_IMAGE_CAP = 64;
+    private static final int IMAGE_CACHE_BYTES = computeImageCacheBytes();
+    private static int computeImageCacheBytes() {
+        long quarterHeap = Runtime.getRuntime().maxMemory() / 4L;
+        long clamped = Math.max(64L * 1024 * 1024, Math.min(128L * 1024 * 1024, quarterHeap));
+        return (int) clamped;
+    }
+    private static final int MISSING_IMAGE_CAP = 64, WARM_REJECTED_CAP = 128, SIZE_HINT_CAP = 512;
     private static final String[] EMPTY_KEYS = new String[0];
     private static final Object[] EMPTY_VALUES = new Object[0];
+    private static final int[] EMPTY_INTS = new int[0];
+    private volatile int displayHeight = 1080;
+    private int lastWarmPage = -1;
+    private String lastWarmFile = "";
+    private boolean trimmingImages;
     // The current frame pins its own images independently of the LRU.
     private HashMap<String,Bitmap> visible = new HashMap<>();
+    // Demand images for a pending force-skip frame stay pinned here so a frame larger than
+    // IMAGE_CACHE_BYTES can never evict its own dependencies and livelock needsSkipImages().
+    private final HashMap<String,Bitmap> demandPin = new HashMap<>();
+    private final Map<String,Boolean> speculativeEvicted = imageMisses(WARM_REJECTED_CAP);
+    private final Map<String,Integer> imageByteHints = new LinkedHashMap<String,Integer>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String,Integer> eldest) {
+            return size() > SIZE_HINT_CAP;
+        }
+    };
+    private final Map<String,long[]> origDims = new LinkedHashMap<String,long[]>(64, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String,long[]> eldest) {
+            return size() > SIZE_HINT_CAP;
+        }
+    };
     private final LruCache<String,Bitmap> cache = new LruCache<String,Bitmap>(IMAGE_CACHE_BYTES) {
         @Override protected int sizeOf(String key, Bitmap image) { return image.getAllocationByteCount(); }
+        @Override protected void entryRemoved(boolean evicted, String key, Bitmap oldValue, Bitmap newValue) {
+            if (evicted && !trimmingImages && !visible.containsKey(key)) speculativeEvicted.put(key, Boolean.TRUE);
+        }
     };
-    private static Map<String,Boolean> imageMisses() {
-        return new LinkedHashMap<String,Boolean>(MISSING_IMAGE_CAP, 0.75f, true) {
+    private static Map<String,Boolean> imageMisses(int cap) {
+        return new LinkedHashMap<String,Boolean>(cap, 0.75f, true) {
             @Override protected boolean removeEldestEntry(Map.Entry<String,Boolean> eldest) {
-                return size() > MISSING_IMAGE_CAP;
+                return size() > cap;
             }
         };
     }
-    private final Map<String,Boolean> missingImages = imageMisses(), warmRejected = imageMisses();
-    private final Map<String,FutureTask<Bitmap>> warmImages = new HashMap<>();
+    private final Map<String,Boolean> missingImages = imageMisses(MISSING_IMAGE_CAP),
+            warmRejected = imageMisses(WARM_REJECTED_CAP);
+    private final Map<String,FutureTask<DecodedImage>> warmImages = new HashMap<>();
     // Written only on the game looper; the diagnosis panel may read while it is busy.
     private volatile long syncImages, syncImageNanos, maxSyncImageNanos, warmedImages, deferredImages;
     private byte[] lastFrame;
@@ -754,38 +792,140 @@ final class Bridge {
     private Object[] configValues = EMPTY_VALUES;
     private Screen lastScreen;
 
-    private Bitmap warmImage(String path) {
+    private static final class DecodedImage {
+        final Bitmap bitmap;
+        final int origW, origH;
+        DecodedImage(Bitmap bitmap, int origW, int origH) {
+            this.bitmap = bitmap; this.origW = origW; this.origH = origH;
+        }
+    }
+
+    void setDisplayHeight(int px) {
+        if (px > 0) displayHeight = Math.max(720, Math.min(1440, px));
+    }
+
+    private static boolean isUniformTargetName(String path) {
+        String lower = path.toLowerCase(java.util.Locale.ROOT);
+        return lower.endsWith("/white.png") || lower.endsWith("%2fwhite.png")
+                || lower.endsWith("/black.png") || lower.endsWith("%2fblack.png")
+                || lower.endsWith("/red.png") || lower.endsWith("%2fred.png")
+                || lower.endsWith("/alphaimage.png") || lower.endsWith("%2falphaimage.png");
+    }
+
+    private static Bitmap collapseIfUniform(Bitmap bitmap, String path) {
+        int w = bitmap.getWidth(), h = bitmap.getHeight();
+        if (w <= 1 || h <= 1 || bitmap.getConfig() != Bitmap.Config.ARGB_8888) return bitmap;
+        if (!isUniformTargetName(path)) return bitmap;
+        int first = bitmap.getPixel(0, 0);
+        int[] row = new int[w];
+        for (int y = 0; y < h; ++y) {
+            bitmap.getPixels(row, 0, w, 0, y, w, 1);
+            for (int x = 0; x < w; ++x) {
+                if (row[x] != first) return bitmap;
+            }
+        }
+        Bitmap tiny = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+        tiny.setPixel(0, 0, first);
+        bitmap.recycle();
+        return tiny;
+    }
+
+    private int[] computeTargetSize(int origW, int origH) {
+        int tw = origW, th = origH;
+        int capH = displayHeight;
+        // Downscale oversized landscape CG/backgrounds to display height; keep tall scrolls/portraits sharp.
+        if (th > capH && tw > th * 1.15f) {
+            tw = Math.max(1, Math.round((float) origW * capH / origH));
+            th = capH;
+        }
+        int maxEdge = Math.max(tw, th);
+        if (maxEdge > MAX_TEXTURE_DIM) {
+            float s = (float) MAX_TEXTURE_DIM / maxEdge;
+            tw = Math.max(1, Math.round(tw * s));
+            th = Math.max(1, Math.round(th * s));
+        }
+        return new int[]{tw, th};
+    }
+
+    private DecodedImage decodeApi28(String path, boolean enforceWarmLimit) {
+        Uri uri = Uri.parse(path);
+        final int[] orig = {0, 0};
+        final boolean[] rejected = {false};
+        try {
+            ImageDecoder.Source source = ImageDecoder.createSource(context.getContentResolver(), uri);
+            Bitmap result = ImageDecoder.decodeBitmap(source, (decoder, info, src) -> {
+                int ow = info.getSize().getWidth(), oh = info.getSize().getHeight();
+                orig[0] = ow; orig[1] = oh;
+                if (ow <= 0 || oh <= 0 || (enforceWarmLimit && (long) ow * oh > WARM_BYTES / 4)) {
+                    rejected[0] = true;
+                    decoder.setTargetSize(1, 1);
+                    decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                    return;
+                }
+                int[] target = computeTargetSize(ow, oh);
+                if (target[0] != ow || target[1] != oh) decoder.setTargetSize(target[0], target[1]);
+                decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+            });
+            if (rejected[0]) {
+                if (result != null) result.recycle();
+                return null;
+            }
+            if (result == null) return null;
+            result = collapseIfUniform(result, path);
+            if (enforceWarmLimit && result.getAllocationByteCount() > WARM_BYTES) {
+                result.recycle();
+                return null;
+            }
+            result.prepareToDraw();
+            return new DecodedImage(result, orig[0] > 0 ? orig[0] : result.getWidth(),
+                    orig[1] > 0 ? orig[1] : result.getHeight());
+        } catch (IOException | RuntimeException ignored) { return null; }
+    }
+
+    private DecodedImage warmImage(String path) {
+        if (Build.VERSION.SDK_INT >= 28) return decodeApi28(path, true);
         Uri uri = Uri.parse(path);
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
-        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
-            if (in == null) return null;
-            BitmapFactory.decodeStream(in, null, options);
+        try (InputStream raw = context.getContentResolver().openInputStream(uri)) {
+            if (raw == null) return null;
+            try (InputStream in = new BufferedInputStream(raw, DECODE_BUFFER_BYTES)) {
+                BitmapFactory.decodeStream(in, null, options);
+            }
         } catch (IOException | RuntimeException ignored) { return null; }
-        if (options.outWidth <= 0 || options.outHeight <= 0 ||
-                (long) options.outWidth * options.outHeight > WARM_BYTES / 4) return null;
-        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
-            if (in == null) return null;
-            Bitmap result = BitmapFactory.decodeStream(in);
+        int ow = options.outWidth, oh = options.outHeight;
+        if (ow <= 0 || oh <= 0 || (long) ow * oh > WARM_BYTES / 4) return null;
+        try (InputStream raw = context.getContentResolver().openInputStream(uri)) {
+            if (raw == null) return null;
+            Bitmap result;
+            try (InputStream in = new BufferedInputStream(raw, DECODE_BUFFER_BYTES)) {
+                result = BitmapFactory.decodeStream(in);
+            }
             if (result == null) return null;
             if (result.getAllocationByteCount() > WARM_BYTES) {
                 result.recycle();
                 return null;
             }
             result.prepareToDraw();
-            return result;
+            return new DecodedImage(result, ow, oh);
         } catch (IOException | RuntimeException ignored) { return null; }
     }
 
-    private static void cancelWarm(FutureTask<Bitmap> task) {
+    private static void cancelWarm(FutureTask<DecodedImage> task) {
         task.cancel(false);
         IMAGE_WARMER.remove(task);
     }
 
     void trimImages() {
-        for (FutureTask<Bitmap> task : warmImages.values()) cancelWarm(task);
-        warmImages.clear();
-        cache.evictAll();
+        trimmingImages = true;
+        try {
+            for (FutureTask<DecodedImage> task : warmImages.values()) cancelWarm(task);
+            warmImages.clear();
+            demandPin.clear();
+            cache.evictAll();
+        } finally {
+            trimmingImages = false;
+        }
     }
 
     String imageDiagnostics() {
@@ -797,62 +937,111 @@ final class Bridge {
     }
 
     private boolean readyImage(String uri) {
-        return uri.isEmpty() || visible.containsKey(uri) || missingImages.containsKey(uri) || cache.get(uri) != null;
+        return uri.isEmpty() || visible.containsKey(uri) || demandPin.containsKey(uri)
+                || missingImages.containsKey(uri) || cache.get(uri) != null;
     }
 
-    private void collectWarm() {
-        for (Iterator<Map.Entry<String,FutureTask<Bitmap>>> it = warmImages.entrySet().iterator(); it.hasNext();) {
-            Map.Entry<String,FutureTask<Bitmap>> work = it.next();
+    private void recordDecodedMeta(String uri, DecodedImage decoded) {
+        if (decoded == null || decoded.bitmap == null) return;
+        imageByteHints.put(uri, decoded.bitmap.getAllocationByteCount());
+        origDims.put(uri, new long[]{decoded.origW, decoded.origH});
+    }
+
+    private void collectWarm(boolean pinDemand) {
+        for (Iterator<Map.Entry<String,FutureTask<DecodedImage>>> it = warmImages.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<String,FutureTask<DecodedImage>> work = it.next();
             if (!work.getValue().isDone()) continue;
             String uri = work.getKey();
             it.remove();
             if (readyImage(uri)) continue;
             try {
-                Bitmap b = work.getValue().get();
-                if (b != null) { cache.put(uri,b); ++warmedImages; }
-                else warmRejected.put(uri,Boolean.TRUE);
+                DecodedImage decoded = work.getValue().get();
+                if (decoded != null && decoded.bitmap != null) {
+                    recordDecodedMeta(uri, decoded);
+                    if (pinDemand || decoded.bitmap.getAllocationByteCount() > IMAGE_CACHE_BYTES) {
+                        demandPin.put(uri, decoded.bitmap);
+                    } else {
+                        cache.put(uri, decoded.bitmap);
+                    }
+                    ++warmedImages;
+                } else warmRejected.put(uri, Boolean.TRUE);
             } catch (InterruptedException ex) {
                 Thread.currentThread().interrupt();
             } catch (ExecutionException ignored) {
-                warmRejected.put(uri,Boolean.TRUE);
+                warmRejected.put(uri, Boolean.TRUE);
             }
         }
     }
 
-    private void warmCandidate(ArrayList<String> order, String uri) {
-        if (order.size() < WARM_IMAGES && !readyImage(uri) && !warmRejected.containsKey(uri) &&
-                !order.contains(uri)) order.add(uri);
+    private void warmCandidate(ArrayList<String> order, String uri, int limit, boolean speculative) {
+        if (order.size() < limit && !readyImage(uri) && !warmRejected.containsKey(uri)
+                && (!speculative || !speculativeEvicted.containsKey(uri)) && !order.contains(uri)) {
+            order.add(uri);
+        }
+    }
+
+    private int estimatedImageBytes(String uri) {
+        Integer hint = imageByteHints.get(uri);
+        return hint != null ? hint : 8 * 1024 * 1024;
     }
 
     private void prewarm(JSONArray candidates, ArrayList<String> order) {
+        int demandCount = order == null ? 0 : order.size();
         if (order == null) {
             if (warmImages.isEmpty() && candidates == null) return;
             order = new ArrayList<>(WARM_IMAGES);
         }
-        for (int i = 0; candidates != null && i < candidates.length() && order.size() < WARM_IMAGES; ++i)
-            warmCandidate(order,candidates.optString(i));
-        for (Iterator<Map.Entry<String,FutureTask<Bitmap>>> it = warmImages.entrySet().iterator(); it.hasNext();) {
-            Map.Entry<String,FutureTask<Bitmap>> work = it.next();
+        int totalCap = demandCount > 0 ? WARM_IMAGES : WARM_SPECULATIVE;
+        long specBudget = (long) IMAGE_CACHE_BYTES * 3L / 4L;
+        long specBytes = 0;
+        for (int i = 0; i < demandCount; ++i) {
+            specBytes += estimatedImageBytes(order.get(i));
+        }
+        // Account for look-ahead candidates already sitting in LRU cache so this batch cannot evict itself.
+        for (int i = 0; candidates != null && i < candidates.length(); ++i) {
+            String uri = candidates.optString(i);
+            if (uri.isEmpty() || visible.containsKey(uri)) continue;
+            Bitmap cached = cache.get(uri);
+            if (cached != null) specBytes += cached.getAllocationByteCount();
+        }
+        for (int i = 0; candidates != null && i < candidates.length() && order.size() < totalCap; ++i) {
+            String uri = candidates.optString(i);
+            if (uri.isEmpty() || readyImage(uri) || warmRejected.containsKey(uri)
+                    || speculativeEvicted.containsKey(uri) || order.contains(uri)) continue;
+            int est = estimatedImageBytes(uri);
+            if (specBytes + est > specBudget) continue;
+            specBytes += est;
+            order.add(uri);
+        }
+        for (Iterator<Map.Entry<String,FutureTask<DecodedImage>>> it = warmImages.entrySet().iterator(); it.hasNext();) {
+            Map.Entry<String,FutureTask<DecodedImage>> work = it.next();
             // Retire queued stale work. A provider read in progress may complete and seed the LRU.
             if (!order.contains(work.getKey()) && IMAGE_WARMER.remove(work.getValue())) {
                 work.getValue().cancel(false);
                 it.remove();
             }
         }
+        int maxActive = demandCount > 0 ? WARM_IMAGES : WARM_SPECULATIVE;
         for (String uri : order) {
-            if (warmImages.size() >= WARM_IMAGES) break;
+            if (warmImages.size() >= maxActive) break;
             if (warmImages.containsKey(uri)) continue;
-            FutureTask<Bitmap> task = new FutureTask<>(() -> warmImage(uri));
+            FutureTask<DecodedImage> task = new FutureTask<>(() -> warmImage(uri));
             try {
                 IMAGE_WARMER.execute(task);
-                warmImages.put(uri,task);
+                warmImages.put(uri, task);
             } catch (RejectedExecutionException ignored) { return; }
         }
     }
 
     private boolean needForSkip(String uri, ArrayList<String> demand) {
-        if (readyImage(uri) || warmRejected.containsKey(uri)) return false;
-        warmCandidate(demand,uri);
+        if (uri.isEmpty() || visible.containsKey(uri) || demandPin.containsKey(uri)
+                || missingImages.containsKey(uri) || warmRejected.containsKey(uri)) return false;
+        Bitmap cached = cache.remove(uri);
+        if (cached != null) {
+            demandPin.put(uri, cached);
+            return false;
+        }
+        warmCandidate(demand, uri, WARM_IMAGES, false);
         return true;
     }
 
@@ -872,13 +1061,24 @@ final class Bridge {
     }
 
     private Bitmap takeWarm(String uri) {
-        FutureTask<Bitmap> task = warmImages.remove(uri);
+        FutureTask<DecodedImage> task = warmImages.remove(uri);
         if (task == null) return null;
-        if (!task.isDone()) { cancelWarm(task); return null; }
+        if (!task.isDone()) {
+            // If it has not started yet, cancel and decode directly; if already running on a
+            // warmup thread, wait for it instead of throwing away work and decoding twice.
+            if (IMAGE_WARMER.remove(task)) {
+                task.cancel(false);
+                return null;
+            }
+        }
         try {
-            Bitmap b = task.get();
-            if (b != null) ++warmedImages;
-            return b;
+            DecodedImage decoded = task.get();
+            if (decoded != null && decoded.bitmap != null) {
+                recordDecodedMeta(uri, decoded);
+                ++warmedImages;
+                return decoded.bitmap;
+            }
+            return null;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return null;
@@ -890,23 +1090,38 @@ final class Bridge {
         if (next.containsKey(uri)) return next.get(uri);
         Bitmap b = visible.get(uri);
         if (b == null && !visible.containsKey(uri)) {
+            b = demandPin.remove(uri);
             // Move ownership between cache (off-screen) and visible (pinned) so active
             // backgrounds/skins do not shrink the LRU budget for lip-sync variants or transitions.
-            b = cache.remove(uri);
+            if (b == null) b = cache.remove(uri);
             if (b == null && !missingImages.containsKey(uri)) {
                 b = takeWarm(uri);
                 if (b == null) {
                     long started = System.nanoTime();
-                    try (InputStream in = context.getContentResolver().openInputStream(Uri.parse(uri))) {
-                    b = BitmapFactory.decodeStream(in);
-                    if (b != null) b.prepareToDraw();
-                    else {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 28) {
+                            DecodedImage decoded = decodeApi28(uri, false);
+                            if (decoded != null) {
+                                recordDecodedMeta(uri, decoded);
+                                b = decoded.bitmap;
+                            }
+                        } else {
+                            try (InputStream raw = context.getContentResolver().openInputStream(Uri.parse(uri))) {
+                                if (raw != null) {
+                                    try (InputStream in = new BufferedInputStream(raw, DECODE_BUFFER_BYTES)) {
+                                        b = BitmapFactory.decodeStream(in);
+                                    }
+                                }
+                                if (b != null) b.prepareToDraw();
+                            }
+                        }
+                        if (b == null) {
+                            missingImages.put(uri, Boolean.TRUE);
+                            if (reportFailure) warning = "图片解码失败";
+                        }
+                    } catch (IOException | RuntimeException ex) {
                         missingImages.put(uri, Boolean.TRUE);
-                        if (reportFailure) warning = "图片解码失败";
-                    }
-                } catch (IOException | RuntimeException ex) {
-                    missingImages.put(uri, Boolean.TRUE);
-                    if (reportFailure) warning = "图片不可读";
+                        if (reportFailure) warning = "图片不可读";
                     } finally {
                         long elapsed = System.nanoTime() - started;
                         syncImageNanos += elapsed;
@@ -924,10 +1139,15 @@ final class Bridge {
     private static final class Images {
         final String[] uris;
         final Bitmap[] bitmaps, previous, masks, chrome;
+        final int[] bitmapW, bitmapH, prevW, prevH;
         Images(int count) {
             uris = new String[CHROME.length + count * 4];
             bitmaps = new Bitmap[count]; previous = new Bitmap[count]; masks = new Bitmap[count];
             chrome = new Bitmap[CHROME.length];
+            bitmapW = count == 0 ? EMPTY_INTS : new int[count];
+            bitmapH = count == 0 ? EMPTY_INTS : new int[count];
+            prevW = count == 0 ? EMPTY_INTS : new int[count];
+            prevH = count == 0 ? EMPTY_INTS : new int[count];
         }
 
         boolean matches(JSONObject j, JSONArray layers) throws JSONException {
@@ -960,8 +1180,13 @@ final class Bridge {
             images.uris[key + 2] = layer.optString(9);
             images.uris[key + 3] = layer.optString(11);
             Bitmap primary = image(images.uris[key], next, false);
+            String chosenUri = primary != null ? images.uris[key] : images.uris[key + 1];
             images.bitmaps[i] = primary != null ? primary : image(images.uris[key + 1], next, false);
+            long[] chosenDim = origDims.get(chosenUri);
+            if (chosenDim != null) { images.bitmapW[i] = (int) chosenDim[0]; images.bitmapH[i] = (int) chosenDim[1]; }
             images.previous[i] = image(images.uris[key + 2], next, true);
+            long[] prevDim = origDims.get(images.uris[key + 2]);
+            if (prevDim != null) { images.prevW[i] = (int) prevDim[0]; images.prevH[i] = (int) prevDim[1]; }
             images.masks[i] = image(images.uris[key + 3], next, true);
         }
         for (Map.Entry<String,Bitmap> entry : visible.entrySet()) {
@@ -970,6 +1195,13 @@ final class Bridge {
             if (oldBitmap != null && !next.containsKey(oldUri) && oldBitmap.getAllocationByteCount() <= IMAGE_CACHE_BYTES)
                 cache.put(oldUri, oldBitmap);
         }
+        for (Map.Entry<String,Bitmap> entry : demandPin.entrySet()) {
+            String pinUri = entry.getKey();
+            Bitmap pinBitmap = entry.getValue();
+            if (pinBitmap != null && !next.containsKey(pinUri) && pinBitmap.getAllocationByteCount() <= IMAGE_CACHE_BYTES)
+                cache.put(pinUri, pinBitmap);
+        }
+        demandPin.clear();
         visible = next;
         return images;
     }
@@ -977,6 +1209,7 @@ final class Bridge {
     static final class Screen {
         final JSONObject json;
         final Bitmap[] bitmaps, previous, masks;
+        final int[] bitmapW, bitmapH, prevW, prevH;
         final Bitmap skin, mask, titleArt, menuSkin;
         private final Images images;
         final boolean deferred;
@@ -985,6 +1218,8 @@ final class Bridge {
             this.deferred = deferred;
             this.images = images;
             bitmaps = images.bitmaps; previous = images.previous; masks = images.masks;
+            bitmapW = images.bitmapW; bitmapH = images.bitmapH;
+            prevW = images.prevW; prevH = images.prevH;
             skin = images.chrome[0]; mask = images.chrome[1]; titleArt = images.chrome[2]; menuSkin = images.chrome[3];
         }
     }
@@ -1002,7 +1237,7 @@ final class Bridge {
         }
         byte[] frame = renderFrame(pointer, op, value);
         boolean suspended = historySuspended();
-        if (!warmImages.isEmpty()) collectWarm();
+        if (!warmImages.isEmpty()) collectWarm(lastScreen != null && lastScreen.deferred);
         if (frame == null && lastScreen != null && !lastScreen.deferred && lastScreen.json.optBoolean("muted") == muted &&
                 lastScreen.json.optBoolean("historyPaused") == suspended && warning.isEmpty() &&
                 lastScreen.json.optString("warning").isEmpty()) return lastScreen;
@@ -1026,15 +1261,25 @@ final class Bridge {
             if (!java.util.Objects.equals(art, lastArt) || !java.util.Objects.equals(bgSet, lastBgSet)) {
                 missingImages.clear();
                 warmRejected.clear();
+                speculativeEvicted.clear();
                 visible.entrySet().removeIf(entry -> entry.getValue() == null);
                 lastArt = art;
                 lastBgSet = bgSet;
             }
         }
+        int curPage = j.optInt("page");
+        String curFile = j.optString("file");
+        if (curPage != lastWarmPage || !curFile.equals(lastWarmFile)) {
+            speculativeEvicted.clear();
+            lastWarmPage = curPage;
+            lastWarmFile = curFile;
+        }
         for (int i = 0; i < configKeys.length; ++i) j.put(configKeys[i], configValues[i]);
         j.put("muted",muted);
         j.put("historyPaused",suspended);
         JSONArray layers = j.getJSONArray("layers");
+        // Clear stale pins from a previous deferred frame only when returning to non-deferred play
+        // or starting a different frame; during force-skip, keep only the URIs this frame demands.
         if (lastScreen != null && j.optBoolean("forced") && j.optInt("ui") == 0 &&
                 !lastScreen.images.matches(j,layers)) {
             ArrayList<String> demand = new ArrayList<>(WARM_IMAGES);
@@ -1045,6 +1290,15 @@ final class Bridge {
                 lastScreen = new Screen(j,lastScreen.images,true);
                 return lastScreen;
             }
+        }
+        if (!demandPin.isEmpty() && reused) {
+            for (Map.Entry<String,Bitmap> entry : demandPin.entrySet()) {
+                Bitmap pinBitmap = entry.getValue();
+                if (pinBitmap != null && !visible.containsKey(entry.getKey())
+                        && pinBitmap.getAllocationByteCount() <= IMAGE_CACHE_BYTES)
+                    cache.put(entry.getKey(), pinBitmap);
+            }
+            demandPin.clear();
         }
         Images images = reused ? lastScreen.images : images(j, layers);
         if (!reused) {

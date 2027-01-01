@@ -11,7 +11,7 @@ SDK = ROOT / 'local/android-tools/downloads'
 BT = SDK/'build-tools-35.0.1/extracted/android-15'
 ANDROID = SDK/'platform-35_r02/extracted/android-35/android.jar'
 NDK = SDK/'ndk-r28c/extracted/android-ndk-r28c/toolchains/llvm/prebuilt/windows-x86_64/bin'
-OUT = ROOT/'build/p215'
+OUT = ROOT/'build/p216'
 KEY = ROOT/'local/sample-signing/higu-lab.jks'
 # Explicit production sources; keep in sync with the DEX checks in verify_apk.py.
 JAVA_CLASSES = (
@@ -51,8 +51,10 @@ def main():
         '-o',(work/'base.apk').relative_to(ROOT),res_zip.relative_to(ROOT))
     srcs='script memory util scene text assets json game commands save mgfile chapter_profile log_android'.split()
     lib = work/'libhigu.so'
-    run(NDK/'clang++.exe','--target=aarch64-linux-android26','-std=c++17','-O2','-fPIC','-shared',
-        '-fexceptions','-frtti','-static-libstdc++','-Wl,-z,max-page-size=16384','-Wl,--no-undefined',
+    run(NDK/'clang++.exe','--target=aarch64-linux-android26','-std=c++17','-O3','-flto',
+        '-ffunction-sections','-fdata-sections',
+        '-fPIC','-shared','-fexceptions','-frtti','-static-libstdc++','-Wl,--gc-sections',
+        '-Wl,-z,max-page-size=16384','-Wl,--no-undefined',
         '-Wl,-soname,libhigu.so','-Wl,--strip-all','-Iruntime/mg/src','-Ibuild/generated',
         'android/jni/bridge.cpp',*[f'runtime/mg/src/{name}.cpp' for name in srcs],'-llog','-o',lib.relative_to(ROOT))
     with ZipFile(work/'base.apk','a') as z:
@@ -64,7 +66,7 @@ def main():
     apk=work/'higu-debug.apk'
     run('java','-jar',BT/'lib/apksigner.jar','sign','--ks',KEY,'--ks-key-alias','higu-lab','--ks-pass','pass:android',
         '--key-pass','pass:android','--v2-signing-enabled','true','--v3-signing-enabled','true','--out',apk,work/'aligned.apk')
-    report = work/'P215-signed.md'
+    report = work/'P216-signed.md'
     with report.open('wb') as stream:
         run(sys.executable,'-I','-B','-X','utf8',ROOT/'tools/verify_apk.py',
             '--apk',apk,'--check-only',stdout=stream)
@@ -73,7 +75,7 @@ def main():
     tmp = work/'verified.apk'
     tmp.write_bytes(apk.read_bytes())
     tmp.replace(target)
-    report.replace(ROOT/'reports/P215-signed.md')
+    report.replace(ROOT/'reports/P216-signed.md')
     print(target)
 
 

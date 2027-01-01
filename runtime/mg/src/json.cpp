@@ -135,24 +135,52 @@ struct P {
     }
 };
 
-void escape(std::string& out, const std::string& s) {
-    out += '"';
-    for (unsigned char c : s) {
+void appendIntImpl(std::string& out, long long v) {
+    char buf[24];
+    char* p = buf + sizeof(buf);
+    unsigned long long mag = v < 0 ? (0ULL - static_cast<unsigned long long>(v)) : static_cast<unsigned long long>(v);
+    do {
+        *--p = static_cast<char>('0' + (mag % 10));
+        mag /= 10;
+    } while (mag != 0);
+    if (v < 0) *--p = '-';
+    out.append(p, static_cast<size_t>((buf + sizeof(buf)) - p));
+}
+
+void escape(std::string& out, std::string_view s) {
+    out.push_back('"');
+    size_t start = 0;
+    for (size_t i = 0; i < s.size(); ++i) {
+        const unsigned char c = static_cast<unsigned char>(s[i]);
+        const char* esc = nullptr;
         switch (c) {
-        case '"': out += "\\\""; break;
-        case '\\': out += "\\\\"; break;
-        case '\n': out += "\\n"; break;
-        case '\r': out += "\\r"; break;
-        case '\t': out += "\\t"; break;
+        case '"': esc = "\\\""; break;
+        case '\\': esc = "\\\\"; break;
+        case '\n': esc = "\\n"; break;
+        case '\r': esc = "\\r"; break;
+        case '\t': esc = "\\t"; break;
         default:
-            if (c < 0x20) { char b[8]; std::snprintf(b, sizeof b, "\\u%04x", c); out += b; }
-            else out += (char)c;
+            if (c < 0x20) {
+                if (i > start) out.append(s.data() + start, i - start);
+                char b[8];
+                std::snprintf(b, sizeof b, "\\u%04x", c);
+                out.append(b, 6);
+                start = i + 1;
+            }
+            continue;
         }
+        if (i > start) out.append(s.data() + start, i - start);
+        out.append(esc, 2);
+        start = i + 1;
     }
-    out += '"';
+    if (s.size() > start) out.append(s.data() + start, s.size() - start);
+    out.push_back('"');
 }
 
 } // namespace
+
+void appendJsonInt(std::string& out, long long v) { appendIntImpl(out, v); }
+void appendJsonString(std::string& out, std::string_view s) { escape(out, s); }
 
 Json Json::parse(const std::string& text, std::string* error) {
     P p{text};
@@ -167,15 +195,15 @@ Json Json::parse(const std::string& text, std::string* error) {
 std::string Json::dump() const {
     std::string out;
     size_t estimate = 16;
-    if (type_ == String) estimate = str_.size() + 2;
-    else if (type_ == Array) estimate = arr_.size() * 32 + 2;
-    else if (type_ == Object) {
+    if (const auto* s = std::get_if<std::string>(&data_)) estimate = s->size() + 2;
+    else if (const auto* a = std::get_if<std::vector<Json>>(&data_)) estimate = a->size() * 32 + 2;
+    else if (const auto* o = std::get_if<std::map<std::string, Json>>(&data_)) {
         estimate = 2;
-        for (const auto& [k, v] : obj_) {
+        for (const auto& [k, v] : *o) {
             estimate += k.size() + 4;
-            if (v.type_ == String) estimate += v.str_.size() + 2;
-            else if (v.type_ == Array) estimate += v.arr_.size() * 48 + 2;
-            else if (v.type_ == Object) estimate += v.obj_.size() * 32 + 2;
+            if (const auto* vs = std::get_if<std::string>(&v.data_)) estimate += vs->size() + 2;
+            else if (const auto* va = std::get_if<std::vector<Json>>(&v.data_)) estimate += va->size() * 48 + 2;
+            else if (const auto* vo = std::get_if<std::map<std::string, Json>>(&v.data_)) estimate += vo->size() * 32 + 2;
             else estimate += 16;
         }
     }
@@ -185,26 +213,33 @@ std::string Json::dump() const {
 }
 
 void Json::dumpTo(std::string& out) const {
-    switch (type_) {
+    switch (type()) {
     case Null: out += "null"; break;
-    case Bool: out += num_ != 0 ? "true" : "false"; break;
+    case Bool: out += std::get<bool>(data_) ? "true" : "false"; break;
     case Number: {
-        char b[32];
-        if (std::floor(num_) == num_ && std::fabs(num_) < 1e15) std::snprintf(b, sizeof b, "%lld", (long long)num_);
-        else std::snprintf(b, sizeof b, "%.9g", num_);
-        out += b;
+        const double num = std::get<double>(data_);
+        if (std::floor(num) == num && std::fabs(num) < 1e15) {
+            appendIntImpl(out, static_cast<long long>(num));
+        } else {
+            char b[32];
+            int n = std::snprintf(b, sizeof b, "%.9g", num);
+            if (n > 0) out.append(b, static_cast<size_t>(n));
+        }
         break;
     }
-    case String: escape(out, str_); break;
-    case Array:
+    case String: escape(out, std::get<std::string>(data_)); break;
+    case Array: {
+        const auto& arr = std::get<std::vector<Json>>(data_);
         out += '[';
-        for (size_t i = 0; i < arr_.size(); i++) { if (i) out += ','; arr_[i].dumpTo(out); }
+        for (size_t i = 0; i < arr.size(); i++) { if (i) out += ','; arr[i].dumpTo(out); }
         out += ']';
         break;
+    }
     case Object: {
+        const auto& obj = std::get<std::map<std::string, Json>>(data_);
         out += '{';
         bool first = true;
-        for (auto& [k, v] : obj_) {
+        for (const auto& [k, v] : obj) {
             if (!first) out += ',';
             first = false;
             escape(out, k);

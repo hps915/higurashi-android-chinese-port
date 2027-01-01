@@ -69,7 +69,7 @@ public final class MainActivity extends Activity {
             CUT_VOICE=27, MESSAGE_SPEED=28, AUTO_SPEED=29, AUTO_ADV_SPEED=30, OPACITY=31,
             VOICE_VOLUME=32, BGM_VOLUME=33, SE_VOLUME=34, SKIP_UNREAD=35, HIDE_BUTTONS=36, SLOW_SKIP=37;
     private static final int IVORY=0xfff4ead8;
-    private static final String APP_VERSION_LABEL="0.2.15-p215 (build 15)";
+    private static final String APP_VERSION_LABEL="0.2.16-p216 (build 16)";
     private static final String PREF_SELECTED_CHAPTER="selected_chapter", PREF_LEGACY_TREE="tree", PREF_LEGACY_MIGRATED="tree_migrated", PREF_FONT_SCALE="font_scale";
     private static final int[] FONT_SCALES={90, 100, 115, 130};
     private static final String[] FONT_SCALE_LABELS={"小 90%","标准 100%","较大 115%","大 130%"};
@@ -80,12 +80,12 @@ public final class MainActivity extends Activity {
     private enum ChapterStatus { UNBOUND, VERIFYING, READY, ERROR }
     private static final class ChapterSlot {
         volatile String uri;
-        ChapterStatus status=ChapterStatus.UNBOUND;
+        volatile ChapterStatus status=ChapterStatus.UNBOUND;
         String message="";
         String warning="";
-        TreeData data;
+        volatile TreeData data;
         File root;
-        UiAtlas atlas;
+        volatile UiAtlas atlas;
         int verifyToken;
     }
     private static ChapterSlot[] initChapterSlots() {
@@ -109,7 +109,9 @@ public final class MainActivity extends Activity {
     };
 
     private final HandlerThread thread=new HandlerThread("HiguRuntime");
-    private Handler worker;
+    private final HandlerThread scanThread=new HandlerThread("HiguScan");
+    private Handler worker, scanWorker;
+    private final int[] chapterBgResCache={-1,-1,-1,-1,-1,-1,-1,-1};
     private volatile Bridge bridge;
     private volatile int generation;
     private volatile boolean active, windowFocused, forceAllowed;
@@ -192,7 +194,9 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-        fullscreen(); thread.start(); worker=new Handler(thread.getLooper());
+        fullscreen();
+        thread.setPriority(Thread.MAX_PRIORITY-1); thread.start(); worker=new Handler(thread.getLooper());
+        scanThread.setPriority(Thread.NORM_PRIORITY-2); scanThread.start(); scanWorker=new Handler(scanThread.getLooper());
         SharedPreferences prefs=getPreferences(0);
         selectedChapter=clampChapter(prefs.getInt(PREF_SELECTED_CHAPTER,1));
         fontScale=normalizeFontScale(prefs.getInt(PREF_FONT_SCALE,100));
@@ -297,6 +301,7 @@ public final class MainActivity extends Activity {
         private int downTarget=HIT_NONE;
         private int cutoutL, cutoutT, cutoutR, cutoutB;
         private int gradW=-1, gradH=-1;
+        private int layoutW=-1, layoutH=-1, layoutCutL=-1, layoutCutT=-1, layoutCutR=-1, layoutCutB=-1, layoutChapter=-1;
         private android.graphics.LinearGradient leftGrad, topGrad, bottomGrad;
         private ValueAnimator drawerAnimator;
         LauncherSurface(android.content.Context context) { super(context); setFocusable(true); }
@@ -368,6 +373,11 @@ public final class MainActivity extends Activity {
         private String title() { return ChapterRegistry.forChapter(selectedChapter).displayTitle; }
         private ChapterSlot slot() { return chapterSlots[selectedChapter-1]; }
         private void computeLayout(float w,float h) {
+            int iw=Math.round(w), ih=Math.round(h);
+            if (iw==layoutW && ih==layoutH && cutoutL==layoutCutL && cutoutT==layoutCutT
+                    && cutoutR==layoutCutR && cutoutB==layoutCutB && selectedChapter==layoutChapter) return;
+            layoutW=iw; layoutH=ih; layoutCutL=cutoutL; layoutCutT=cutoutT;
+            layoutCutR=cutoutR; layoutCutB=cutoutB; layoutChapter=selectedChapter;
             float lw=LOGICAL_W, lh=lw*h/Math.max(1f,w);
             float cl=toLogical(cutoutL), cr=toLogical(cutoutR), ct=toLogical(cutoutT), cb=toLogical(cutoutB);
             padL=cl>0f ? cl+16f : 34f;
@@ -673,7 +683,12 @@ public final class MainActivity extends Activity {
         }
     }
     private int chapterBgResId(int chapter) {
-        return getResources().getIdentifier("bg_ep0"+chapter,"drawable",getPackageName());
+        int idx=clampChapter(chapter)-1;
+        int cached=chapterBgResCache[idx];
+        if (cached!=-1) return cached;
+        int resolved=getResources().getIdentifier("bg_ep0"+(idx+1),"drawable",getPackageName());
+        chapterBgResCache[idx]=resolved;
+        return resolved;
     }
     private Drawable loadChapterBgDrawable(int chapter,boolean[] isFallback) {
         int resId=chapterBgResId(chapter);
@@ -755,6 +770,12 @@ public final class MainActivity extends Activity {
         input=slot.data;
         root=slot.root;
         preparedAtlas=slot.atlas;
+        // Release decoded atlases held for other chapters so RAM stays lean during gameplay.
+        for (int i=0;i<chapterSlots.length;++i) {
+            if (i==selectedChapter-1) continue;
+            if (selectedChapter==8 && ChapterRegistry.EP08_UI_DONORS.contains(i+1)) continue;
+            chapterSlots[i].atlas=null;
+        }
         if (selectedChapter==8) {
             UiAtlas donor=null;
             for (int chapter : ChapterRegistry.EP08_UI_DONORS) {
@@ -766,7 +787,7 @@ public final class MainActivity extends Activity {
                     break;
                 }
             }
-            preparedAtlas=UiAtlas.chineseEp08(preparedAtlas,donor);
+            if (preparedAtlas!=null) preparedAtlas=UiAtlas.chineseEp08(preparedAtlas,donor);
         }
         start(-1,false);
     }
@@ -904,17 +925,29 @@ public final class MainActivity extends Activity {
         updateLauncherUi();
 
         final int first=selectedChapter;
-        worker.post(() -> {
-            if (legacy!=null && !legacy.isEmpty()) {
-                migrateLegacyTree(prefs,legacy,hasSelectedPref);
+        final ArrayList<Integer> order=new ArrayList<>(8);
+        if (snapshotTokens[first-1]!=0) order.add(first);
+        if (first==8) {
+            for (int donor : ChapterRegistry.EP08_UI_DONORS) {
+                if (donor!=first && snapshotTokens[donor-1]!=0 && !order.contains(donor)) order.add(donor);
             }
-            if (snapshotTokens[first-1]!=0) verifyStoredChapter(first,snapshotUris[first-1],snapshotTokens[first-1]);
-            for (int ch=1;ch<=8;++ch) {
-                if (ch!=first && snapshotTokens[ch-1]!=0) {
-                    verifyStoredChapter(ch,snapshotUris[ch-1],snapshotTokens[ch-1]);
-                }
-            }
-        });
+        }
+        for (int ch=1;ch<=8;++ch) {
+            if (snapshotTokens[ch-1]!=0 && !order.contains(ch)) order.add(ch);
+        }
+        Handler scanner=scanWorker!=null ? scanWorker : worker;
+        if (legacy!=null && !legacy.isEmpty()) {
+            scanner.post(() -> {
+                if (!destroyed) migrateLegacyTree(prefs,legacy,hasSelectedPref);
+            });
+        }
+        for (int ch : order) {
+            final int chapter=ch;
+            final String saved=snapshotUris[ch-1];
+            final int tok=snapshotTokens[ch-1];
+            final boolean decodeNow=chapter==first || (first==8 && ChapterRegistry.EP08_UI_DONORS.contains(chapter));
+            scanner.post(() -> verifyStoredChapter(chapter,saved,tok,decodeNow));
+        }
     }
     private void migrateLegacyTree(SharedPreferences prefs,String legacy,boolean hasSelectedPref) {
         try {
@@ -963,9 +996,10 @@ public final class MainActivity extends Activity {
             });
         }
     }
-    private void verifyStoredChapter(int chapter,String savedUri,int token) {
+    private void verifyStoredChapter(int chapter,String savedUri,int token,boolean decodeAtlas) {
         if (destroyed || savedUri==null || savedUri.isEmpty()) return;
         ChapterSlot slot=chapterSlots[chapter-1];
+        if (token!=slot.verifyToken) return;
         final long begin=SystemClock.elapsedRealtime();
         try {
             TreeData candidate=new TreeData(getApplicationContext(),Uri.parse(savedUri));
@@ -974,12 +1008,18 @@ public final class MainActivity extends Activity {
                 throw new IllegalStateException("目录实际为第 "+detected+" 章");
             }
             File prepared=candidate.prepare();
-            UiAtlas atlas=UiAtlas.load(candidate);
+            UiAtlas atlas=null;
+            if (decodeAtlas || chapter==selectedChapter) {
+                atlas=UiAtlas.load(candidate);
+            } else {
+                UiAtlas.verifyCache(candidate);
+            }
+            final UiAtlas loadedAtlas=atlas;
             runOnUiThread(() -> {
                 if (destroyed || token!=slot.verifyToken) return;
                 slot.data=candidate;
                 slot.root=prepared;
-                slot.atlas=atlas;
+                if (loadedAtlas!=null) slot.atlas=loadedAtlas;
                 slot.status=ChapterStatus.READY;
                 slot.message="";
                 slot.warning=candidate.scriptWarning();
@@ -1098,6 +1138,26 @@ public final class MainActivity extends Activity {
             try {
                 // -1 is always the real init/flow and the existing normal namespace.
                 int chapter=entry==null ? 1 : entry.chapter;
+                if (preparedAtlas==null && tree!=null) {
+                    UiAtlas loaded=UiAtlas.load(tree);
+                    if (chapter==8) {
+                        UiAtlas donor=null;
+                        for (int donorCh : ChapterRegistry.EP08_UI_DONORS) {
+                            ChapterSlot cand=chapterSlots[donorCh-1];
+                            if (ChapterRegistry.forChapter(donorCh).nativeChineseUi() &&
+                                    cand.status==ChapterStatus.READY && cand.data!=null) {
+                                UiAtlas candAtlas=cand.atlas!=null ? cand.atlas : UiAtlas.load(cand.data);
+                                if (candAtlas!=null && candAtlas.get("title","start_normal")!=null) {
+                                    donor=candAtlas;
+                                    break;
+                                }
+                            }
+                        }
+                        loaded=UiAtlas.chineseEp08(loaded,donor);
+                    }
+                    preparedAtlas=loaded;
+                    chapterSlots[chapter-1].atlas=chapter==8 ? null : loaded;
+                }
                 String dataId=tree==null ? DataProfile.ID : tree.runtimeDataId();
                 Bridge b=new Bridge(getApplicationContext(),tree,files,load && checkpoint>=0 ? -2 : checkpoint,chapter,dataId);
                 if (destroyed || id!=generation) { b.dispose(); return; }
@@ -2450,10 +2510,23 @@ public final class MainActivity extends Activity {
         }
         refresh();
     }
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level>=TRIM_MEMORY_RUNNING_LOW) {
+            final Bridge b=bridge;
+            if (b!=null) worker.post(() -> { if (bridge==b) b.trimImages(); });
+            if (level>=TRIM_MEMORY_BACKGROUND) {
+                for (int i=0;i<chapterSlots.length;++i) {
+                    if (!running || i!=sessionChapter-1) chapterSlots[i].atlas=null;
+                }
+            }
+        }
+    }
     @Override protected void onDestroy() {
         destroyed=true; active=false; clearSession(); releaseLauncher();
         for (ChapterSlot slot : chapterSlots) slot.atlas=null;
         preparedAtlas=null;
+        if (scanWorker!=null) scanWorker.post(scanThread::quitSafely);
         worker.post(thread::quitSafely); super.onDestroy();
     }
 
@@ -2490,11 +2563,14 @@ public final class MainActivity extends Activity {
             if (!java.util.Objects.equals(a.opt(field),b.opt(field))) return false;
         return sameArray(a.optJSONArray("layers"),b.optJSONArray("layers"))
                 && sameArray(a.optJSONArray("film"),b.optJSONArray("film"))
-                && a.optString("layout").equals(b.optString("layout"))
+                && sameLayout(a.optJSONObject("layout"),b.optJSONObject("layout"))
                 && prior.skin==next.skin && prior.mask==next.mask
                 && java.util.Arrays.equals(prior.bitmaps,next.bitmaps)
                 && java.util.Arrays.equals(prior.previous,next.previous)
                 && java.util.Arrays.equals(prior.masks,next.masks);
+    }
+    private static boolean sameLayout(JSONObject a,JSONObject b) {
+        return a==b || (a!=null && b!=null && ScenePainter.sameBox(a,b));
     }
     private static boolean continuous(JSONObject frame) {
         return frame.optBoolean("tick") && !frame.optBoolean("lipOnlyTick");
@@ -2562,6 +2638,8 @@ public final class MainActivity extends Activity {
             float logical=last==null ? 853.333f : (float)last.optDouble("width",853.333);
             int w=getWidth(), h=getHeight(), size=dp(34);
             area.layoutStage(w,h,logical,cutoutL,cutoutT,cutoutR,cutoutB,size,hostHit);
+            Bridge cur=bridge;
+            if (cur!=null && area.height>0) cur.setDisplayHeight(Math.round(area.height));
             if (movieRun!=null) movieRun.layout();
             compose();
         }

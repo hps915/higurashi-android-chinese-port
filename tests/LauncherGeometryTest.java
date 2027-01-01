@@ -261,7 +261,7 @@ final class LauncherGeometryTest {
         check(AlertDialog.last != null, "diagnostic dialog did not open");
         check(AlertDialog.last.neutralLabel == null, "neutral button must be removed: " + AlertDialog.last.neutralLabel);
         check(!AlertDialog.last.message.contains("第四日样片"), "message still mentions 第四日样片");
-        check(AlertDialog.last.message.contains("0.2.15-p215 (build 15)"), "version label not bumped: " + AlertDialog.last.message);
+        check(AlertDialog.last.message.contains("0.2.16-p216 (build 16)"), "version label not bumped: " + AlertDialog.last.message);
 
         check(AlertDialog.last.message.contains("脚本版本不完全匹配，可能无法正常运行"), "diagnostics omitted script warning");
 

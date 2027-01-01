@@ -69,8 +69,9 @@ void drawBustshot(Game& g, int layer, const std::string& tex, int x, int y, int 
     finish(g, wait);
 }
 
-const std::map<std::string, Handler>& buildTable() {
-    static std::map<std::string, Handler> t;
+const std::unordered_map<std::string_view, Handler>& buildTable() {
+    static std::unordered_map<std::string_view, Handler> t;
+    t.reserve(160);
 
     // ---------------------------------------------------------------- flags and flow
     t["StoreValueToLocalWork"] = CMD(g.flags.setLocal(a.name(0), a.i(1)));
@@ -416,8 +417,8 @@ const std::map<std::string, Handler>& buildTable() {
 
 } // namespace
 
-const std::map<std::string, Handler>& commandTable() {
-    static const std::map<std::string, Handler>& t = buildTable();
+const std::unordered_map<std::string_view, Handler>& commandTable() {
+    static const std::unordered_map<std::string_view, Handler>& t = buildTable();
     return t;
 }
 

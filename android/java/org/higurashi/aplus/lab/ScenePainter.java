@@ -454,28 +454,35 @@ final class ScenePainter {
             if (a<=0) continue;
             c.save(); c.translate(num(l,1),num(l,2)); c.rotate(-num(l,6)); c.scale(num(l,3),num(l,3));
             image.setColorFilter(filters.get(l.optString(15)));
-            if (fade<1) layer(c,l,screen.previous[i],l.optString(20),a*(i==0 ? 1 : 1-fade),null);
-            layer(c,l,screen.bitmaps[i],l.optString(7),a*fade,mask);
+            if (fade<1) layer(c,l,screen.previous[i],
+                    i<screen.prevW.length ? screen.prevW[i] : 0,
+                    i<screen.prevH.length ? screen.prevH[i] : 0,
+                    l.optString(20),a*(i==0 ? 1 : 1-fade),null);
+            layer(c,l,screen.bitmaps[i],
+                    i<screen.bitmapW.length ? screen.bitmapW[i] : 0,
+                    i<screen.bitmapH.length ? screen.bitmapH[i] : 0,
+                    l.optString(7),a*fade,mask);
             c.restore();
         }
         if (film!=null && film.optInt(0)<=1) c.drawColor(Color.argb(alpha(num(film,4)),film.optInt(1),film.optInt(2),film.optInt(3)));
         c.restoreToCount(base); image.setColorFilter(null);
     }
-    private void layer(Canvas c,JSONArray l,Bitmap b,String name,float a,Bitmap m) {
+    private void layer(Canvas c,JSONArray l,Bitmap b,int origW,int origH,String name,float a,Bitmap m) {
         if (a<=0) return;
         if (b==null) {
             if ("white".equals(name) || "black".equals(name)) c.drawColor((alpha(a)<<24) | ("white".equals(name)?0xffffff:0));
             return;
         }
-        float factor=Math.min(1f,480f/b.getHeight());
-        float h=b.getHeight()*factor, w=l.optBoolean(19) ? viewport.width() : b.getWidth()*factor;
+        int refW=origW>0 ? origW : b.getWidth(), refH=origH>0 ? origH : b.getHeight();
+        float factor=Math.min(1f,480f/refH);
+        float h=refH*factor, w=l.optBoolean(19) ? viewport.width() : refW*factor;
         float x=l.optBoolean(5) ? -w/2 : -num(l,17)*factor, y=l.optBoolean(5) ? -h/2 : -num(l,18)*factor;
         dst.set(x,y,x+w,y+h);
         if (m!=null) c.saveLayer(dst,null);
         image.setAlpha(alpha(a)); c.drawBitmap(b,null,dst,image);
         if (m!=null) { mask(c,m,dst,num(l,12),num(l,14),l.optBoolean(13)); c.restore(); }
     }
-    private static boolean sameBox(JSONObject a,JSONObject b) {
+    static boolean sameBox(JSONObject a,JSONObject b) {
         if (a==null || b==null) return false;
         for (String key : BOX_KEYS) if (a.optInt(key)!=b.optInt(key)) return false;
         return true;

@@ -217,11 +217,17 @@ public final class TreeData {
             try {
                 Document current = new Document(rootDocumentId, profile.dataDir, true);
                 current = requireChild(current, STREAMING_ASSETS, true);
-                String[] parts = normalized.split("/");
-                for (int i = 0; i < parts.length; i++) {
-                    current = findChild(current, parts[i]);
+                int start = 0;
+                int len = normalized.length();
+                while (start < len) {
+                    int slash = normalized.indexOf('/', start);
+                    boolean last = slash < 0;
+                    String part = last ? normalized.substring(start) : normalized.substring(start, slash);
+                    current = findChild(current, part);
                     if (current == null) return "";
-                    if (i < parts.length - 1 && !current.directory) return "";
+                    if (!last && !current.directory) return "";
+                    if (last) break;
+                    start = slash + 1;
                 }
                 if (current.directory) return "";
                 Uri uri = DocumentsContract.buildDocumentUriUsingTree(tree, current.id);

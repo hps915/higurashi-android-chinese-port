@@ -173,6 +173,9 @@ bool Game::enter(std::string& error) {
         return false;
     }
     cur_ = Frame{entry, scripts_[entry].blocks.count("main") ? scripts_[entry].blocks["main"] : 0};
+    curScript_ = &scripts_[entry];
+    curReadSet_ = nullptr;
+    curReadFile_.clear();
     return true;
 }
 
@@ -339,24 +342,46 @@ bool Game::saveGlobals() {
             saveDirCreated_ = saveDir;
         }
     }
-    Json j = Json::object();
-    Json f = Json::object();
-    for (auto& [k, v] : flags.global()) f.set(std::to_string(k), Json(v));
-    j.set("flags", f);
-    if (rightClickMenuConfigured_) j.set("rightClickMenuConfigured", true);
-    Json read = Json::object();
+    std::string buf;
+    buf.reserve(std::max<size_t>(256, flags.global().size() * 14 + read_.size() * 64));
+    buf.append("{\"flags\":{");
+    bool first = true;
+    char keyBuf[24];
+    for (const auto& [k, v] : flags.global()) {
+        if (!first) buf.push_back(',');
+        first = false;
+        const int n = std::snprintf(keyBuf, sizeof keyBuf, "%d", k);
+        appendJsonString(buf, std::string_view(keyBuf, n > 0 ? static_cast<size_t>(n) : 0));
+        buf.push_back(':');
+        appendJsonInt(buf, v);
+    }
+    buf.append("},\"profile\":");
+    appendJsonString(buf, dataId_);
+    buf.append(",\"read\":{");
+    bool firstFile = true;
     for (const auto& [file, lines] : read_) {
-        Json ranges = Json::array();
+        if (!firstFile) buf.push_back(',');
+        firstFile = false;
+        appendJsonString(buf, file);
+        buf.append(":[");
+        bool firstRange = true;
         for (auto it = lines.begin(); it != lines.end();) {
             int start = *it, end = *it++;
             while (it != lines.end() && *it - 1 == end) end = *it++;
-            Json range = Json::array(); range.push(start); range.push(end); ranges.push(std::move(range));
+            if (!firstRange) buf.push_back(',');
+            firstRange = false;
+            buf.push_back('[');
+            appendJsonInt(buf, start);
+            buf.push_back(',');
+            appendJsonInt(buf, end);
+            buf.push_back(']');
         }
-        read.set(file, std::move(ranges));
+        buf.push_back(']');
     }
-    j.set("profile", dataId_);
-    j.set("read", std::move(read));
-    if (!writeFileAtomic(saveDir + "/global.json", j.dump())) {
+    buf.push_back('}');
+    if (rightClickMenuConfigured_) buf.append(",\"rightClickMenuConfigured\":true");
+    buf.push_back('}');
+    if (!writeFileAtomic(saveDir + "/global.json", buf)) {
         saveDirReady_ = false;
         saveDirCreated_.clear();
         return false;
@@ -974,7 +999,7 @@ void Game::uiDone(int result) {
 
 void Game::runScript() {
     // Give the host a chance to process controls even on long runs of immediate commands.
-    for (int n = 0; n < 256 && wait_ == Wait::None; ++n) {
+    for (int n = 0; n < 512 && wait_ == Wait::None; ++n) {
         step();
         ++continuousSteps_;
     }
@@ -993,17 +1018,23 @@ void Game::runScript() {
 }
 
 void Game::step() {
-    auto it = scripts_.find(cur_.file);
-    if (it == scripts_.end() || cur_.pc < 0 || cur_.pc >= (int)it->second.code.size()) {
+    if (!curScript_ || curScript_->name != cur_.file) {
+        auto it = scripts_.find(cur_.file);
+        curScript_ = it == scripts_.end() ? nullptr : &it->second;
+    }
+    if (!curScript_ || cur_.pc < 0 || cur_.pc >= (int)curScript_->code.size()) {
         ret();
         return;
     }
     const auto origin = cur_;
     const int depth = (int)stack_.size();
-    const Instr& in = it->second.code[cur_.pc++];
+    const Instr& in = curScript_->code[cur_.pc++];
     if (in.markedLine && !seeking) {
-        auto& lines = read_[origin.file];
-        if (lines.insert(in.line).second) {
+        if (!curReadSet_ || curReadFile_ != origin.file) {
+            curReadFile_ = origin.file;
+            curReadSet_ = &read_[curReadFile_];
+        }
+        if (curReadSet_->insert(in.line).second) {
             readDirty_ = true;
             if (skipping_ && !forceSkip_ && !flags.getGlobal("GSkipUnread")) setSkipping(false);
         }
@@ -1133,7 +1164,8 @@ Value Game::eval(const Expr& e) {
             if (v->isString) return idx >= 0 && idx < (int)v->strs.size() ? Value::of(v->strs[idx]) : Value();
             return idx >= 0 && idx < (int)v->ints.size() ? Value::of(v->ints[idx]) : Value();
         }
-        if (flags.known(e.name)) return Value::of(flags.getLocal(e.name));
+        int flagVal = 0;
+        if (flags.tryGetLocal(e.name, flagVal)) return Value::of(flagVal);
         if (warnedUnknown_.insert(e.name).second) MG_WARN("Unknown variable %s (treated as 0)", e.name.c_str());
         return Value();
     }
@@ -1344,8 +1376,8 @@ const Layer::CharacterImages& Game::resolveCharacterImages(Layer& layer) {
     assets.backgroundSet = flags.getGlobal("GBackgroundSet");
     const int art = assets.artset;
     const bool japanese = !english();
-    const std::string folders = art >= 0 && art < (int)assets.artsets.size() ?
-        assets.artsets[art].folders : std::string();
+    const std::string_view folders = art >= 0 && art < (int)assets.artsets.size() ?
+        std::string_view(assets.artsets[art].folders) : std::string_view();
     if (images.art == art && images.background == assets.backgroundSet &&
         images.japanese == japanese && images.folders == folders) return images;
     if (seeking || (assets.isSeeking && assets.isSeeking())) return images;
@@ -1354,7 +1386,7 @@ const Layer::CharacterImages& Game::resolveCharacterImages(Layer& layer) {
     images.art = art;
     images.background = assets.backgroundSet;
     images.japanese = japanese;
-    images.folders = folders;
+    images.folders.assign(folders);
     auto resolve = [&](std::string name, bool exact) {
         LayerImage result;
         result.name = std::move(name);

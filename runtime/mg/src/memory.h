@@ -2,6 +2,7 @@
 #pragma once
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace mg {
@@ -23,6 +24,13 @@ public:
                                    std::string& error);
 
     int getLocal(const std::string& n) { auto it = local_.find(id(n)); return it == local_.end() ? 0 : it->second; }
+    bool tryGetLocal(const std::string& n, int& out) const {
+        auto k = ids_.find(n);
+        if (k == ids_.end()) return false;
+        auto it = local_.find(k->second);
+        out = it == local_.end() ? 0 : it->second;
+        return true;
+    }
     int peekLocal(const std::string& n) const {
         auto k = ids_.find(n);
         if (k == ids_.end()) return 0;
@@ -53,7 +61,7 @@ public:
     std::map<int, int>& global() { return global_; }
 
 private:
-    std::map<std::string, int> ids_;
+    std::unordered_map<std::string, int> ids_;
     std::map<int, int> local_;
     std::map<int, int> global_;
     int nextId_ = 1000;
